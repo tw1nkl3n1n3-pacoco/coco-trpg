@@ -30,7 +30,7 @@ function upHTML(){
       :`<div class="upq">새 세션</div><div class="fields"><label>시나리오 이름<input type="text" id="up-name" value="${esc(u.name||"")}" placeholder="시나리오 이름"></label>
         <label>해외 시나리오면 원래 제목 (선택)<input type="text" id="up-orig" value="${esc(u.orig||"")}"></label>
         <label>룰<input type="text" id="up-sys" value="${esc(u.system||"")}" placeholder="예: 더블크로스 3rd · 인세인 · D&D 5e" list="up-syslist"></label>
-        <datalist id="up-syslist">${[...new Set(S.scens.map(x=>sysLabel(x.system||"")).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist></div>`}`;}
+        <datalist id="up-syslist">${[...new Set(S.scens.map(x=>sysFull(x.system||"")).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist></div>`}`;}
   else if(st===2){const off=u.kind==="off";
     body=`<div class="upsc"><b>${esc(upName())}</b> · ${off?"오프라인":"온라인"}</div><div class="upq">무엇을 올릴까요?</div><div class="upcards">
       ${off?card(u.src==="file",'data-ups="file"',"🎧","녹음 올리기","클로바노트 대사 txt + 녹음 파일(m4a 등)을 한꺼번에 · 이름이 같으면 알아서 짝지어요 · 녹음 파일만 골라 이미 올린 회차에 붙일 수도 있어요")
