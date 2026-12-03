@@ -239,5 +239,5 @@ function fixMemberColors(f){const out={};try{const d=jgDoc(f);
   return out;}
 function applyFixColors(){if(!S.db||!S.scens)return false;let ch=false;const fs=new Set(S.scens.map(sc=>fixOfScen(sc)).filter(Boolean));
   fs.forEach(f=>{const M=fixMemberColors(f);if(!Object.keys(M).length)return;
-    S.scens.forEach(sc=>{if(fixOfScen(sc)!==f)return;(sc.sp||[]).forEach(p=>{if(p.k===gmKey(sc))return;const n=String(pcSplit(p.name||"").name).trim().toLowerCase(),v=M[n];if(v&&p.c!==v){p.c=v;ch=true;}});});});
+    S.scens.forEach(sc=>{if(fixOfScen(sc)!==f)return;(sc.sp||[]).forEach(p=>{if(p.k===gmKey(sc)&&!p.ch)return;const n=String(pcSplit(p.name||"").name).trim().toLowerCase(),v=M[n];if(v&&p.c!==v){p.c=v;ch=true;}});});});
   return ch;}
