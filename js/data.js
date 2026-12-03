@@ -408,6 +408,8 @@ function spList(){
   if(!sc)return own.concat(ALLSP);
   return gmFirst(sc.sp.filter(x=>x.k!==ALL).concat(own.filter(o=>!sc.sp.some(x=>x.k===o.k))),gmKey(sc)).concat(ALLSP);
 }
+// 내가(사이트 닉네임) GM이었던 시나리오
+const myGM=sc=>{const g=gmKey(sc);if(!g)return false;const p=(sc.sp||[]).find(x=>x.k===g),ns=(site().nicks||[]).map(x=>String(x).trim().toLowerCase());return !!p&&ns.includes(String(pcSplit(p.name||"").name).trim().toLowerCase());};
 const isGM=k=>!!k&&gmKey(curScen())===k;
 // GM 딱지 (D&D는 CSS로 'DM'으로 바뀌어요)
 const gmTag='<span class="gmtag"><span class="gmw">GM</span></span>';

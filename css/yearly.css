@@ -66,3 +66,5 @@ body.nfskin .yr{--yc:#1c1c1c;--yt:#fff;--ym:#9a9a9a;--yl:#2c2c2c}
 @media(max-width:560px){.yr-bento{grid-template-columns:1fr}.yr-bm{min-height:0}.yr-barb{height:56px}.yr-barb .tx b{font-size:14px}}
 .yr-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--yl)}.yr-foot .back{color:var(--ym);text-decoration:none;font-size:14px}
 .yr-h{margin-top:10px}
+
+.yr-chars .ch .n{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:9px;background:color-mix(in srgb,var(--c) 22%,transparent)}

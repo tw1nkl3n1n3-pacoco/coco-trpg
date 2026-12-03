@@ -1491,3 +1491,7 @@ body.nfsrch-on{overflow:hidden}
 .nfsite:has(.nfres) .nfnav{background:#141414!important}
 @media(max-width:760px){.nfres{margin-top:130px!important}}
 .nfnav .nfsrchbtn{background:transparent!important;border:0!important}.nfnav .nfsrchbtn:hover{background:rgba(255,255,255,.12)!important}
+
+/* 내가 GM이었던 세션 딱지 */
+.nfcd .gmb{position:absolute;z-index:2;top:8px;right:8px;font:800 9.5px/1.5 "Noto Sans KR",sans-serif;letter-spacing:.04em;background:rgba(0,0,0,.72);color:#fff;border:1px solid rgba(255,255,255,.55);padding:0 5px;border-radius:2px}
+.nfcd.isgm .cmn{max-width:calc(100% - 52px)}

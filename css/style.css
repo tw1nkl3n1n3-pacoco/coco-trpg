@@ -1481,3 +1481,5 @@ body[data-theme=nf] #log .row.wh .tx{color:#6b4fa8}
 .cprev-eps .rvlist{margin-top:8px}
 .rvr .epchip{display:inline-block;font-size:10.5px;font-weight:800;padding:0 6px;border-radius:3px;background:color-mix(in srgb,currentColor 12%,transparent);margin-right:5px}
 .cprev-h{font-size:13px;font-weight:800;opacity:.75;margin:4px 0 0}.cprev-h small{font-weight:600;margin-left:3px}
+
+.scen-h h3 .gmb{display:inline-block;vertical-align:middle;margin-left:6px;font-size:10px;font-weight:800;line-height:1.5;padding:0 5px;border-radius:3px;border:1px solid currentColor;opacity:.7}
