@@ -55,7 +55,7 @@ function hxHomeHTML(o){
   return `<div class="hx"><div class="hx-wrap">
   <div class="hx-bar"><span class="hx-logo"></span><span class="hx-m" style="color:var(--hx-tx)">${esc(site().title)}</span><span class="hx-m hx-hide">// TRPG SESSION ARCHIVE</span></div>
   <section class="hx-hero"><div class="hx-hl"><div class="hx-dots"></div><span class="hx-m hx-k">▲ ARCHIVE — ${y}</span><h1>${esc(site().title)}<span></span></h1><div class="hx-ko">${esc(site().sub)}</div></div>
-  <div class="hx-hr">${hxStats(o.all)}</div></section>
+  <div class="hx-hr">${hxStats(o.all)}</div>${typeof yrLinksHTML==="function"?yrLinksHTML("yrlinks hxyr"):""}</section>
   ${o.notices}
   <div class="hx-cmd">${o.search||"<div></div>"}${o.can?`<a class="hx-go" href="#up"><span>세션 올리기</span></a>`:""}</div>
   ${o.live.length?`<div class="hx-sh"><span class="hx-m hx-idx">01</span><h2>진행 중<small>Ongoing</small></h2><span class="hx-ln"></span><span class="hx-m">${o.live.length} active</span></div><div class="hx-og">${o.live.map(hxLive).join("")}</div>`:""}

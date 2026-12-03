@@ -87,6 +87,7 @@ function render(){try{bkAuto();}catch(e){}
   refreshCanWrite();applyTheme();if(typeof setTitle==="function")setTitle();
   {const bk=!!(S.book||S.mbook);if(document.body.classList.contains("booking")!==bk){document.body.classList.toggle("booking",bk);document.documentElement.classList.toggle("booking",bk);}}
   if(S.mbook){app.innerHTML=mbHTML();bindMbook();return;}
+  if(S.year!=null&&!S.sid&&!S.cid){app.innerHTML=yearHTML(S.year);return;}
   if(S.book){const ae=document.activeElement;if(S.book.mode==="edit"&&ae&&ae.closest&&ae.closest("#bksheet")&&$("#bksheet"))return;
     app.innerHTML=bookHTML();bindBook();return;}
   if(S.revPage){app.innerHTML=revPageHTML();return;}

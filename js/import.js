@@ -219,7 +219,7 @@ function ccForm(cc,box,opt={}){
     if(miss.length){$("#iprog").innerHTML=`<span style="color:var(--bad)">플레이어 닉네임을 넣어 주세요: ${miss.map(esc).join(", ")}</span>`;return;}
     const pick=[...box.querySelectorAll("[data-day]:checked")].map(i=>cc.days[+i.dataset.day]);
     if(!pick.length){$("#iprog").innerHTML=`<span style="color:var(--bad)">올릴 회차를 하나 이상 골라 주세요</span>`;return;}
-    const cfg={scen:resolveScen($("#cc-scen").value.trim()||cc.title),system:$("#cc-sys").value.trim(),orig:opt.orig||"",camp:opt.camp||"",gaiden:!!opt.gaiden,gmNick:$("#cc-gm").value.trim()||"GM",roles,players,src:cc.src||"ccfolia",tai};
+    const cfg={scen:resolveScen($("#cc-scen").value.trim()||cc.title),system:$("#cc-sys").value.trim(),orig:opt.orig||"",camp:opt.camp||"",gaiden:!!opt.gaiden,fix:opt.fix||"",gmNick:$("#cc-gm").value.trim()||"GM",roles,players,src:cc.src||"ccfolia",tai};
     if(!(S.db&&S.canWrite)){const b=ccBuild(pick[0],cfg);closeSession();S.local=true;S.sid="local";S.meta=b.meta;b.chunks.forEach((c,i)=>S.chunks[i]=c);rebuild();render();return;}
     let first=null;S.importing=true;
     try{for(let i=0;i<pick.length;i++){

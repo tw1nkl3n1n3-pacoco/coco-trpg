@@ -121,7 +121,7 @@ async function importBuilt(built,pre="",cfg={}){
   try{
     setProg(prog,pre+"세션 만드는 중…",0.02);
     await mutateScen(sc.id,L=>{if(!L.name)Object.assign(L,clone(sc));sc.sp.forEach(e=>{if(!L.sp.some(x=>x.k===e.k))L.sp.push(clone(e));});
-      if(gmK&&!(L.gm&&L.sp.some(x=>x.k===L.gm)))L.gm=gmK;if(cfg.system&&!L.system)L.system=cfg.system;if(cfg.orig&&!L.orig)L.orig=cfg.orig;if(cfg.camp&&!L.camp){L.camp=cfg.camp;if(cfg.gaiden)L.gaiden=true;}});
+      if(gmK&&!(L.gm&&L.sp.some(x=>x.k===L.gm)))L.gm=gmK;if(cfg.system&&!L.system)L.system=cfg.system;if(cfg.orig&&!L.orig)L.orig=cfg.orig;if(cfg.camp&&!L.camp){L.camp=cfg.camp;if(cfg.gaiden)L.gaiden=true;}if(cfg.fix&&!L.fix&&!L.camp)L.fix=cfg.fix;});
     if(cfg.camp){const c=campById(cfg.camp);if(c&&!(c.eps||[]).includes(sc.id)){const eps=[...campEps(c).map(e=>e.id).filter(x=>x!==sc.id),sc.id];await S.db.doc("camps/"+cfg.camp).update({eps});
       if(!cfg.gaiden){c.eps=eps;const ns=scenById(sc.id);if(ns)ns.camp=cfg.camp;await closePrevEps(cfg.camp,sc.id);}}}
     await retry(()=>S.db.doc("sessions/"+sid).set(meta));

@@ -146,6 +146,7 @@ function homeHTML(){
     <div class="hometop"><h2>${iconHTML(site().icon)}${esc(site().title)}</h2></div>
     <div class="tip" style="font-size:13.5px">${esc(site().sub).replace(/\n/g,"<br>")}</div>
     ${S.loaded&&S.scens.length?(t=>`<div class="hstats"><span><b>${t.scen}</b>시나리오</span><span><b>${t.ses}</b>세션</span>${t.cpn?`<span><b>${t.cpn}</b>캠페인</span>`:""}<span><b>${t.ppl}</b>함께한 사람</span></div>`)(homeStats(all)):""}
+    ${S.loaded&&typeof yrLinksHTML==="function"?yrLinksHTML():""}
     ${notices}
     ${search}
     <div id="sesslist">${live.length?`<div class="hlab">진행 중인 캠페인</div>${live.map(campCardHTML).join("")}`:""}${listHTML||(live.length?"":terms.length?`<div class="notice">'${esc(String(S.homeQc||"").trim())}'에 맞는 세션이 없어요.</div>`:S.ready&&S.db&&S.loaded?`<div class="notice">아직 올린 세션이 없어요.${S.canAdmin?" 아래 ＋ 세션 올리기로 올려 주세요.":""}</div>`:"")}</div>
@@ -359,7 +360,7 @@ async function takeFiles(all,opt){
       let first=null;S.importing=true;
       try{for(let i=0;i<items.length;i++){
         const inf={...f,part:f.part+i};
-        const sid=await importSession(items[i],inf,`(${i+1}/${items.length}) `,{system:opt.system||"",orig:opt.orig||"",camp:opt.camp||"",gaiden:!!opt.gaiden});if(!sid)return;first=first||sid;
+        const sid=await importSession(items[i],inf,`(${i+1}/${items.length}) `,{system:opt.system||"",orig:opt.orig||"",camp:opt.camp||"",gaiden:!!opt.gaiden,fix:opt.fix||""});if(!sid)return;first=first||sid;
         const au=audioFor(items[i]);
         if(au&&S.storage){const pr=$("#iprog");const sc=findScen(inf.scen);
           try{await uploadAudio({id:sid,scid:sc&&sc.id,title:items[i].title,scen:inf.scen},au,(p,st)=>setProg(pr,`(${i+1}/${items.length}) 녹음 ${st==="zip"?"줄이는":"올리는"} 중…`,p/100));}

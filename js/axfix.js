@@ -45,7 +45,7 @@ function axPageHTML(f){const pair=jgPair(f),d=jgDoc(f),fields=d.fields&&d.fields
     ${fig}
     ${axSh(N(),pair?"두 사람":"멤버","Profile",`<span class="hx-m">${mem.length} FILES</span>`)}
     <div class="axdos${pair?" two":""}">${mem.map((m,i)=>axFile(m,fields,"FILE "+String.fromCharCode(65+i))).join("")}</div>
-    ${axSh(N(),"함께한 기록","Records",`${recs.length?`<a class="axbtn hx-m" href="#mb-f-${esc(code)}">📖 리플레이북 합본</a>`:""}<span class="hx-m">${recs.length} RECORDS</span>`)}
+    ${axSh(N(),"함께한 기록","Records",`${recs.length?`<a class="axbtn hx-m" href="#mb-f-${esc(code)}">📖 리플레이북 합본</a>`:""}${S.canWrite?`<a class="axbtn hx-m" href="#up-f-${esc(code)}">＋ 세션 올리기</a>`:""}<span class="hx-m">${recs.length} RECORDS</span>`)}
     ${recs.length?`<div class="axrecs">${recs.join("")}</div>`:`<div class="axempty">아직 세션이 없어요</div>`}
     ${axSh(N(),"타임라인","Timeline","")}
     <div class="axtlw"><div class="nftl axtl">${jgTimelineHTML(f,data,items)}</div>${side}</div>

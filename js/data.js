@@ -146,6 +146,10 @@ function route(){
   const gid=h.startsWith("g-")?h.slice(2):null;
   const bid=h.startsWith("b-")?h.slice(2):null;
   // 리플레이북 합본 (#mb-f-고정탁코드 · #mb-g-캠페인id)
+  // 세션 정산 (#y · #y-2026)
+  const yr=h==="y"?"":/^y-\d{4}$/.test(h)?h.slice(2):null;
+  if(yr!==null){if(S.year!==yr||S.year===undefined){S.year=yr;S.revPage=null;S.gid=null;S.fix=null;S.up=null;S.admin=false;if(S.sid||S.cid){S.cid=null;openSession(null);}window.scrollTo(0,0);}render();return;}
+  if(S.year!==undefined&&S.year!==null){S.year=null;if(!h)render();}
   const mbk=h.startsWith("mb-")?h.slice(3):null;
   if(mbk){if(!S.mbook||S.mbook.key!==mbk){S.revPage=null;S.gid=null;S.fix=null;S.up=null;S.admin=false;S.book=null;if(S.sid||S.cid){S.cid=null;openSession(null);}mbInit(mbk);window.scrollTo(0,0);}render();return;}
   if(S.mbook){S.mbook=null;document.body.classList.remove("booking");document.documentElement.classList.remove("booking");}
@@ -168,8 +172,8 @@ function route(){
   if(S.revPage){S.revPage=null;if(!sid&&!cid){render();}}
   const upm=h==="up"?"":h.startsWith("up-")?h.slice(3):null;
   if(upm!==null){
-    if(!S.up||S.up.from!==h){const g=upm.startsWith("g")?upm:"";
-      S.up={from:h,step:0,kind:"",mode:g?"next":"cont",scid:g?"":upm,gid:g,ck:g&&isCamp(campById(g))?"camp":"",fixedCamp:!!g,fixed:!!upm&&!g,name:"",system:"",orig:"",src:"",dates:[],picked:false};}
+    if(!S.up||S.up.from!==h){const fx=upm.startsWith("f-")?fixFromHash(upm.slice(2)):"",g=!fx&&upm.startsWith("g")?upm:"";
+      S.up={from:h,step:0,kind:"",mode:g?"next":fx?"new":"cont",scid:g||fx?"":upm,gid:g,ck:g&&isCamp(campById(g))?"camp":"",fixedCamp:!!g,fixed:!!upm&&!g&&!fx,fix:fx||"",name:"",system:"",orig:"",src:"",dates:[],picked:false};}
     S.admin=false;if(S.sid||S.cid){S.cid=null;openSession(null);}else render();window.scrollTo(0,0);return;}
   if(S.up){S.up=null;S.bulkMsg="";if(!sid&&!cid){render();}}
   const adm=h==="admin";

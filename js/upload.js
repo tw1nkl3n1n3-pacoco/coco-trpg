@@ -47,7 +47,7 @@ function upHTML(){
   const fileStep=st===2&&u.src==="file";
   const shown=fileStep&&u.picked?3:st;
   const nextOk=st===0?!!u.kind:st===1?(u.mode==="cont"?!!u.scid:u.mode==="next"?!!u.gid&&!!(u.name||"").trim():!!(u.name||"").trim()):st===2?u.src==="none":false;
-  return `<div class="upw"><h2>세션 올리기</h2><div class="tip">플레이한 세션을 올려요</div>
+  return `<div class="upw"><h2>세션 올리기</h2><div class="tip">${u.fix?`◆ ${esc(u.fix)} ${esc(fixWord(u.fix))}에 올려요 · 같은 플레이어의 캐릭터는 이름이 달라도 같은 캐릭터로 묶여요`:"플레이한 세션을 올려요"}</div>
     <div class="upsteps">${UP_STEPS.map((x,i)=>`<span class="${i===shown?"on":i<shown?"done":""}">${i+1}. ${x}</span>`).join("")}</div>
     ${body}
     <div class="upnav"><button class="ghost" id="up-back">${st===0||(st===2&&u.fixed&&false)?"← 목록":"← 이전"}</button>${!can||fileStep?"":st===3?`<button class="pri" id="up-go">올리기</button>`:`<button class="pri" id="up-next"${nextOk?"":" disabled"}>다음 →</button>`}</div></div>`;
@@ -68,12 +68,12 @@ function bindUp(){
   const da=$("#up-dadd");if(da)da.onclick=()=>{pull();u.dates.push(u.dates[u.dates.length-1]||new Date(Date.now()+9*3600e3).toISOString().slice(0,10));render();};
   document.querySelectorAll("[data-updel]").forEach(b=>b.onclick=()=>{pull();u.dates.splice(+b.dataset.updel,1);render();});
   $("#up-back").onclick=()=>{pull();u.picked=false;
-    if(u.step===0){location.hash=u.fixedCamp?"g-"+u.gid:u.fixed?"c-"+u.scid:"";return;}
+    if(u.step===0){location.hash=u.fixedCamp?"g-"+u.gid:u.fixed?"c-"+u.scid:u.fix?fixHref(u.fix).slice(1):"";return;}
     u.step=u.step===2&&u.fixed?0:u.step-1;go();};
   const nx=$("#up-next");if(nx)nx.onclick=()=>{pull();
     if(u.step===1&&(u.mode==="new"||u.mode==="next")){const n=u.name.trim();if(findScen(n)){toast("이미 있는 세션이에요. '이어서 하는 세션'에서 골라 주세요",3500);return;}}
     u.step=u.step===0&&u.fixed?2:u.step+1;go();};
-  const opt=()=>{const s=upScen();return {scen:upName(),system:s?"":u.system||"",orig:s?"":u.orig||"",camp:u.mode==="next"?u.gid:"",gaiden:u.mode==="next"&&!!u.gaiden&&!isCamp(upCamp())};};
+  const opt=()=>{const s=upScen();return {scen:upName(),system:s?"":u.system||"",orig:s?"":u.orig||"",camp:u.mode==="next"?u.gid:"",gaiden:u.mode==="next"&&!!u.gaiden&&!isCamp(upCamp()),fix:u.fix||""};};
   const fi=$("#up-file");if(fi){fi.onchange=async()=>{const all=[...fi.files];fi.value="";if(!all.length)return;u.picked=true;
       document.querySelectorAll(".upsteps span").forEach((x,i)=>{x.className=i===3?"on":i<3?"done":"";});
       await takeFiles(all,opt());};
