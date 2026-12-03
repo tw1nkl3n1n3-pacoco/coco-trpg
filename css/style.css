@@ -1462,3 +1462,5 @@ body[data-theme=nf] #log .row.wh .tx{color:#6b4fa8}
 body .oday .nth.lbl,body .day .nth.lbl{background:transparent!important;color:var(--acc,#e50914)!important;border:1.5px solid currentColor;white-space:nowrap;max-width:none}
 .slbl{font-weight:800}
 .sblbl{display:block;margin-top:10px;font-size:13px}.sblbl input{display:block;width:100%;margin-top:4px}
+body .oday .nth.lbl,body.nfskin .oday .nth.lbl,body[data-theme] .oday .nth.lbl{background:transparent!important;color:var(--acc,#e50914)!important;box-shadow:inset 0 0 0 1.5px currentColor!important;border:0!important;padding:1px 8px!important}
+body.nfskin .oday .nth.lbl{color:#ff4d57!important}
