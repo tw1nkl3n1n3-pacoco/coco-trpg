@@ -21,8 +21,8 @@ function yrData(y){
   const ppl={},mine={},camps=new Set(),fixes={};
   D.forEach(x=>{const sc=x.sc,cm=campOf(sc);if(cm)camps.add(cm.id);const fx=fixOfScen(sc);if(fx)fixes[fx]=(fixes[fx]||0)+1;
     (sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||/&/.test(p.name||"")||isAnon(p))return;const n=pcSplit(p.name||"").name;if(!n)return;
-      if(ns.has(n.toLowerCase())){// 페어·고정탁이면 캐릭터 이름을 안 적은 세션도 그 멤버 캐릭터로 세요 (GM 본 날은 빼고, 타이만 GM은 같이 플레이)
-        if((p.ch||fixOfScen(sc))&&(p.k!==gmKey(sc)||p.chr)){const id=charIdent(sc,p),k=id.key;if(!p.ch&&!id.fix)return;const q=mine[k]=mine[k]||{code:id.code,rn:id.rn,names:new Set(),img:"",sc:new Set(),d:0,c:fixC(p.c)};if(p.ch)q.names.add(p.ch);if(safeU(p.img))q.img=p.img;q.c=fixC(p.c);q.sc.add(id.fix?id.fix:campOf(sc)?campOf(sc).name:sc.name);q.d++;}
+      if(ns.has(n.toLowerCase())){// 페어·고정탁이면 캐릭터 이름을 안 적은 세션도 그 멤버 캐릭터로 세요 (GM이어도 캐릭터 이름이 적혀 있으면 셈)
+        if(p.ch||(fixOfScen(sc)&&p.k!==gmKey(sc))){const id=charIdent(sc,p),k=id.key;if(!p.ch&&!id.fix)return;const q=mine[k]=mine[k]||{code:id.code,rn:id.rn,names:new Set(),img:"",sc:new Set(),d:0,c:fixC(p.c)};if(p.ch)q.names.add(p.ch);if(safeU(p.img))q.img=p.img;q.c=fixC(p.c);q.sc.add(id.fix?id.fix:campOf(sc)?campOf(sc).name:sc.name);q.d++;}
         return;}
       if(/^(GM|KP|DM)$/i.test(n))return;const q=ppl[n]=ppl[n]||{n,c:fixC(p.c),d:0,s:new Set()};q.d++;q.s.add(sc.id);});});
   const lines=D.reduce((a,x)=>a+x.n,0);

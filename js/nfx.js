@@ -52,7 +52,7 @@ function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fi
       <div class="meta">${dl.map(x=>`<span>${esc(x)}</span>`).join("")}${m.own?`<span class="own">플레이어 ${esc(m.own)}</span>`:""}</div>
       ${(q.tags||[]).length?`<div class="tags">${q.tags.slice(0,5).map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}
       ${fields.filter(k=>(q.sec||{})[k]).map(k=>`<h4>${esc(k)}</h4><p>${esc(q.sec[k]).replace(/\n/g,"<br>")}</p>`).join("")}</div>
-    ${M.length>1?`<div class="nav">${M.map((x,j)=>`<button type="button" class="${j===i?"on":""}" data-nfp="${esc(x.n)}" style="--c:${cssC(x.c)}">${esc(x.nm)}</button>`).join("")}</div>`:""}</div>`;
+    </div>`;
   document.body.appendChild(el);document.body.classList.add("nfmodal-on");
   const close=()=>{el.remove();document.body.classList.remove("nfmodal-on");document.removeEventListener("keydown",esc_);};const esc_=e=>{if(e.key==="Escape")close();};
   el.onclick=e=>{const sb=e.target.closest("[data-shot]");if(sb){const im=el.querySelector(".pic>img");if(im)im.src=sb.dataset.u;el.querySelectorAll("[data-shot]").forEach(b=>b.classList.toggle("on",b===sb));return;}

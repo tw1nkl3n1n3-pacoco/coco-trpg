@@ -1495,3 +1495,6 @@ body.nfsrch-on{overflow:hidden}
 /* 내가 GM이었던 세션 딱지 */
 .nfcd .gmb{position:absolute;z-index:2;top:8px;right:8px;font:800 9.5px/1.5 "Noto Sans KR",sans-serif;letter-spacing:.04em;background:rgba(0,0,0,.72);color:#fff;border:1px solid rgba(255,255,255,.55);padding:0 5px;border-radius:2px}
 .nfcd.isgm .cmn{max-width:calc(100% - 52px)}
+
+/* 출연 카드: 긴 프로필 이름은 두 줄까지 */
+.nfcastr b{white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}

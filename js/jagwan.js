@@ -22,7 +22,8 @@ function jgNorm(d){const m=String(d||"").match(/(\d{4})\D*(\d{1,2})?\D*(\d{1,2})
 // 고정탁 타임라인: 그 세션에 나온 멤버 색 + 진행자
 function jgWho(f,sc){const P=fxMembers(f),gk=gmKey(sc),seen=new Set(),cs=[];let gm="";
   (sc.sp||[]).forEach(p=>{const n=pcSplit(p.name||"").name;if(p.k===gk)gm=n;const m=P.find(x=>x.n===n);if(m&&!seen.has(n)&&!(p.chr&&!p.ch)){seen.add(n);cs.push(m);}});
-  return `<span class="who">${cs.map(m=>`<i style="--c:${fixC(m.c)}" title="${esc(m.n)}"></i>`).join("")}</span>${gm?`<small class="gmn">${gmAb(sc)}${/^(GM|KP|DM)$/i.test(gm)?"":" "+esc(gm)}</small>`:""}`;}
+  // 멤버가 다 나온 세션이면 점은 안 그려요 (빠진 사람이 있을 때만 누가 했는지 보이게)
+  return `${cs.length&&cs.length<P.length?`<span class="who">${cs.map(m=>`<i style="--c:${fixC(m.c)}" title="${esc(m.n)}"></i>`).join("")}</span>`:""}${gm?`<small class="gmn">${gmAb(sc)}${/^(GM|KP|DM)$/i.test(gm)?"":" "+esc(gm)}</small>`:""}`;}
 function jgFold(list,key,render){return render(list)+((S.jgAll||{})[key]?`<li class="fold"><button type="button" data-jgfold="${key}">▴ 접기</button></li>`:"");}
 function jgTimelineHTML(f,data,items){const d=jgDoc(f),tab=S.jgTl||"main",canRec=S.canAdmin||fixOpen(f);
   // 메인: 세션 날짜 + 갤러리 날짜 (자동)
