@@ -18,7 +18,7 @@ function yrData(y){
   const ppl={},mine={},camps=new Set(),fixes={};
   D.forEach(x=>{const sc=x.sc,cm=campOf(sc);if(cm)camps.add(cm.id);const fx=fixOfScen(sc);if(fx)fixes[fx]=(fixes[fx]||0)+1;
     (sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||/&/.test(p.name||"")||isAnon(p))return;const n=pcSplit(p.name||"").name;if(!n)return;
-      if(ns.has(n.toLowerCase())){if(p.ch&&p.k!==gmKey(sc)){const id=charIdent(sc,p),k=id.key;const q=mine[k]=mine[k]||{code:id.code,rn:id.rn,names:new Set(),img:"",sc:new Set(),d:0,c:fixC(p.c)};q.names.add(p.ch);if(!q.img&&safeU(p.img))q.img=p.img;q.sc.add(id.fix?id.fix:campOf(sc)?campOf(sc).name:sc.name);q.d++;}
+      if(ns.has(n.toLowerCase())){if(p.ch&&p.k!==gmKey(sc)){const id=charIdent(sc,p),k=id.key;const q=mine[k]=mine[k]||{code:id.code,rn:id.rn,names:new Set(),img:"",sc:new Set(),d:0,c:fixC(p.c)};q.names.add(p.ch);if(safeU(p.img))q.img=p.img;q.c=fixC(p.c);q.sc.add(id.fix?id.fix:campOf(sc)?campOf(sc).name:sc.name);q.d++;}
         return;}
       if(/^(GM|KP|DM)$/i.test(n))return;const q=ppl[n]=ppl[n]||{n,c:fixC(p.c),d:0};q.d++;});});
   const lines=D.reduce((a,x)=>a+x.n,0);

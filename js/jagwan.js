@@ -232,3 +232,12 @@ function bindJgPage(f){
 function jgTextColor(){const st=document.body.style,bg=(st.getPropertyValue("--jbg")||"#1b1b1c").trim();const m=bg.match(/^#?([0-9a-f]{6})$/i);let lum=0.1;
   if(m){const n=parseInt(m[1],16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255;lum=0.2126*r+0.7152*g+0.0722*b;}
   st.setProperty("--jtx",lum>0.55?"#141414":"#f1efe9");st.setProperty("--jdk",lum>0.55?"1":"0");}
+// 페어·고정탁 캐릭터 색 = 그 페이지 테마 색 (페어는 A·B 색, 고정탁은 멤버 색) · 모든 세션 화면·정산에서 같은 색으로
+function fixMemberColors(f){const out={};try{const d=jgDoc(f);
+    if(d.prof&&!d.mems){const c=d.colors||{},sd=jgSides(f);sd.forEach((s,i)=>{if(!s.own)return;const v=(i?c.b:c.a)||(s.p&&fixC(s.p.c));if(v)out[String(s.own).trim().toLowerCase()]=cssC(v);});}
+    else fxMembers(f).forEach(m=>{if(m.n&&m.c)out[String(m.n).trim().toLowerCase()]=cssC(m.c);});}catch(e){}
+  return out;}
+function applyFixColors(){if(!S.db||!S.scens)return false;let ch=false;const fs=new Set(S.scens.map(sc=>fixOfScen(sc)).filter(Boolean));
+  fs.forEach(f=>{const M=fixMemberColors(f);if(!Object.keys(M).length)return;
+    S.scens.forEach(sc=>{if(fixOfScen(sc)!==f)return;(sc.sp||[]).forEach(p=>{if(p.k===gmKey(sc))return;const n=String(pcSplit(p.name||"").name).trim().toLowerCase(),v=M[n];if(v&&p.c!==v){p.c=v;ch=true;}});});});
+  return ch;}

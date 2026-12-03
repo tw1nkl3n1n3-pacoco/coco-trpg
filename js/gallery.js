@@ -25,7 +25,7 @@ function galWatch(srcs){
 function galUnwatch(){Object.keys(_galSubs).forEach(k=>{try{_galSubs[k]();}catch(e){}delete _galSubs[k];});S.galCms={};_galKey="";}
 // 고정탁 문서 (fixes/fx_이름)
 function fixDocWatch(fk){if(!S.db||S.local||_fixSubs[fk])return;
-  _fixSubs[fk]=S.db.doc("fixes/"+fk).onSnapshot(d=>{S.fixDocs[fk]=d.exists?d.data():{};if((S.fix&&fixKey(S.fix)===fk||S.year!=null)&&!S.sid&&!S.cid&&!document.querySelector(".glb input:focus"))render();},()=>{S.fixDocs[fk]={};});}
+  _fixSubs[fk]=S.db.doc("fixes/"+fk).onSnapshot(d=>{S.fixDocs[fk]=d.exists?d.data():{};const recol=typeof applyFixColors==="function"&&applyFixColors();if(recol&&!S.fix&&S.year==null&&!S.jgEdit&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))render();if((S.fix&&fixKey(S.fix)===fk||S.year!=null)&&!S.sid&&!S.cid&&!document.querySelector(".glb input:focus"))render();},()=>{S.fixDocs[fk]={};});}
 // 갤러리 출처 — 세션 페이지: 그 세션 하나 · 고정탁 페이지: 고정탁 자체 + 안에 든 세션들
 function galSrcScen(sc){return [{id:sc.id,kind:"sc",label:"",list:galRaw(sc),read:isOpen(sc.id),up:canWriteScen(sc.id)||S.canAdmin}];}
 function galSrcFix(f){const fk=fixKey(f);fixDocWatch(fk);

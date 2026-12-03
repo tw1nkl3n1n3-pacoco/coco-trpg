@@ -125,9 +125,10 @@ function cvEditHTML(d,sc){const G=galRaw(sc).filter(p=>galT(p)!=="txt"),opts=[..
     ${cu?`<div class="cvprev cv" id="e-cvprev"><img src="${esc(cu.u)}" alt="" style="object-position:50% ${y}%" draggable="false"></div>
     <div class="cvrng">위 <input type="range" id="e-cvy" min="0" max="100" value="${y}"> 아래${cur==="og"?`<button type="button" class="ghost" id="e-ogdel" style="margin-left:auto">올린 그림 빼기</button>`:""}</div><div class="tip">그림을 위아래로 끌거나 막대를 움직여서 보여줄 부분을 골라요 (4:3보다 긴 그림만 움직여요)</div>`:`<div class="tip">아직 그림이 없어요 · 새로 올리거나 갤러리 사진을 골라요</div>`}</div>`;}
 // 올린 그림: 비율은 그대로, 긴 쪽 1200px
-function shrinkKeep(file,max=1200){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);
+// 공유 그림(세션 수정에서 올리는 것)은 갤러리처럼 중요하지 않아서 작게·많이 압축
+function shrinkKeep(file,max=800,q=.6){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);
   img.onload=()=>{const r=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*r),h=Math.round(img.height*r),c=document.createElement("canvas");c.width=w;c.height=h;
-    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.85));};
+    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",q));};
   img.onerror=()=>{URL.revokeObjectURL(u);no();};img.src=u;});}
 function bindCvEdit(){const d=S.scDraft;if(!d)return;const sc=scenById(S.cid);
   document.querySelectorAll("[data-cvpick]").forEach(b=>b.onclick=()=>{const pl=window.__scPull;pl&&pl();const id=b.dataset.cvpick,y=+(d.cover&&d.cover.y)>=0?+d.cover.y:50;

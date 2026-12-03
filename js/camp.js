@@ -233,7 +233,7 @@ function bindCamp(){
   const x=$("#g-x");if(x)x.onclick=()=>{S.campEdit=false;S.campOg=undefined;render();};
   {const up=$("#g-ogup"),fi=$("#g-ogfile"),pv=$("#g-ogprev"),dl=$("#g-ogdel");
     const show=og=>{pv.className="ogcard"+(og?"":" empty");pv.innerHTML=og?`<img src="${esc(og)}" alt="">`:`<span>아직 이미지가 없어요</span>`;dl.style.display=og?"":"none";};
-    if(up&&fi){up.onclick=()=>fi.click();fi.onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{S.campOg=await shrinkImage(f,1200,"image/jpeg",1200,630);show(S.campOg);toast("저장을 눌러야 적용돼요");}catch(e){toast("이미지를 읽지 못했어요");}fi.value="";};}
+    if(up&&fi){up.onclick=()=>fi.click();fi.onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{S.campOg=await shrinkImage(f,800,"image/jpeg",800,420,.6);show(S.campOg);toast("저장을 눌러야 적용돼요");}catch(e){toast("이미지를 읽지 못했어요");}fi.value="";};}
     if(dl)dl.onclick=()=>{S.campOg="";show("");};}
   const sv=$("#g-save");if(sv)sv.onclick=async()=>{const name=$("#g-name").value.trim();if(!name){toast("이름을 넣어 주세요");return;}
     const cm=isCamp(c);let v;

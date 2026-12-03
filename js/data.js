@@ -1,12 +1,12 @@
 // 코코 로그방 · 이미지 줄이기·주인 설정·로그인·녹음 불러오기·저장·시나리오·화자·편집 작업
 // (js/ 파일들은 한 덩어리처럼 이어서 읽어요 · 순서는 index.html)
 // 이미지 파일을 작게 줄여서 data URL로 (정사각형으로 가운데 자르기)
-function shrinkImage(file,size,type="image/jpeg",w=size,h=size){
+function shrinkImage(file,size,type="image/jpeg",w=size,h=size,q=.85){
   return new Promise((ok,no)=>{const img=new Image();const u=URL.createObjectURL(file);
     img.onload=()=>{const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");
       if(type==="image/jpeg"){g.fillStyle="#fff";g.fillRect(0,0,w,h);} // 투명한 부분이 검게 되지 않게 흰 바탕
       const r=Math.max(w/img.width,h/img.height),dw=img.width*r,dh=img.height*r;g.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
-      URL.revokeObjectURL(u);ok(c.toDataURL(type,.85));};
+      URL.revokeObjectURL(u);ok(c.toDataURL(type,q));};
     img.onerror=()=>{URL.revokeObjectURL(u);no();};img.src=u;});
 }
 // 시나리오 문서는 비밀번호로 연 사람도 고칠 수 있어서, 화면에 그대로 끼워 넣는 값(화자 키·색·그림)은 받을 때 걸러요
@@ -20,6 +20,7 @@ function publish(){
   applySite();
   const ids=new Set([...Object.keys(SUB.scData)].filter(id=>id!=="_site"));
   S.scens=[...ids].map(id=>{const o=old.find(x=>x.id===id);return (S.scBusy[id]&&o)?o:scSafe({id,...JSON.parse(JSON.stringify(SUB.scData[id]))});});
+  try{if(typeof applyFixColors==="function")applyFixColors();}catch(e){}
   old.forEach(o=>{if(S.scBusy[o.id]&&!S.scens.find(x=>x.id===o.id))S.scens.push(o);});
   // 캠페인 비밀번호로 연 경우: 그 캠페인의 모든 편 로그를 받아와요
   if(!S.canAdmin&&S.db)_unlockIds.filter(x=>x.startsWith("g")).forEach(g=>S.scens.filter(x=>x.camp===g).forEach(x=>watchSess(x.id)));
