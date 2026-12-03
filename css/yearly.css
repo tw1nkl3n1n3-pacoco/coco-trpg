@@ -51,15 +51,17 @@ body.nfskin .yr{--yc:#1c1c1c;--yt:#fff;--ym:#9a9a9a;--yl:#2c2c2c}
 .yr-share{background:none;border:1px solid var(--yl);color:var(--yt);border-radius:999px;padding:5px 12px;font:700 12.5px "Noto Sans KR",sans-serif;cursor:pointer}
 .yr-share:hover{border-color:var(--yt)}
 /* 올해의 이야기 바둑판 */
-.yr-bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.yr-bm{border:1px solid var(--yl);border-radius:10px;padding:10px;min-height:150px;display:flex;flex-direction:column}
+.yr-bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.yr-bm{border:1px solid var(--yl);border-radius:10px;padding:10px;min-height:120px;display:flex;flex-direction:column}
 .yr-bm.z{opacity:.45}
 .yr-bh{display:flex;align-items:baseline;gap:6px;margin-bottom:8px}.yr-bh b{font:900 24px/1 "Noto Sans KR",sans-serif;letter-spacing:-.03em}.yr-bh b small{font-size:12px;font-weight:800;margin-left:1px}
 .yr-bh span{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--ya)}
-.yr-bw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.yr-bw a{position:relative;aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:var(--yl);display:block}
+.yr-bw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.yr-bw a{position:relative;aspect-ratio:1;border-radius:4px;overflow:hidden;background:var(--yl);display:block}
 .yr-bw img{width:100%;height:100%;object-fit:cover;display:block}.yr-bw i{display:grid;place-items:center;height:100%;font:900 18px "Noto Sans KR",sans-serif;color:var(--ym);font-style:normal}
 .yr-bw .d{position:absolute;left:3px;bottom:3px;background:rgba(0,0,0,.72);color:#fff;font:800 9.5px "Noto Sans KR",sans-serif;padding:1px 4px;border-radius:2px;max-width:calc(100% - 6px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yr-be{flex:1;display:grid;place-items:center;color:var(--ym);font-size:20px}
-@media(max-width:900px){.yr-bento{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:560px){.yr-bento{grid-template-columns:repeat(2,minmax(0,1fr))}.yr-bm{min-height:120px}.yr-top .yr-share{order:3}}
+
+@media(max-width:560px){.yr-bento{grid-template-columns:1fr}.yr-bm{min-height:0}.yr-bw{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.yr-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--yl)}.yr-foot .back{color:var(--ym);text-decoration:none;font-size:14px}
+.yr-h{margin-top:10px}

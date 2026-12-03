@@ -9,7 +9,9 @@ function charIdent(sc,p){const f=fixOfScen(sc);if(f){const pl=String(pcSplit(p.n
 function yrData(y){
   const ns=new Set((site().nicks||[]).map(x=>String(x).trim().toLowerCase()));
   // 플레이한 날 하나하나: 시나리오에 적힌 날짜(누구나 보여요) + 세션 기록(볼 수 있으면 대사 수까지)
-  const L={};try{groups().forEach(g=>{if(!g.sc)return;g.days.forEach(d=>{if(!d.day)return;const k=g.sc.id+"|"+d.day;L[k]=(L[k]||0)+d.parts.reduce((a,p)=>a+(p.n||0),0);});});}catch(e){}
+  // 대사 수: 시나리오에 적어 둔 날짜별 줄 수(dn, 누구나) → 세션을 볼 수 있으면 그걸로
+  const L={};S.scens.forEach(sc=>Object.entries(sc.dn||{}).forEach(([d,n])=>{L[sc.id+"|"+d]=+n||0;}));
+  try{const G={};groups().forEach(g=>{if(!g.sc)return;g.days.forEach(d=>{if(!d.day)return;const k=g.sc.id+"|"+d.day;G[k]=(G[k]||0)+d.parts.reduce((a,p)=>a+(p.n||0),0);});});Object.entries(G).forEach(([k,n])=>{if(n)L[k]=n;});}catch(e){}
   const D=[];S.scens.forEach(sc=>{if(!sc.id||sc.id.startsWith("_"))return;const ds=new Set([...(sc.pdays||[]),...(sc.plays||[]),...Object.keys(L).filter(k=>k.startsWith(sc.id+"|")).map(k=>k.split("|")[1])]);
     ds.forEach(d=>{if(String(d).slice(0,4)!==String(y))return;D.push({day:d,sc,n:L[sc.id+"|"+d]||0});});});
   D.sort((a,b)=>a.day.localeCompare(b.day));
@@ -36,7 +38,7 @@ function yearHTML(y){const Y=yrYears();y=String(y||Y[0]||new Date().getFullYear(
   const tg=`<span class="yr-tg"><button type="button" data-yrby="d" class="${by==="d"?"on":""}">세션</button><button type="button" data-yrby="s" class="${by==="s"?"on":""}">시나리오</button></span>`;
   const cov=sc=>{const c=coverOf(sc);return c&&c.u?`<img src="${esc(c.u)}" alt="" loading="lazy">`:`<i>${esc([...(sc.name||"?")][0])}</i>`;};
   return `<div class="yr">
-    <div class="yr-top"><a class="back" href="#">← ${esc(site().title)}</a><div class="yrs">${Y.map(v=>`<a href="#y-${v}" class="${v===y?"on":""}">${v}</a>`).join("")}</div><button type="button" class="yr-share" data-yrshare="${y}">🔗 링크 복사</button></div>
+
     <div class="yr-h"><div class="k">YEAR IN PLAY</div><h1>${y}<small>세션 정산</small></h1>
       ${R.D.length?`<p>${md(R.first.day)} <b>${esc(R.first.sc.name)}</b>로 시작해서 ${md(R.last.day)} <b>${esc(R.last.sc.name)}</b>까지</p>`:`<p>이 해에는 기록된 세션이 없어요.</p>`}</div>
     ${R.D.length?`
@@ -56,6 +58,7 @@ function yearHTML(y){const Y=yrYears();y=String(y||Y[0]||new Date().getFullYear(
     ${R.fixes.length?`<section class="yr-sec"><h2>페어 · 고정탁</h2><div class="yr-fx">${R.fixes.map(([f,v])=>`<a href="${fixHref(f)}"><b>${esc(f)}</b><span>${v}번 플레이</span></a>`).join("")}</div></section>`:""}
     ${R.longest?`<section class="yr-sec yr-hl"><div><div class="k">가장 길었던 날</div><b>${esc(R.longest.sc.name)}</b><span>${md(R.longest.day)} · 대사 ${R.longest.n.toLocaleString()}줄</span></div></section>`:""}
     <section class="yr-sec"><h2>올해의 이야기 <small>${R.scs.length}</small></h2>${yrBentoHTML(R,cov)}</section>`:""}
+    <div class="yr-foot"><a class="back" href="#">← ${esc(site().title)}</a><button type="button" class="yr-share" data-yrshare="${y}">🔗 링크 복사</button></div>
   </div>`;}
 
 // 홈에 붙이는 정산 바로가기 (해마다)
