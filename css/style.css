@@ -1461,4 +1461,22 @@ body[data-theme=nf] #log .row.wh .tx{color:#6b4fa8}
 /* 회차 대신 이름표: 회차 칸과 같은 모양, 글자만 다르게 */
 .slbl{font-weight:800}
 .sblbl{display:block;margin-top:10px;font-size:13px}.sblbl input{display:block;width:100%;margin-top:4px}
-.oday .nth.lbl{white-space:nowrap;max-width:none}
+.oday .nth.nthlb{white-space:nowrap;max-width:none}
+/* 캠페인 플레이어·캐릭터 카드 (캐릭터 한 명당 하나) */
+.cast3{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.cc3{display:grid;grid-template-columns:56px 1fr;grid-template-rows:auto auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 12%,transparent);border-left:4px solid var(--c)}
+.cc3 .av{grid-row:1/3;width:56px;height:56px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--c) 25%,transparent);display:grid;place-items:center;box-shadow:0 0 0 2px var(--c)}
+.cc3 .av img{width:100%;height:100%;object-fit:cover}.cc3 .av i{font-style:normal;font-weight:900;font-size:20px}
+.cc3 .tx{min-width:0;display:flex;flex-direction:column}
+.cc3 .tx b{font-size:16px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc3 .tx em{font-style:normal;font-size:12px;font-weight:700;color:var(--c);filter:brightness(1.25)}
+.cc3 .tx small{font-size:12px;opacity:.7;margin-top:2px;display:flex;gap:5px;align-items:center}
+.cc3 .kp{background:#d33;color:#fff;border-radius:3px;padding:0 5px;font-size:10.5px;font-weight:800}
+.cc3 .eps{display:flex;gap:4px;flex-wrap:wrap}.cc3 .eps:empty{display:none}
+.cc3 .eps i{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,currentColor 9%,transparent)}
+.cc3.gmo{border-left-color:#d33}
+/* 캠페인 후기: 편 후기 같이 보기 */
+.cprev-eps{margin-top:12px}
+.cprev-tg{font-size:13px}
+.cprev-eps .rvlist{margin-top:8px}
+.rvr .epchip{display:inline-block;font-size:10.5px;font-weight:800;padding:0 6px;border-radius:3px;background:color-mix(in srgb,currentColor 12%,transparent);margin-right:5px}

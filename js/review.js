@@ -19,11 +19,11 @@ function revWho(sc,r){const p=(sc?.sp||[]).find(x=>x.k===r.k);return {p,name:p?p
 function revMine(r){return S.canAdmin||(!!r.uid&&r.uid===myUid());}
 function revCardHTML(sc,r,inPage){
   const w=revWho(sc,r);
-  return `<div class="rvcard">${inPage?"":`<button class="x" data-rvclose title="닫기">×</button>`}<div class="rv-k">${sc?.isCampSc?"CAMP REVIEW":"SESSION REVIEW"}</div>
+  return `<div class="rvcard">${inPage?"":`<button class="x" data-rvclose title="닫기">×</button>`}<div class="rv-k">${sc?.isCampSc?(sc.revWord==="캠페인 후기"?"CAMPAIGN REVIEW":"CAMP REVIEW"):"SESSION REVIEW"}</div>
     <div class="rv-t">${esc(sc?.name||"")}</div><div class="rv-s">${(sc?.isCampSc?[sc.place,sc.when]:[sc?.orig,sc?.system?sysLabel(sc.system):""]).filter(Boolean).map(esc).join(" · ")}</div>
     <div class="rv-body${r.html?" rich":""}">${r.html?richView(r.html):emoize(xEm(r.text||""))}</div>
     <div class="rv-sign">— ${esc(w.gm?gmWord(sc).replace(/ /g,""):"")}${w.gm?" ":""}${esc(w.name)}${w.ch&&!w.gm?` (${esc(w.ch)})`:""}</div>
-    <div class="rv-foot"><span>${esc(site().title)}</span>${inPage?`<a href="#${sc?.isCampSc?"g":"c"}-${esc(r.scid)}" class="rv-go">${sc?.isCampSc?"캠프":"세션"} 페이지 보기 ›</a>`:`<button class="pri" data-rvcopy="${esc(r.id)}">🔗 이 후기 링크 복사</button>`}</div></div>`;
+    <div class="rv-foot"><span>${esc(site().title)}</span>${inPage?`<a href="#${sc?.isCampSc?"g":"c"}-${esc(r.scid)}" class="rv-go">${sc?.isCampSc?(sc.revWord==="캠페인 후기"?"캠페인":"캠프"):"세션"} 페이지 보기 ›</a>`:`<button class="pri" data-rvcopy="${esc(r.id)}">🔗 이 후기 링크 복사</button>`}</div></div>`;
 }
 function revSectionHTML(sc){
   watchRevs(sc.id);
@@ -42,7 +42,7 @@ function revSectionHTML(sc){
       ${f.mode==="text"?wedHTML("rv-wed",f.html!=null?f.html:textToRich(f.text||"")):`<input type="url" id="rv-url" value="${esc(f.url||"")}" placeholder="https:// (블로그·X·포스타입 등에 쓴 후기 주소)"><input type="text" id="rv-lpw" value="${esc(f.lpw||"")}" placeholder="글 비밀번호 (걸려 있으면 · 선택)" autocomplete="off" style="margin-top:6px">`}
       <div class="rv-btns" style="margin-top:0"><button class="pri" id="rv-save">저장</button><button class="ghost" id="rv-cancel">취소</button><span id="rv-msg" class="tip"></span></div></div>`:"";
   if(!list.length&&!f&&(!S.db||!canTalk(sc.id)))return "";
-  return `<div class="sc-sec rvsec"><h4 data-en="REVIEWS">${cm?"캠프 후기":"세션 후기"}</h4>${rows?`<div class="rvlist">${rows}</div>`:""}${form}
+  return `<div class="sc-sec rvsec"><h4 data-en="REVIEWS">${cm?(sc.revWord||"캠프 후기"):"세션 후기"}</h4>${rows?`<div class="rvlist">${rows}</div>`:""}${form}
     ${f||!canTalk(sc.id)||cm&&(S.canAdmin?!cast.length:mine)?"":`<div class="rv-btns"><button class="${list.length?"":"pri"}" id="rv-add">＋ 후기 남기기</button></div>`}</div>`;
 }
 function revPopup(sc,r){

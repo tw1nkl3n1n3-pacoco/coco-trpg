@@ -203,7 +203,7 @@ function daysHTML(days,gear=true){
   const exp=d=>S.db&&d.parts.length?`<button class="ghost dexp" data-exps="${esc(d.parts[0].scen)}" data-expd="${esc(d.dk||d.day)}" title="이 회차 로그를 HTML 파일로 받기">⬇ HTML</button>`:"";
   const set=p=>gear&&S.canAdmin&&S.db?`<button class="pset" data-edit="${esc(p.id)}" title="시나리오·날짜·순서·녹음 링크 고치기">⚙</button>`:"";
   // 회차 번호는 이름표(오프닝 등)를 단 날은 빼고 세요
-  let k=0;const NTH=days.map(d=>d.label?0:++k),nth=(d,i)=>d.label?`<span class="nth lbl">${esc(d.label)}</span>`:`<span class="nth">${NTH[i]}회차</span>`;
+  let k=0;const NTH=days.map(d=>d.label?0:++k),nth=(d,i)=>d.label?`<span class="nth nthlb">${esc(d.label)}</span>`:`<span class="nth">${NTH[i]}회차</span>`;
   return days.map((d,i)=>{
     if(!d.parts.length)return `<div class="day oday nolog"><span class="oline">${nth(d,i)}<span class="odate">${esc(fmtDay(d.day))}</span><span class="ocnt">녹음 없음</span></span></div>`;
     // 온라인(코코포리아) 회차는 한 로그뿐이라 '1부' 칩 없이 한 줄로, 줄 전체가 링크
