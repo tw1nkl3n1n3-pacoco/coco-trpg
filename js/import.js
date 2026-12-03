@@ -14,7 +14,9 @@ function parseCcfolia(text){
     let x="";if(tx){const c=tx.cloneNode(true);c.querySelectorAll("br").forEach(b=>b.replaceWith("\n"));x=c.textContent.trim();}
     const t=tm?Date.parse(tm.getAttribute("datetime")):last;last=t;
     const col=sp&&(sp.getAttribute("style")||"").match(/--speaker-color:\s*([^;"]+)/);
-    const cn=(a.querySelector(".channel-name")?.textContent||"").replace(/[\[\]]/g,"").trim();
+    let cn=(a.querySelector(".channel-name")?.textContent||"").replace(/[\[\]]/g,"").trim();
+    // 코코포리아 비밀 탭 "비밀(가,나)" = 귓속말 (누구끼리였는지 같이)
+    {const w=cn.match(/^(?:비밀|秘密|秘匿|secret)\s*[(（](.+)[)）]$/i);if(w)cn="귓속말 · "+w[1].split(/[,、，]/).map(x=>x.trim()).filter(Boolean).join("·");}
     return {sys:a.classList.contains("system"),ch:a.dataset.channel||"main",cn,sp:sp?sp.textContent.trim():"",c:col?col[1].trim():"",t,x,
       rc:rr?([...rr.classList].find(c=>c!=="roll-result")||""):null,rr:rr?rr.textContent.trim():null};
   }).filter(m=>m.t);
