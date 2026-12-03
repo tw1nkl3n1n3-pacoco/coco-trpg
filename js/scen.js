@@ -17,6 +17,22 @@ function mePicker(sc){
   ov.onclick=e=>{const b=e.target.closest("[data-mek]");if(b){setMe(sc.id,b.dataset.mek);ov.remove();refreshCanWrite();render();return;}
     if(e.target===ov||e.target.closest("[data-x]"))ov.remove();};
 }
+// 세션방 링크 (코코포리아 등): 주인만 · secrets/rooms_<시나리오> = {main, pc:[{n,u}]}
+function roomsOf(id){return (S.rooms||{})[id]||null;}
+function roomChipsHTML(id){const r=roomsOf(id);if(!r)return "";const L=[];if(safeU(r.main))L.push(`<a class="room" href="${esc(safeU(r.main))}" target="_blank" rel="noopener">메인 방 ↗</a>`);
+  (r.pc||[]).forEach(x=>{if(safeU(x.u))L.push(`<a class="room pc" href="${esc(safeU(x.u))}" target="_blank" rel="noopener">${esc(x.n||"개인진행")} ↗</a>`);});return L.length?`<span class="rooms">${L.join("")}</span>`:"";}
+function roomEditHTML(sc,d){if(!S.canAdmin)return "";const r=S.roomDraft||(S.roomDraft=JSON.parse(JSON.stringify(roomsOf(sc.id)||{main:"",pc:[]})));
+  const pcs=(d.sp||[]).filter(p=>p.k!==d.gm&&!isAnon(p)&&!/&/.test(p.name||"")),max=Math.max(1,pcs.length);
+  return `<div class="sc-sec"><h4 data-en="ROOMS">세션방 링크 <span class="tip" style="letter-spacing:0">· 주인만 보여요 · 회차 옆에 나와요</span></h4>
+    <div class="roomed"><label class="rrow"><span>메인 방</span><input type="url" id="e-room-main" value="${esc(r.main||"")}" placeholder="https://ccfolia.com/rooms/…"></label>
+      ${(r.pc||[]).map((x,i)=>`<div class="rrow"><input type="text" data-roomn="${i}" value="${esc(x.n||"")}" placeholder="개인진행" list="roompcs" class="rn"><input type="url" data-roomu="${i}" value="${esc(x.u||"")}" placeholder="개인진행 방 링크"><button type="button" class="ghost" data-roomx="${i}" title="빼기">✕</button></div>`).join("")}
+      ${(r.pc||[]).length<max?`<button type="button" id="e-roomadd">＋ 개인진행 방</button>`:""}
+      <datalist id="roompcs">${pcs.map(p=>`<option value="${esc((p.ch||pcSplit(p.name).name)+" 개인진행")}">`).join("")}</datalist></div></div>`;}
+function roomPull(){const r=S.roomDraft;if(!r)return;const m=$("#e-room-main");if(m)r.main=m.value.trim();
+  document.querySelectorAll("[data-roomn]").forEach(i=>{r.pc[+i.dataset.roomn].n=i.value.trim();});document.querySelectorAll("[data-roomu]").forEach(i=>{r.pc[+i.dataset.roomu].u=i.value.trim();});}
+async function roomSave(id){const r=S.roomDraft;S.roomDraft=null;if(!r||!S.canAdmin)return;
+  const clean={main:(r.main||"").trim(),pc:(r.pc||[]).filter(x=>(x.u||"").trim()).map(x=>({n:(x.n||"").trim(),u:x.u.trim()}))};
+  const ref=S.db.doc("secrets/rooms_"+id);if(!clean.main&&!clean.pc.length){await ref.delete().catch(()=>{});return;}await ref.set(clean);}
 function scenHTML(){
   const sc=scenById(S.cid);
   if(!sc){
@@ -48,6 +64,7 @@ function scenHTML(){
         <datalist id="syslist">${[...new Set(S.scens.map(x=>(x.system||"").trim()).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
       </div></div>
       ${cvEditHTML(d,sc)}
+      ${roomEditHTML(sc,d)}
       <div class="sc-sec"><h4 data-en="NO-LOG DAYS">녹음 없이 플레이한 날 <span class="tip" style="letter-spacing:0">· 녹음이 금지된 세션 · 로그 없이 회차로만 보여요</span></h4>
         <div class="plays">${(d.plays||[]).map((v,i)=>`<span class="playd"><input type="date" data-play="${i}" value="${esc(v)}"><button type="button" class="ghost" data-playdel="${i}" title="빼기">✕</button></span>`).join("")}<button type="button" id="e-playadd">＋ 날짜 추가</button></div>
       </div>
@@ -90,7 +107,7 @@ function scenHTML(){
         :`<div class="sc-top">${t}<span class="scmeta">${m}</span></div>`;})()}
     <div class="sc-sec"><h4 data-en="SUMMARY">개요</h4>${txt(sc.summary,"아직 개요가 없어요."+(S.canWrite?" ✎ 수정을 눌러 써 주세요.":""))}</div>
     <div class="sc-sec"><h4 data-en="CAST">플레이어 · 등장인물</h4>${sc.sp.length?`${(()=>{const m=meSp(sc.id),k=myK(sc.id);return k==="ext"&&!S.canAdmin?`<div class="meline">외부인으로 보는 중 · <button class="lnk" id="mepick">바꾸기</button></div>`:m?`<div class="meline" style="--c:${fixC(m.c)}"><span class="me"><i></i>나: ${esc(pcSplit(m.name).name)}</span>${m.ch?` · ${esc(m.ch)}`:""} · <button class="lnk" id="mepick">바꾸기</button></div>`:`<div class="meline"><button class="lnk" id="mepick">나는 누구? 고르기</button></div>`;})()}<div class="castrow">${(sc.sp.some(p=>p.chr)?gmFirst(sc.sp.filter(p=>p.chr&&p.ch),gmKey(sc)):gmFirst(sc.sp.filter(p=>p.k===gmKey(sc)||!isAnon(p)&&!/&/.test(p.name)||p.ch),gmKey(sc))).map(p=>{const gm=p.k===gmKey(sc),q=pcSplit(p.name);return `<div class="cc${gm?" gm":""}${p.k===myK(sc.id)?" mine":""}" style="--c:${fixC(p.c)}"><div class="av">${avHTML(p,gm&&!p.chr)}</div><div class="cn">${esc(gm?(p.ch||gmWord(sc)):(p.ch||q.name))}</div><div class="cp">${gm?gmTag:q.n?`<span class="pcn">${q.n}</span>`:""}${p.ch||gm?esc(q.name):""}</div></div>`;}).join("")}</div>`:`<div class="sc-text empty">녹음을 올리면 화자가 여기 모여요.</div>`}</div>
-    <div class="sc-sec"><h4 data-en="SESSIONS">${days.length&&days.every(x=>x.nolog||x.parts.every(p=>p.src==="ccfolia"||p.src==="roll20"))?"회차":"녹음"}</h4>${days.length?daysHTML(days):`<div class="sc-text empty">아직 올린 회차가 없어요.</div>`}${S.db&&S.canWrite&&!sc.done?`<div class="upadd"><a class="btnlike" href="#up-${esc(sc.id)}">＋ 회차 올리기</a></div>`:""}</div>
+    <div class="sc-sec"><h4 data-en="SESSIONS">${days.length&&days.every(x=>x.nolog||x.parts.every(p=>p.src==="ccfolia"||p.src==="roll20"))?"회차":"녹음"}${S.canAdmin?roomChipsHTML(sc.id):""}</h4>${days.length?daysHTML(days):`<div class="sc-text empty">아직 올린 회차가 없어요.</div>`}${S.db&&S.canWrite&&!sc.done?`<div class="upadd"><a class="btnlike" href="#up-${esc(sc.id)}">＋ 회차 올리기</a></div>`:""}</div>
     ${S.db?revSectionHTML(sc):""}
     ${S.db?galHTML(galSrcScen(sc)):""}
     ${S.canAdmin?`    <div class="sc-sec"><h4 data-en="ACCESS">${campOf(sc)?campWord(campOf(sc))+" 비밀번호":"세션 비밀번호"} <span class="tip" style="letter-spacing:0">· 주인만 보여요</span></h4>
@@ -183,12 +200,14 @@ function bindScen(){
   const cs=$("#copyshare");if(cs)cs.onclick=async()=>{const t=`[${campOf(scx)?campOf(scx).name+" · ":""}${scx.name}] TRPG 로그\n${shareUrl(scx.id)}\n비밀번호: ${S.secrets[pwOf(scx)]}`;try{await navigator.clipboard.writeText(t);toast("복사했어요. 친구들에게 붙여넣어 보내면 돼요");}catch(e){toast("복사가 막혔어요");}};
   const rg=$("#regenpw");if(rg)rg.onclick=()=>confirmBox("비밀번호를 새로 만들까요? 예전 비밀번호로 연 사람은 모두 다시 잠겨요.","새로 만들기",async()=>{try{const fx=fixOfScen(scx);await S.db.doc("secrets/"+(fx?fixKey(fx):pwOf(scx))).set({pw:genPw()});if(fx)ownerMaintain();toast("새 비밀번호를 만들었어요");}catch(e){toast("바꾸지 못했어요");}});
   const b=$("#scback");if(b)b.onclick=()=>{location.hash="";};
-  const e=$("#scedit");if(e)e.onclick=()=>{S.scEdit=true;render();};
+  const e=$("#scedit");if(e)e.onclick=()=>{S.scEdit=true;S.roomDraft=null;render();};
   if(!S.scEdit){const sc0=scenById(S.cid);if(sc0){bindRevs(sc0);bindGal(galSrcScen(sc0));}}
   if(!S.scEdit)return;
   const sc=scenById(S.cid);if(!sc){S.scEdit=false;return;}
   const d=S.scDraft;
-  const pull=()=>{d.name=$("#e-name").value.trim()||d.name;d.system=$("#e-sys").value.trim();d.fix=($("#e-fix")?.value||"").trim();d.orig=$("#e-orig").value.trim();d.done=$("#e-done").checked;d.doneAt=d.done?$("#e-doneat").value:"";d.summary=$("#e-sum").value.replace(/\s+$/,"");
+  {const ra=$("#e-roomadd");if(ra)ra.onclick=()=>{pull();const pcs=(d.sp||[]).filter(p=>p.k!==d.gm&&!isAnon(p)&&!/&/.test(p.name||""));S.roomDraft.pc.push({n:pcs.length===1?(pcs[0].ch||pcSplit(pcs[0].name).name)+" 개인진행":"",u:""});render();};
+   document.querySelectorAll("[data-roomx]").forEach(b=>b.onclick=()=>{pull();S.roomDraft.pc.splice(+b.dataset.roomx,1);render();});}
+  const pull=()=>{roomPull();d.name=$("#e-name").value.trim()||d.name;d.system=$("#e-sys").value.trim();d.fix=($("#e-fix")?.value||"").trim();d.orig=$("#e-orig").value.trim();d.done=$("#e-done").checked;d.doneAt=d.done?$("#e-doneat").value:"";d.summary=$("#e-sum").value.replace(/\s+$/,"");
     document.querySelectorAll("[data-nm]").forEach(i=>{const v=i.value.trim();if(v)d.sp[+i.dataset.nm].name=v;});
     document.querySelectorAll("[data-ch]").forEach(i=>{d.sp[+i.dataset.ch].ch=i.value.trim();});
     const g=document.querySelector("[data-gm]:checked");if(g){if(g.dataset.gm)d.gm=g.dataset.gm;else delete d.gm;}
@@ -210,9 +229,9 @@ function bindScen(){
   document.querySelectorAll("[data-edel]").forEach(btn=>btn.onclick=()=>{pull();const p=d.sp[+btn.dataset.edel];if(!p)return;d.sp=d.sp.filter(x=>x!==p);if(d.gm===p.k)delete d.gm;render();});
   const ez=$("#ezero");if(ez)ez.onclick=()=>{pull();const c=SCC[sc.id]||{};d.sp=d.sp.filter(p=>p.k===d.gm||c[p.k]>0);render();};
   document.querySelectorAll(".sc-page textarea").forEach(t=>{const fit=()=>{t.style.height="auto";t.style.height=Math.max(140,t.scrollHeight+4)+"px";};fit();t.oninput=fit;});
-  document.querySelector("[data-x]").onclick=()=>{S.scEdit=false;S.scDraft=null;render();};
+  document.querySelector("[data-x]").onclick=()=>{S.scEdit=false;S.scDraft=null;S.roomDraft=null;render();};
   document.querySelector("[data-ok]").onclick=async()=>{
-    pull();
+    pull();if(S.canAdmin)roomSave(sc.id).catch(e=>writeFail(e));
     const old=sc.name;
     const other=findScen(d.name);
     if(d.name!==old&&other&&other.id!==sc.id){toast("같은 이름의 세션이 이미 있어요. 합치려면 아래 '다른 세션과 합치기'를 써 주세요",3500);return;}

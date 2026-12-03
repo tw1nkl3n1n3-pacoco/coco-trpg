@@ -38,7 +38,7 @@ function nfPageHTML(f){const pair=jgPair(f),d=jgDoc(f),fields=d.fields&&d.fields
 // 포스트 카드의 세션 이름: 그림 위 딱지 → 캡션 맨 위 줄 (좁아도 안 잘리게)
 function nfFromToCap(){document.querySelectorAll(".nfposts .galg figure,.axposts .galg figure").forEach(fg=>{const fr=fg.querySelector(".im>.from"),cap=fg.querySelector("figcaption");if(fr&&cap)cap.prepend(fr);});}
 // 프로필 모달 (첫 화면 아이콘을 누르면)
-function nfMem(f){if(jgPair(f)){const [A,B]=jgSides(f);return [A,B].map(s=>({n:s.own||s.key,nm:s.nm,en:s.en,q:s.pr,own:s.own,c:s.key==="a"?"var(--ja)":"var(--jb)"}));}return fxMembers(f).map(m=>({...m,own:m.n}));}
+function nfMem(f){if(jgPair(f)){const [A,B]=jgSides(f);return [A,B].map(s=>({pk:s.key,n:s.own||s.key,nm:s.nm,en:s.en,q:s.pr,own:s.own,c:s.key==="a"?"var(--ja)":"var(--jb)"}));}return fxMembers(f).map(m=>({...m,pk:m.n,own:m.n}));}
 function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fields:JG_F0,M=nfMem(f),i=Math.max(0,M.findIndex(m=>m.n===n)),m=M[i],q=m.q||{};
   document.querySelector(".nfmodal")?.remove();
   // 전신은 여러 장일 수 있어요 (cut + cuts) · 흉상·두상은 오른쪽에 같이
@@ -48,15 +48,23 @@ function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fi
   el.innerHTML=`<div class="box" role="dialog" aria-label="${esc(m.nm)} 프로필"><button type="button" class="x" aria-label="닫기">✕</button>
     <div class="pic${fulls.length?" cut":""}">${main?`<img src="${esc(main.u)}" alt="">`:`<i>${esc([...(m.nm||"?")][0])}</i>`}${fulls.length>1?`<div class="shots">${fulls.map((x,j)=>`<button type="button" class="${j?"":"on"}" data-shot="${j}" data-u="${esc(x.u)}" title="전신 ${j+1}"><img src="${esc(x.u)}" alt=""><span>전신 ${j+1}</span></button>`).join("")}</div>`:""}</div>
     <div class="info">${side.length?`<div class="busts">${side.map(([x,lab,k])=>`<figure class="${k}"><img src="${esc(x.u)}" alt=""><figcaption>${lab}</figcaption></figure>`).join("")}</div>`:""}
-      <div class="tag">${esc(m.en||"")}</div><h2>${esc(m.nm)}</h2>${q.rn||q.ren?`<div class="rn">${[q.rn,q.ren].filter(Boolean).map(esc).join(" · ")}</div>`:""}
+      ${jgCanEdit(f)?`<button type="button" class="nfpfed-b" data-nfed>✎ 프로필 수정</button>`:""}<div class="tag">${esc(m.en||"")}</div><h2>${esc(m.nm)}</h2>${q.rn||q.ren?`<div class="rn">${[q.rn,q.ren].filter(Boolean).map(esc).join(" · ")}</div>`:""}
       <div class="meta">${dl.map(x=>`<span>${esc(x)}</span>`).join("")}${m.own?`<span class="own">플레이어 ${esc(m.own)}</span>`:""}</div>
       ${(q.tags||[]).length?`<div class="tags">${q.tags.slice(0,5).map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}
       ${fields.filter(k=>(q.sec||{})[k]).map(k=>`<h4>${esc(k)}</h4><p>${esc(q.sec[k]).replace(/\n/g,"<br>")}</p>`).join("")}</div>
     </div>`;
   document.body.appendChild(el);document.body.classList.add("nfmodal-on");
   const close=()=>{el.remove();document.body.classList.remove("nfmodal-on");document.removeEventListener("keydown",esc_);};const esc_=e=>{if(e.key==="Escape")close();};
+  // 프로필 수정: 오른쪽 칸이 이 사람 고치는 칸으로 바뀌어요 (아래 고정탁 수정과 같은 칸)
+  const edit=()=>{const D=jgDraft(f),info=el.querySelector(".info");el.classList.add("editing");
+    info.innerHTML=`<div class="nfpfed"><div class="hd"><b>${esc(m.nm)} 프로필 수정</b><span class="tip" id="jgupmsg"></span></div>${jgPfHTML(f,D,m.pk,{nm:m.nm})}
+      <div class="eft"><button type="button" class="ghost" data-nfedx>취소</button><button type="button" class="pri" data-nfeds>저장</button></div></div>`;
+    bindJgPf(f,info,D,edit);
+    info.querySelector("[data-nfedx]").onclick=()=>{S.jgDraft=null;close();nfModalOpen(f,n);};
+    info.querySelector("[data-nfeds]").onclick=async()=>{try{await jgSaveProf(f,D);toast("저장했어요");close();render();nfModalOpen(f,n);}catch(e){writeFail(e);}};};
+  {const eb=el.querySelector("[data-nfed]");if(eb)eb.onclick=ev=>{ev.stopPropagation();edit();};}
   el.onclick=e=>{const sb=e.target.closest("[data-shot]");if(sb){const im=el.querySelector(".pic>img");if(im)im.src=sb.dataset.u;el.querySelectorAll("[data-shot]").forEach(b=>b.classList.toggle("on",b===sb));return;}
-    if(e.target===el||e.target.closest(".x"))close();const b=e.target.closest("[data-nfp]");if(b){close();nfModalOpen(f,b.dataset.nfp);}};document.addEventListener("keydown",esc_);}
+    if(e.target.closest(".x")||e.target===el&&!el.classList.contains("editing"))close();const b=e.target.closest("[data-nfp]");if(b){close();nfModalOpen(f,b.dataset.nfp);}};document.addEventListener("keydown",esc_);}
 function bindNfPage(f){if(jgPair(f))bindJgPage(f);else bindFxPage(f);
   nfFromToCap();
   // 포스트: 6×2 격자를 가로로 넘기기 (양옆 화살표 · 폰은 밀기)

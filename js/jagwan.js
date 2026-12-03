@@ -135,10 +135,8 @@ function jgDraft(f){if(!S.jgDraftF||S.jgDraftF!==f||!S.jgDraft){const d=jgDoc(f)
   if(jgPair(f)){const [A,B]=jgSides(f);S.jgDraft=JSON.parse(JSON.stringify({scan:d.scan!==false,font:d.font||{},banner:d.banner||null,rel:d.rel||"",colors:d.colors||{},fields:F,prof:{a:{own:A.own,...(d.prof||{}).a},b:{own:B.own,...(d.prof||{}).b}}}));}
   else{const m=d.mems||{},prof={};fxMembers(f).forEach(p=>prof[p.n]={...(m[p.n]||{})});S.jgDraft=JSON.parse(JSON.stringify({scan:d.scan!==false,font:d.font||{},banner:d.banner||null,rel:d.tag||"",colors:d.colors||{},fields:F,prof}));}}
   return S.jgDraft;}
-function jgEditHTML(f){const D=jgDraft(f),pair=jgPair(f),[A,B]=jgSides(f),c=D.colors||{},W=fixWord(f),P=fixPeopleList(f);
-  const cv=(k,def,lb)=>`<label class="jgsw"><input type="color" data-jgc="${k}" value="${esc(c[k]||def)}"><b>${lb}</b><code>${esc((c[k]||def).toUpperCase())}</code></label>`;
-  const ppl=fixPeopleList(f).map(p=>p.n);
-  const pf=(key,s)=>{const q=D.prof[key]||{},v=k=>esc(q[k]||""),pp=P.find(x=>x.n===key);return `<div class="jgpf ${pair?key:""}"${pp?` style="--c:${fixC(pp.c)}"`:""}><div class="pft">${pair?`<b>${key.toUpperCase()} 캐릭터 프로필</b><select data-jgp="${key}.own">${ppl.map(n=>`<option${n===q.own?" selected":""}>${esc(n)}</option>`).join("")}</select>`:`<b>${esc(s.nm)}</b><small>${esc(key)}</small>`}</div>
+// 프로필 한 사람 고치는 칸 (아래 수정 칸 · 프로필 창 둘 다 써요)
+function jgPfHTML(f,D,key,s){const pair=jgPair(f),P=fixPeopleList(f),ppl=P.map(p=>p.n);const q=D.prof[key]||{},v=k=>esc(q[k]||""),pp=P.find(x=>x.n===key);return `<div class="jgpf ${pair?key:""}"${pp?` style="--c:${fixC(pp.c)}"`:""}><div class="pft">${pair?`<b>${key.toUpperCase()} 캐릭터 프로필</b><select data-jgp="${key}.own">${ppl.map(n=>`<option${n===q.own?" selected":""}>${esc(n)}</option>`).join("")}</select>`:`<b>${esc(s.nm)}</b><small>${esc(key)}</small>`}</div>
     <div class="pfg"><div class="pimgs"><label class="pi">${q.icon?.u?`<img src="${esc(q.icon.u)}">`:`<span class="ph">＋</span>`}<small>두상 · 아이콘</small><input type="file" accept="image/*" hidden data-jgimg="${key}.icon"></label>
       <label class="pi bustbg">${q.bust?.u?`<img src="${esc(q.bust.u)}">`:`<span class="ph mid">＋</span>`}<small>흉상</small><input type="file" accept="image/*" hidden data-jgimg="${key}.bust"></label>
       <label class="pi cutbg">${q.cut?.u?`<img src="${esc(q.cut.u)}">`:`<span class="ph tall">＋</span>`}<small>전신 (투명 PNG)</small><input type="file" accept="image/*" hidden data-jgimg="${key}.cut"></label>
@@ -146,10 +144,14 @@ function jgEditHTML(f){const D=jgDraft(f),pair=jgPair(f),[A,B]=jgSides(f),c=D.co
       <label class="pi cutbg add"><span class="ph tall">＋</span><small>전신 더</small><input type="file" accept="image/*" hidden data-jgimg="${key}.cuts"></label></div>
     <div class="pff"><div class="f2"><span>이명<input data-jgp="${key}.nm" value="${v("nm")}" placeholder="${esc(s.nm)}"></span><span>이명 영문<input data-jgp="${key}.en" value="${v("en")}" placeholder="${pair?"ROUGE":"SATO"}"></span></div>
       <div class="f2"><span>본명<input data-jgp="${key}.rn" value="${v("rn")}"></span><span>본명 영문<input data-jgp="${key}.ren" value="${v("ren")}"></span></div>
-      <div class="f4"><span>나이<input data-jgp="${key}.age" value="${v("age")}"></span><span>키<input data-jgp="${key}.ht" value="${v("ht")}"></span><span>성별<input data-jgp="${key}.sex" value="${v("sex")}"></span><span>MBTI<input data-jgp="${key}.mbti" value="${v("mbti")}"></span></div>
+      ${pair?"":`<div class="f1"><span>멤버 색 <small>· 세션 로그·타임라인 색</small><label class="mcol"><input type="color" data-jgmc="${esc(key)}" value="${esc((D.colors||{})["m:"+key]||(pp?fixC(pp.c):"#888888"))}"><code>${esc(((D.colors||{})["m:"+key]||(pp?fixC(pp.c):"")).toUpperCase())}</code></label></span></div>`}<div class="f4"><span>나이<input data-jgp="${key}.age" value="${v("age")}"></span><span>키<input data-jgp="${key}.ht" value="${v("ht")}"></span><span>성별<input data-jgp="${key}.sex" value="${v("sex")}"></span><span>MBTI<input data-jgp="${key}.mbti" value="${v("mbti")}"></span></div>
 </div></div>
     <div class="pfs">${D.fields.map((k,i)=>`<div><div class="fh"><b>${esc(k)}</b>${D.fields.length>1?`<button type="button" data-jgfdel="${i}" title="이 항목 지우기 (모두)">✕</button>`:""}</div><textarea rows="3" data-jgsec="${key}|${esc(k)}">${esc((q.sec||{})[k]||"")}</textarea></div>`).join("")}
-      <div class="addf"><input id="jgfnew-${key}" placeholder="새 항목 이름 (예: 능력)"><button type="button" data-jgfadd="${key}">＋ 항목 더하기</button><small>${pair?"양쪽에":"모든 멤버에"} 같이 생겨요</small></div></div></div>`;};
+      <div class="addf"><input id="jgfnew-${key}" placeholder="새 항목 이름 (예: 능력)"><button type="button" data-jgfadd="${key}">＋ 항목 더하기</button><small>${pair?"양쪽에":"모든 멤버에"} 같이 생겨요</small></div></div></div>`;}
+function jgEditHTML(f){const D=jgDraft(f),pair=jgPair(f),[A,B]=jgSides(f),c=D.colors||{},W=fixWord(f),P=fixPeopleList(f);
+  const cv=(k,def,lb)=>`<label class="jgsw"><input type="color" data-jgc="${k}" value="${esc(c[k]||def)}"><b>${lb}</b><code>${esc((c[k]||def).toUpperCase())}</code></label>`;
+  const ppl=fixPeopleList(f).map(p=>p.n);
+  const pf=(key,s)=>jgPfHTML(f,D,key,s);
   return `<section class="jgedit"><div class="eh">${W} 수정 <small>· ${S.canAdmin?"주인":esc(W)+" 비밀번호로 들어온 사람"}</small></div>
     <div class="erow"><label>첫 화면 그림<span>가로로 긴 그림</span></label><label class="eup">${D.banner?.u?"바꾸기":"＋ 올리기"}<input type="file" accept="image/*" hidden data-jgimg="banner"></label>
       ${(()=>{const ims=galAll(galSrcFix(f),1).filter(p=>galT(p)==="img").flatMap(p=>galImgs(p).map(q=>q.o||q.u)).filter(Boolean);return ims.length?`<div class="jgbpick"><span class="tip">또는 갤러리에서</span>${ims.map(u=>`<button type="button" class="${D.banner&&(D.banner.o===u||D.banner.u===u)?"on":""}" data-jgbpick="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>`:"";})()}
@@ -161,10 +163,24 @@ function jgEditHTML(f){const D=jgDraft(f),pair=jgPair(f),[A,B]=jgSides(f),c=D.co
     <div class="eft"><span>비워 둔 칸은 페이지에 안 나와요${pair?" · 이 색은 페어에 묶인 모든 세션 페이지·로그에도 적용돼요":""}</span><button type="button" class="pri" id="jgsave">저장</button></div></section>`;}
 async function jgUpImg(f,file){const fk=fixKey(f);if(!S.authUser)await S.auth.signInAnonymously();
   const q=await galPut(fk,file,"jg"+Date.now().toString(36)+rid4());return {u:q.o,o:q.o,p:q.p,op:q.op,w:q.w,h:q.h};}
-function bindJgEdit(f){const box=document.querySelector(".jgedit");if(!box)return;const D=jgDraft(f);
+// 프로필 칸 묶기 · rr = 다시 그리기
+function bindJgPf(f,box,D,rr){
   const setPath=(path,val)=>{const [k,fld]=path.split(".");D.prof[k]=D.prof[k]||{};if(val)D.prof[k][fld]=val;else delete D.prof[k][fld];};
   box.querySelectorAll("[data-jgp]").forEach(i=>i.oninput=i.onchange=()=>setPath(i.dataset.jgp,i.value.trim()));
+  box.querySelectorAll("[data-jgmc]").forEach(i=>i.oninput=()=>{D.colors={...(D.colors||{}),["m:"+i.dataset.jgmc]:i.value};const c=i.nextElementSibling;if(c)c.textContent=i.value.toUpperCase();i.closest(".jgpf")?.style.setProperty("--c",i.value);});
   box.querySelectorAll("[data-jgsec]").forEach(t=>t.oninput=()=>{const [k,fld]=t.dataset.jgsec.split("|");D.prof[k].sec=D.prof[k].sec||{};D.prof[k].sec[fld]=t.value;});
+  box.querySelectorAll("[data-jgcutx]").forEach(b=>b.onclick=()=>{const [k,j]=b.dataset.jgcutx.split("|");const c=(D.prof[k].cuts||[]).slice();c.splice(+j,1);D.prof[k].cuts=c;rr();});
+  box.querySelectorAll("[data-jgimg]").forEach(i=>i.onchange=async()=>{const file=i.files[0];i.value="";if(!file)return;const m=$("#jgupmsg");if(m)m.textContent="올리는 중…";
+    try{const q=await jgUpImg(f,file),k=i.dataset.jgimg;if(k==="banner")D.banner={...q,y:40};else{const [s,fld]=k.split(".");if(fld==="cuts")D.prof[s].cuts=[...(D.prof[s].cuts||[]),q];else D.prof[s][fld]=q;}rr();}catch(e){toast("그림을 올리지 못했어요");if(m)m.textContent="";}});
+  box.querySelectorAll("[data-jgfadd]").forEach(b=>b.onclick=()=>{const i=$("#jgfnew-"+b.dataset.jgfadd),v=(i.value||"").trim();if(!v)return;if(D.fields.includes(v)){toast("이미 있는 항목이에요");return;}D.fields=[...D.fields,v];rr();});
+  box.querySelectorAll("[data-jgfdel]").forEach(b=>b.onclick=()=>{const k=D.fields[+b.dataset.jgfdel];confirmBox(`'${k}' 항목을 모두에게서 지울까요? 적어 둔 글도 같이 지워져요.`,"지우기",()=>{D.fields=D.fields.filter(x=>x!==k);Object.keys(D.prof).forEach(s=>{if(D.prof[s]?.sec)delete D.prof[s].sec[k];});rr();});});
+}
+// 프로필 창에서 저장: 항목 목록 + 프로필만 (첫 화면 그림·색·폰트는 그대로)
+async function jgSaveProf(f,D){const clean=JSON.parse(JSON.stringify(D));
+  Object.keys(clean.prof).forEach(s=>{const q=clean.prof[s]||{};if(q.sec)Object.keys(q.sec).forEach(k=>{if(!clean.fields.includes(k)||!String(q.sec[k]).trim())delete q.sec[k];});if(q.tags&&!q.tags.some(Boolean))delete q.tags;});
+  await jgPut(f,jgPair(f)?{fields:clean.fields,prof:clean.prof}:{fields:clean.fields,mems:clean.prof,colors:clean.colors||{}});S.jgDraft=null;applyFixColors();}
+function bindJgEdit(f){const box=document.querySelector(".jgedit");if(!box)return;const D=jgDraft(f);
+  bindJgPf(f,box,D,render);
   const rel=box.querySelector("[data-jgrel]");rel.oninput=()=>D.rel=rel.value;
   box.querySelectorAll("[data-jgc]").forEach(i=>i.oninput=()=>{D.colors={...D.colors,[i.dataset.jgc]:i.value};i.nextElementSibling.nextElementSibling.textContent=i.value.toUpperCase();
     const st=document.body.style,m={bg:"--jbg",acc:"--jacc",a:"--ja",b:"--jb"};if(m[i.dataset.jgc])st.setProperty(m[i.dataset.jgc],i.value);jgTextColor();i.closest(".jgsw").classList.remove("auto");jgBox(D.colors.box,D.colors.bg||st.getPropertyValue("--jbg").trim(),D.colors.acc||st.getPropertyValue("--jacc").trim());});
@@ -176,11 +192,6 @@ function bindJgEdit(f){const box=document.querySelector(".jgedit");if(!box)retur
   const by=box.querySelector("[data-jgby]");if(by)by.oninput=()=>{D.banner={...D.banner,y:+by.value};const im=document.querySelector(".jgban img");if(im)im.style.objectPosition=`50% ${by.value}%`;};
   box.querySelectorAll("[data-jgbpick]").forEach(b=>b.onclick=()=>{const u=b.dataset.jgbpick,on=D.banner&&(D.banner.o===u||D.banner.u===u);D.banner=on?null:{u,o:u,y:40};render();});
   const bd=box.querySelector("[data-jgbandel]");if(bd)bd.onclick=()=>{D.banner=null;render();};
-  box.querySelectorAll("[data-jgcutx]").forEach(b=>b.onclick=()=>{const [k,j]=b.dataset.jgcutx.split("|");const c=(D.prof[k].cuts||[]).slice();c.splice(+j,1);D.prof[k].cuts=c;render();});
-  box.querySelectorAll("[data-jgimg]").forEach(i=>i.onchange=async()=>{const file=i.files[0];i.value="";if(!file)return;const m=$("#jgupmsg");if(m)m.textContent="올리는 중…";
-    try{const q=await jgUpImg(f,file),k=i.dataset.jgimg;if(k==="banner")D.banner={...q,y:40};else{const [s,fld]=k.split(".");if(fld==="cuts")D.prof[s].cuts=[...(D.prof[s].cuts||[]),q];else D.prof[s][fld]=q;}render();}catch(e){toast("그림을 올리지 못했어요");if(m)m.textContent="";}});
-  box.querySelectorAll("[data-jgfadd]").forEach(b=>b.onclick=()=>{const i=$("#jgfnew-"+b.dataset.jgfadd),v=(i.value||"").trim();if(!v)return;if(D.fields.includes(v)){toast("이미 있는 항목이에요");return;}D.fields=[...D.fields,v];render();});
-  box.querySelectorAll("[data-jgfdel]").forEach(b=>b.onclick=()=>{const k=D.fields[+b.dataset.jgfdel];confirmBox(`'${k}' 항목을 모두에게서 지울까요? 적어 둔 글도 같이 지워져요.`,"지우기",()=>{D.fields=D.fields.filter(x=>x!==k);Object.keys(D.prof).forEach(s=>{if(D.prof[s]?.sec)delete D.prof[s].sec[k];});render();});});
   $("#jgsave").onclick=async()=>{const clean=JSON.parse(JSON.stringify(D));
     Object.keys(clean.prof).forEach(s=>{const q=clean.prof[s]||{};if(q.sec)Object.keys(q.sec).forEach(k=>{if(!clean.fields.includes(k)||!String(q.sec[k]).trim())delete q.sec[k];});if(q.tags&&!q.tags.some(Boolean))delete q.tags;});
     const upd=jgPair(f)?{scan:clean.scan!==false,font:clean.font||{},rel:clean.rel||"",colors:clean.colors||{},fields:clean.fields,prof:clean.prof,banner:clean.banner||null}

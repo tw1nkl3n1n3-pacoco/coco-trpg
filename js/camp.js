@@ -46,7 +46,9 @@ function fixTagsHTML(){const fs=allFixes().sort((a,b)=>a.localeCompare(b,"ko"));
 // 이름이 그냥 GM·KP인 화자(모르는 분이 돌려준 탁의 GM)는 페어·고정탁 사람 수에 안 세요
 const fixGMOnly=p=>/^(GM|KP|DM|수호자|키퍼)$/i.test(pcSplit(p.name||"").name);
 function fixPeople(f){const ns=new Set();S.scens.filter(x=>fixOfScen(x)===f).forEach(sc=>(sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||isAnon(p)||/&/.test(p.name||"")||fixGMOnly(p))return;ns.add(pcSplit(p.name).name);}));return ns;}
-function fixPeopleList(f){const m={};S.scens.filter(x=>fixOfScen(x)===f).forEach(sc=>(sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||isAnon(p)||/&/.test(p.name||"")||fixGMOnly(p))return;const n=pcSplit(p.name).name;const o=m[n]=m[n]||{n,c:p.c,ch:new Set()};if(p.ch)o.ch.add(p.ch);}));return Object.values(m);}
+function fixPeopleList(f){const m={};S.scens.filter(x=>fixOfScen(x)===f).forEach(sc=>(sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||isAnon(p)||/&/.test(p.name||"")||fixGMOnly(p))return;const n=pcSplit(p.name).name;const o=m[n]=m[n]||{n,c:p.c,ch:new Set()};if(p.ch)o.ch.add(p.ch);}));
+  // 고정탁 수정에서 고른 멤버 색이 있으면 그걸로 (colors["m:이름"])
+  let cs={};try{cs=(typeof jgDoc==="function"?jgDoc(f).colors:null)||{};}catch(e){}return Object.values(m).map(o=>cs["m:"+o.n]?{...o,c:cs["m:"+o.n]}:o);}
 // 고정탁에서 고른 '나'를 안에 든 모든 세션에 (세션마다 그 사람의 화자로)
 function fixSetMe(f,who){S.scens.filter(x=>fixOfScen(x)===f).forEach(sc=>{if(who==="ext"){setMe(sc.id,"ext");return;}const p=(sc.sp||[]).find(x=>pcSplit(x.name||"").name===who);if(p)setMe(sc.id,p.k);});}
 // 페어: 둘 중 내 닉네임이 아닌 쪽 = 비밀번호를 받은 상대

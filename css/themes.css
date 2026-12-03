@@ -1498,3 +1498,37 @@ body.nfsrch-on{overflow:hidden}
 
 /* 출연 카드: 긴 프로필 이름은 두 줄까지 */
 .nfcastr b{white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* 프로필 창 안에서 고치기 */
+.nfmodal .nfpfed-b{float:right;background:#2a2a2a!important;color:#ddd!important;border:1px solid #3a3a3a!important;border-radius:999px!important;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
+.nfmodal .nfpfed-b:hover{background:#e5e5e5!important;color:#141414!important}
+.nfpfed .hd{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}.nfpfed .hd b{font-size:18px;color:#fff}
+.nfpfed .jgpf{background:#1c1c1c;border:1px solid #2a2a2a;border-radius:8px;padding:14px;color:#ddd}
+.nfpfed .jgpf .pft{display:none}
+.nfpfed input,.nfpfed textarea{background:#111!important;color:#eee!important;border:1px solid #333!important}
+.nfpfed .eft{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;position:sticky;bottom:0;background:#141414;padding:10px 0}
+.nfpfed .pfg{display:flex!important;flex-direction:column;gap:14px}.nfpfed .pimgs{display:flex;flex-wrap:wrap;gap:8px}.nfpfed .pff{width:100%}
+.nfpfed .pff .f2,.nfpfed .pff .f4{display:grid!important;gap:8px;margin-bottom:8px}.nfpfed .pff .f2{grid-template-columns:1fr 1fr}.nfpfed .pff .f4{grid-template-columns:repeat(4,1fr)}
+.nfpfed .pff span{display:flex;flex-direction:column;font-size:11.5px;color:#999;gap:3px}.nfpfed .pff input{width:100%;box-sizing:border-box;padding:7px 9px;font-size:14px}
+/* 프로필 창 수정: 짭플릭스 톤 (검정 바탕 · 회색 칸 · 빨강 저장) */
+.nfpfed .jgpf{background:transparent!important;border:0!important;padding:0!important}
+.nfpfed .pi img,.nfpfed .pi .ph{border:0!important;border-radius:6px;background:#232323!important;color:#666!important}
+.nfpfed .pi.cutbg img,.nfpfed .pi .ph.tall{background:repeating-conic-gradient(#262626 0 25%,#1d1d1d 0 50%) 0 0/12px 12px!important}
+.nfpfed .pi .ph{outline:1px dashed #3a3a3a;outline-offset:-1px}.nfpfed .pi:hover .ph{outline-color:#888;color:#ccc!important}
+.nfpfed .pi small{color:#8a8a8a!important}
+.nfpfed .pff span,.nfpfed .pfs .fh{color:#8a8a8a!important;font-size:12px}
+.nfpfed .pfs .fh b{color:#e5e5e5;font-size:13.5px}
+.nfpfed input,.nfpfed textarea{background:#2a2a2a!important;color:#f0f0f0!important;border:0!important;border-radius:4px!important;padding:8px 10px!important;font-size:14px!important}
+.nfpfed input:focus,.nfpfed textarea:focus{outline:2px solid #e5e5e5;outline-offset:0}
+.nfpfed .addf{border:0!important;background:#1d1d1d;border-radius:6px;padding:8px!important}
+.nfpfed .addf button{background:#e5e5e5!important;color:#141414!important;border:0!important;border-radius:4px!important;font-weight:700;padding:6px 12px!important}
+.nfpfed .eft .ghost{background:#2a2a2a!important;color:#ddd!important;border:0!important;border-radius:4px!important;padding:8px 16px}
+.nfpfed .eft .pri{background:#e50914!important;color:#fff!important;border:0!important;border-radius:4px!important;padding:8px 22px;font-weight:800}
+.nfpfed .pfs{gap:10px!important}
+.nfpfed .mcol{flex-direction:row!important;align-items:center;gap:8px}.nfpfed .mcol input{width:42px!important;height:30px;padding:2px!important}.nfpfed .mcol code{color:#bbb}
+.jgpf .f1{display:block}.jgpf .mcol{display:flex;align-items:center;gap:8px}.jgpf .mcol input[type=color]{width:42px;height:28px;padding:1px}
+/* 첫 화면 출연(PC): 긴 이름은 단어 단위로 두 줄 · 사진 위에서도 읽히게 */
+.nfcast{align-items:flex-start}
+.nfcast button{width:auto!important;min-width:74px;max-width:112px}
+.nfcast b{word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.nfcast small{text-shadow:0 1px 3px rgba(0,0,0,.85)}
