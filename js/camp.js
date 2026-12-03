@@ -186,9 +186,9 @@ function campCastHTML(c,es){const M=new Map(),labs=es.map(e=>e.gaiden?"외전":e
 // 캠페인 후기: 캠페인 자체 후기 + 편(세션) 후기를 끌어와 같이 보기
 function campRevHTML(c,es,open){if(!open)return "";const sc=campSc(c);
   const own=revSectionHTML(sc);const E=[];es.forEach(e=>{watchRevs(e.id);(S.revs[e.id]||[]).forEach(r=>E.push({e,r}));});
-  const on=!!S.cpRevAll;
-  const eps=E.length?`<div class="cprev-eps"><button type="button" class="ghost cprev-tg" data-cprevall>${on?"▴ 편 후기 접기":`▾ 편 후기도 같이 보기 · ${E.length}`}</button>
-    ${on?`<div class="rvlist">${E.map(({e,r})=>{const w=revWho(e,r);return `<div class="rvr"><span class="av${w.gm?" gm":""}" style="--c:${fixC(w.p?.c||"#888")}">${w.p?avHTML(w.p,w.gm):`<span class="ini">${esc((w.ch||w.name).slice(0,1))}</span>`}</span>
+  // 편 후기는 접지 않고 캠페인 후기 아래에 다 보여요
+  const eps=E.length?`<div class="cprev-eps"><div class="cprev-h">편 후기 <small>${E.length}</small></div>
+    ${true?`<div class="rvlist">${E.map(({e,r})=>{const w=revWho(e,r);return `<div class="rvr"><span class="av${w.gm?" gm":""}" style="--c:${fixC(w.p?.c||"#888")}">${w.p?avHTML(w.p,w.gm):`<span class="ini">${esc((w.ch||w.name).slice(0,1))}</span>`}</span>
       <span class="nm"><b>${esc(w.name)}</b><small><span class="epchip">${esc(e.gaiden?"외전":epLabel(c,e))}</span>${esc(w.gm?gmWord(e):w.ch||"")}</small></span>
       ${r.url?`<a class="ext" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">외부 후기 ↗</a>`:`<button class="go" data-eprv="${esc(e.id)}|${esc(r.id)}">후기 보기</button>`}</div>`;}).join("")}</div>`:""}</div>`:"";
   if(!own&&!E.length)return "";
@@ -253,7 +253,6 @@ function bindCamp(){
   const c=campById(S.gid);renderAuth&&renderAuth();if(!c)return;
   if(isCamp(c)&&!campOpen(c)){const inp=$("#g-pw");if(inp)setTimeout(()=>inp.focus(),0);}
   if(!S.campEdit&&campOpen(c))bindRevs(campSc(c));
-  document.querySelectorAll("[data-cprevall]").forEach(b=>b.onclick=()=>{S.cpRevAll=!S.cpRevAll;const y=window.scrollY;render();window.scrollTo(0,y);});
   document.querySelectorAll("[data-eprv]").forEach(b=>b.onclick=()=>{const [sid,rid]=b.dataset.eprv.split("|");const e=scenById(sid);const r=(S.revs[sid]||[]).find(x=>x.id===rid);if(e&&r)revPopup(e,r);});
   if(!isCamp(c)&&!S.campEdit&&S.db&&document.querySelector('.campage .galsec'))bindGal(campEps(c).map(e=>({id:e.id,kind:"sc",label:e.gaiden?"외전":epLabel(c,e)||e.name,list:galRaw(e),read:isOpen(e.id),up:false})));
   const e=$("#g-edit");if(e)e.onclick=()=>{S.campEdit=true;render();};

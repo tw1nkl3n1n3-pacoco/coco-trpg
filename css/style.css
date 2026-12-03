@@ -1480,3 +1480,4 @@ body[data-theme=nf] #log .row.wh .tx{color:#6b4fa8}
 .cprev-tg{font-size:13px}
 .cprev-eps .rvlist{margin-top:8px}
 .rvr .epchip{display:inline-block;font-size:10.5px;font-weight:800;padding:0 6px;border-radius:3px;background:color-mix(in srgb,currentColor 12%,transparent);margin-right:5px}
+.cprev-h{font-size:13px;font-weight:800;opacity:.75;margin:4px 0 0}.cprev-h small{font-weight:600;margin-left:3px}
