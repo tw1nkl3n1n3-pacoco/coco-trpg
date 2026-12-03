@@ -57,7 +57,7 @@ function yearHTML(y){const Y=yrYears();y=String(y||Y[0]||new Date().getFullYear(
       return `<div class="ch" style="--c:${cssC(m.c)}">${safeU(m.img)?`<img src="${esc(safeU(m.img))}" alt="">`:`<i>${esc([...big][0]||"?")}</i>`}<b>${esc(big)}</b>${small?`<em>${esc(small)}</em>`:""}<small>${esc([...m.sc].join(" · "))}</small></div>`;}).join("")}</div></section>`:""}
     ${R.fixes.length?`<section class="yr-sec"><h2>페어 · 고정탁</h2><div class="yr-fx">${R.fixes.map(([f,v])=>`<a href="${fixHref(f)}"><b>${esc(f)}</b><span>${v}번 플레이</span></a>`).join("")}</div></section>`:""}
     ${R.longest?`<section class="yr-sec yr-hl"><div><div class="k">가장 길었던 날</div><b>${esc(R.longest.sc.name)}</b><span>${md(R.longest.day)} · 대사 ${R.longest.n.toLocaleString()}줄</span></div></section>`:""}
-    <section class="yr-sec"><h2>올해의 이야기 <small>${R.scs.length}</small></h2>${yrBentoHTML(R,cov)}</section>`:""}
+    <section class="yr-sec"><h2>올해의 이야기 <small>${R.scs.length}</small></h2>${yrBentoHTML(R)}</section>`:""}
     <div class="yr-foot"><a class="back" href="#">← ${esc(site().title)}</a><button type="button" class="yr-share" data-yrshare="${y}">🔗 링크 복사</button></div>
   </div>`;}
 
@@ -70,9 +70,11 @@ function yrCards(){return yrYears().map(y=>{const g=YR_GRAD[(+y)%YR_GRAD.length]
   return `<a class="nfcd nfyrcd" href="#y-${y}" style="--g1:${g[0]};--g2:${g[1]}" aria-label="${y} 연말 정산"><b>${y}</b></a>`;});}
 
 
-// 올해의 이야기: 1~12월 바둑판 · 칸마다 그달 한 이야기 표지
-function yrBentoHTML(R,cov){const by={};R.D.forEach(x=>{const m=+x.day.slice(5,7);const M=by[m]=by[m]||{};const e=M[x.sc.id]=M[x.sc.id]||{sc:x.sc,days:[]};e.days.push(+x.day.slice(8,10));});
-  return `<div class="yr-bento">${Array.from({length:12},(_,i)=>i+1).map(m=>{const es=Object.values(by[m]||{}),n=es.reduce((a,e)=>a+e.days.length,0);
-    return `<div class="yr-bm${n?"":" z"}"><div class="yr-bh"><b>${m}<small>월</small></b>${n?`<span>${n}번</span>`:""}</div>${n?`<div class="yr-bw">${es.map(e=>`<a href="#c-${esc(e.sc.id)}" title="${esc((campOf(e.sc)?campOf(e.sc).name+" · ":"")+e.sc.name)} · ${e.days.sort((a,b)=>a-b).map(d=>d+"일").join(", ")}">${cov(e.sc)}<span class="d">${e.days.sort((a,b)=>a-b).join("·")}</span></a>`).join("")}</div>`:`<div class="yr-be">—</div>`}</div>`;}).join("")}</div>`;}
+// 올해의 이야기: 1~12월 바둑판 · 달마다 세션 막대 (카드 그림을 꽉 채우고 검은 반투명 + 흰 글씨)
+function yrBentoHTML(R){const by={};R.D.forEach(x=>{const m=+x.day.slice(5,7);const M=by[m]=by[m]||{};const e=M[x.sc.id]=M[x.sc.id]||{sc:x.sc,days:[]};e.days.push(+x.day.slice(8,10));});
+  const bg=sc=>{const c=coverOf(sc);return c&&c.u?`<img src="${esc(c.u)}" alt="" loading="lazy" style="object-position:50% ${c.y!=null?+c.y||0:30}%">`:"";};
+  return `<div class="yr-bento">${Array.from({length:12},(_,i)=>i+1).map(m=>{const es=Object.values(by[m]||{}).sort((a,b)=>Math.min(...a.days)-Math.min(...b.days)),n=es.reduce((a,e)=>a+e.days.length,0);
+    return `<div class="yr-bm${n?"":" z"}"><div class="yr-bh"><b>${m}<small>월</small></b>${n?`<span>${n}번</span>`:""}</div>${n?`<div class="yr-bars">${es.map(e=>{const cm=campOf(e.sc);
+      return `<a class="yr-barb" href="#c-${esc(e.sc.id)}" style="--c:${cssC(typeof hxCol==="function"?hxCol(e.sc):"#555")}">${bg(e.sc)}<span class="tx">${cm?`<em>${esc(cm.name)}</em>`:""}<b>${esc(e.sc.name)}</b></span><span class="dd">${e.days.sort((a,b)=>a-b).map(d=>m+"."+d).join(" · ")}</span></a>`;}).join("")}</div>`:`<div class="yr-be">—</div>`}</div>`;}).join("")}</div>`;}
 function bindYear(){document.querySelectorAll("[data-yrby]").forEach(b=>b.onclick=()=>{S.yrBy=b.dataset.yrby;const y=window.scrollY;render();window.scrollTo(0,y);});
   document.querySelectorAll("[data-yrshare]").forEach(b=>b.onclick=async()=>{const u=shareUrl("y-"+b.dataset.yrshare);try{await navigator.clipboard.writeText(u);toast("링크를 복사했어요 · 미리보기 그림은 다음 배포 때 생겨요");}catch(e){toast(u,6000);}});}
