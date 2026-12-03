@@ -8,30 +8,35 @@ function charIdent(sc,p){const f=fixOfScen(sc);if(f){const pl=String(pcSplit(p.n
   return {key:"ch:"+String(p.ch).replace(/\s+/g,""),code:"",rn:"",fix:""};}
 function yrData(y){
   const ns=new Set((site().nicks||[]).map(x=>String(x).trim().toLowerCase()));
-  const D=[];// 플레이한 날 하나하나
-  groups().forEach(g=>{if(!g.sc)return;g.days.forEach(d=>{if(!d.day||d.day.slice(0,4)!==String(y))return;
-    D.push({day:d.day,sc:g.sc,n:d.parts.reduce((a,p)=>a+(p.n||0),0),nolog:!!d.nolog});});});
+  // 플레이한 날 하나하나: 시나리오에 적힌 날짜(누구나 보여요) + 세션 기록(볼 수 있으면 대사 수까지)
+  const L={};try{groups().forEach(g=>{if(!g.sc)return;g.days.forEach(d=>{if(!d.day)return;const k=g.sc.id+"|"+d.day;L[k]=(L[k]||0)+d.parts.reduce((a,p)=>a+(p.n||0),0);});});}catch(e){}
+  const D=[];S.scens.forEach(sc=>{if(!sc.id||sc.id.startsWith("_"))return;const ds=new Set([...(sc.pdays||[]),...(sc.plays||[]),...Object.keys(L).filter(k=>k.startsWith(sc.id+"|")).map(k=>k.split("|")[1])]);
+    ds.forEach(d=>{if(String(d).slice(0,4)!==String(y))return;D.push({day:d,sc,n:L[sc.id+"|"+d]||0});});});
   D.sort((a,b)=>a.day.localeCompare(b.day));
   const scs=[...new Map(D.map(x=>[x.sc.id,x.sc])).values()];
   const month=Array(12).fill(0);D.forEach(x=>month[+x.day.slice(5,7)-1]++);
-  const sys={};D.forEach(x=>{const s=effSys(x.sc)?sysLabel(effSys(x.sc)):"기타";sys[s]=(sys[s]||0)+1;});
+  const sys={};D.forEach(x=>{const s=effSys(x.sc)?sysLabel(effSys(x.sc)):"기타";const o=sys[s]=sys[s]||{n:s,d:0,s:new Set()};o.d++;o.s.add(x.sc.id);});
   const ppl={},mine={},camps=new Set(),fixes={};
   D.forEach(x=>{const sc=x.sc,cm=campOf(sc);if(cm)camps.add(cm.id);const fx=fixOfScen(sc);if(fx)fixes[fx]=(fixes[fx]||0)+1;
     (sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||/&/.test(p.name||"")||isAnon(p))return;const n=pcSplit(p.name||"").name;if(!n)return;
       if(ns.has(n.toLowerCase())){if(p.ch&&p.k!==gmKey(sc)){const id=charIdent(sc,p),k=id.key;const q=mine[k]=mine[k]||{code:id.code,rn:id.rn,names:new Set(),img:"",sc:new Set(),d:0,c:fixC(p.c)};q.names.add(p.ch);if(safeU(p.img))q.img=p.img;q.c=fixC(p.c);q.sc.add(id.fix?id.fix:campOf(sc)?campOf(sc).name:sc.name);q.d++;}
         return;}
-      if(/^(GM|KP|DM)$/i.test(n))return;const q=ppl[n]=ppl[n]||{n,c:fixC(p.c),d:0};q.d++;});});
+      if(/^(GM|KP|DM)$/i.test(n))return;const q=ppl[n]=ppl[n]||{n,c:fixC(p.c),d:0,s:new Set()};q.d++;q.s.add(sc.id);});});
   const lines=D.reduce((a,x)=>a+x.n,0);
   const longest=D.filter(x=>x.n).sort((a,b)=>b.n-a.n)[0];
-  return {y,D,scs,month,sys:Object.entries(sys).sort((a,b)=>b[1]-a[1]),ppl:Object.values(ppl).sort((a,b)=>b.d-a.d),
+  return {y,D,scs,month,sys:Object.values(sys),ppl:Object.values(ppl),
     mine:Object.values(mine).sort((a,b)=>b.d-a.d),camps:camps.size,fixes:Object.entries(fixes).sort((a,b)=>b[1]-a[1]),lines,longest,first:D[0],last:D.at(-1)};}
-function yrYears(){return [...new Set(groups().flatMap(g=>g.days.map(d=>(d.day||"").slice(0,4))).filter(Boolean))].sort().reverse();}
+function yrYears(){return [...new Set(S.scens.flatMap(sc=>[...(sc.pdays||[]),...(sc.plays||[])].map(d=>String(d).slice(0,4))).filter(x=>/^\d{4}$/.test(x)))].sort().reverse();}
 function yearHTML(y){const Y=yrYears();y=String(y||Y[0]||new Date().getFullYear());const R=yrData(y);
   const md=d=>`${+d.slice(5,7)}월 ${+d.slice(8,10)}일`;
-  const mx=Math.max(1,...R.month),sx=Math.max(1,...R.sys.map(x=>x[1])),px=Math.max(1,...R.ppl.map(x=>x.d));
+  // 룰·함께한 사람: 플레이한 날(세션) / 시나리오 수로 바꿔 보기
+  const by=S.yrBy==="s"?"s":"d",cnt=o=>by==="s"?o.s.size:o.d,srt=L=>L.slice().sort((a,b)=>cnt(b)-cnt(a));
+  const sysL=srt(R.sys),pplL=srt(R.ppl);
+  const mx=Math.max(1,...R.month),sx=Math.max(1,...sysL.map(cnt)),px=Math.max(1,...pplL.map(cnt));
+  const tg=`<span class="yr-tg"><button type="button" data-yrby="d" class="${by==="d"?"on":""}">세션</button><button type="button" data-yrby="s" class="${by==="s"?"on":""}">시나리오</button></span>`;
   const cov=sc=>{const c=coverOf(sc);return c&&c.u?`<img src="${esc(c.u)}" alt="" loading="lazy">`:`<i>${esc([...(sc.name||"?")][0])}</i>`;};
   return `<div class="yr">
-    <div class="yr-top"><a class="back" href="#">← ${esc(site().title)}</a><div class="yrs">${Y.map(v=>`<a href="#y-${v}" class="${v===y?"on":""}">${v}</a>`).join("")}</div></div>
+    <div class="yr-top"><a class="back" href="#">← ${esc(site().title)}</a><div class="yrs">${Y.map(v=>`<a href="#y-${v}" class="${v===y?"on":""}">${v}</a>`).join("")}</div><button type="button" class="yr-share" data-yrshare="${y}">🔗 링크 복사</button></div>
     <div class="yr-h"><div class="k">YEAR IN PLAY</div><h1>${y}<small>세션 정산</small></h1>
       ${R.D.length?`<p>${md(R.first.day)} <b>${esc(R.first.sc.name)}</b>로 시작해서 ${md(R.last.day)} <b>${esc(R.last.sc.name)}</b>까지</p>`:`<p>이 해에는 기록된 세션이 없어요.</p>`}</div>
     ${R.D.length?`
@@ -40,17 +45,17 @@ function yearHTML(y){const Y=yrYears();y=String(y||Y[0]||new Date().getFullYear(
       <div><b>${R.scs.length}</b><span>시나리오</span></div>
       <div><b>${R.camps}</b><span>캠페인·캠프</span></div>
       <div><b>${R.ppl.length}</b><span>함께한 사람</span></div>
-      <div><b>${R.lines.toLocaleString()}</b><span>대사 줄</span></div></div>
+      ${R.lines?`<div><b>${R.lines.toLocaleString()}</b><span>대사 줄</span></div>`:""}</div>
     <section class="yr-sec"><h2>달마다</h2><div class="yr-mon">${R.month.map((v,i)=>`<div class="m${v?"":" z"}"><div class="bar">${v?`<em>${v}</em>`:""}<i style="height:${Math.round(v/mx*96)}px"></i></div><span>${i+1}월</span></div>`).join("")}</div></section>
     <div class="yr-2">
-      <section class="yr-sec"><h2>룰</h2>${R.sys.map(([s,v])=>`<div class="yr-row"><span class="l">${esc(s)}</span><span class="b"><i style="width:${Math.round(v/sx*100)}%"></i></span><b>${v}</b></div>`).join("")}</section>
-      <section class="yr-sec"><h2>함께한 사람 <small>플레이한 날</small></h2>${R.ppl.slice(0,8).map(p=>`<div class="yr-row"><span class="l"><i class="dot" style="--c:${cssC(p.c)}"></i>${esc(p.n)}</span><span class="b"><i style="width:${Math.round(p.d/px*100)}%;--c:${cssC(p.c)}"></i></span><b>${p.d}</b></div>`).join("")}${R.ppl.length>8?`<div class="more">외 ${R.ppl.length-8}명</div>`:""}</section></div>
+      <section class="yr-sec"><h2>룰${tg}</h2>${sysL.map(o=>`<div class="yr-row"><span class="l">${esc(o.n)}</span><span class="b"><i style="width:${Math.round(cnt(o)/sx*100)}%"></i></span><b>${cnt(o)}</b></div>`).join("")}</section>
+      <section class="yr-sec"><h2>함께한 사람${tg}</h2>${pplL.slice(0,8).map(p=>`<div class="yr-row"><span class="l"><i class="dot" style="--c:${cssC(p.c)}"></i>${esc(p.n)}</span><span class="b"><i style="width:${Math.round(cnt(p)/px*100)}%;--c:${cssC(p.c)}"></i></span><b>${cnt(p)}</b></div>`).join("")}${pplL.length>8?`<div class="more">외 ${pplL.length-8}명</div>`:""}</section></div>
     ${R.mine.length?`<section class="yr-sec"><h2>내 캐릭터 <small>${R.mine.length}명</small></h2><div class="yr-chars">${R.mine.map(m=>{// 페어·고정탁 캐릭터: 크게 코드네임(프로필 이름) · 작게 프로필 본명 / 그 밖: 세션에 쓴 이름
       const nm=[...m.names];const big=m.code||m.rn||nm[0],small=m.code?(m.rn||""):"";
       return `<div class="ch" style="--c:${cssC(m.c)}">${safeU(m.img)?`<img src="${esc(safeU(m.img))}" alt="">`:`<i>${esc([...big][0]||"?")}</i>`}<b>${esc(big)}</b>${small?`<em>${esc(small)}</em>`:""}<small>${esc([...m.sc].join(" · "))}</small></div>`;}).join("")}</div></section>`:""}
     ${R.fixes.length?`<section class="yr-sec"><h2>페어 · 고정탁</h2><div class="yr-fx">${R.fixes.map(([f,v])=>`<a href="${fixHref(f)}"><b>${esc(f)}</b><span>${v}번 플레이</span></a>`).join("")}</div></section>`:""}
     ${R.longest?`<section class="yr-sec yr-hl"><div><div class="k">가장 길었던 날</div><b>${esc(R.longest.sc.name)}</b><span>${md(R.longest.day)} · 대사 ${R.longest.n.toLocaleString()}줄</span></div></section>`:""}
-    <section class="yr-sec"><h2>올해의 이야기 <small>${R.scs.length}</small></h2><div class="yr-wall">${R.scs.map(sc=>`<a href="#c-${esc(sc.id)}" title="${esc(sc.name)}">${cov(sc)}<span>${campOf(sc)?esc(campOf(sc).name)+" · ":""}${esc(sc.name)}</span></a>`).join("")}</div></section>`:""}
+    <section class="yr-sec"><h2>올해의 이야기 <small>${R.scs.length}</small></h2>${yrBentoHTML(R,cov)}</section>`:""}
   </div>`;}
 
 // 홈에 붙이는 정산 바로가기 (해마다)
@@ -61,3 +66,10 @@ const YR_GRAD=[["#ff5f6d","#ffc371"],["#7f00ff","#e100ff"],["#00c6ff","#0072ff"]
 function yrCards(){return yrYears().map(y=>{const g=YR_GRAD[(+y)%YR_GRAD.length];
   return `<a class="nfcd nfyrcd" href="#y-${y}" style="--g1:${g[0]};--g2:${g[1]}" aria-label="${y} 연말 정산"><b>${y}</b></a>`;});}
 
+
+// 올해의 이야기: 1~12월 바둑판 · 칸마다 그달 한 이야기 표지
+function yrBentoHTML(R,cov){const by={};R.D.forEach(x=>{const m=+x.day.slice(5,7);const M=by[m]=by[m]||{};const e=M[x.sc.id]=M[x.sc.id]||{sc:x.sc,days:[]};e.days.push(+x.day.slice(8,10));});
+  return `<div class="yr-bento">${Array.from({length:12},(_,i)=>i+1).map(m=>{const es=Object.values(by[m]||{}),n=es.reduce((a,e)=>a+e.days.length,0);
+    return `<div class="yr-bm${n?"":" z"}"><div class="yr-bh"><b>${m}<small>월</small></b>${n?`<span>${n}번</span>`:""}</div>${n?`<div class="yr-bw">${es.map(e=>`<a href="#c-${esc(e.sc.id)}" title="${esc((campOf(e.sc)?campOf(e.sc).name+" · ":"")+e.sc.name)} · ${e.days.sort((a,b)=>a-b).map(d=>d+"일").join(", ")}">${cov(e.sc)}<span class="d">${e.days.sort((a,b)=>a-b).join("·")}</span></a>`).join("")}</div>`:`<div class="yr-be">—</div>`}</div>`;}).join("")}</div>`;}
+function bindYear(){document.querySelectorAll("[data-yrby]").forEach(b=>b.onclick=()=>{S.yrBy=b.dataset.yrby;const y=window.scrollY;render();window.scrollTo(0,y);});
+  document.querySelectorAll("[data-yrshare]").forEach(b=>b.onclick=async()=>{const u=shareUrl("y-"+b.dataset.yrshare);try{await navigator.clipboard.writeText(u);toast("링크를 복사했어요 · 미리보기 그림은 다음 배포 때 생겨요");}catch(e){toast(u,6000);}});}

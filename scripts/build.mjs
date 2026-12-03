@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import zlib from "node:zlib";
 
 const OUT = "_site";
 const env = process.env;
@@ -27,6 +28,22 @@ fs.writeFileSync(path.join(OUT, "firebase-config.js"),
 // 3) DB에서 시나리오를 읽어 공유 페이지(p/) + 메인 탭 제목
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const val = v => v == null ? undefined : v.stringValue ?? v.integerValue ?? v.doubleValue ?? v.booleanValue;
+// 연말 정산 공유 그림: 그라데이션 + 가운데 큰 연도 (5x7 점 글꼴) · 외부 라이브러리 없이 PNG로
+const YR_GRAD = [["#ff5f6d","#ffc371"],["#7f00ff","#e100ff"],["#00c6ff","#0072ff"],["#f7971e","#ffd200"],["#11998e","#38ef7d"],["#fc466b","#3f5efb"]];
+const DIG = { "0":["01110","10001","10001","10001","10001","10001","01110"],"1":["00100","01100","00100","00100","00100","00100","01110"],"2":["01110","10001","00001","00010","00100","01000","11111"],"3":["11110","00001","00001","01110","00001","00001","11110"],"4":["00010","00110","01010","10010","11111","00010","00010"],"5":["11111","10000","11110","00001","00001","10001","01110"],"6":["00110","01000","10000","11110","10001","10001","01110"],"7":["11111","00001","00010","00100","01000","01000","01000"],"8":["01110","10001","10001","01110","10001","10001","01110"],"9":["01110","10001","10001","01111","00001","00010","01100"] };
+function crc32(b) { let c, t = crc32.t; if (!t) { t = crc32.t = []; for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } } c = 0xffffffff; for (const x of b) c = t[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function yearPng(y) {
+  const W = 1200, H = 630, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), [a, b] = YR_GRAD[(+y) % YR_GRAD.length].map(hex);
+  const S = 26, gw = 5 * S, gap = S * 2, tw = 4 * gw + 3 * gap, x0 = (W - tw) / 2, y0 = (H - 7 * S) / 2;
+  const on = (x, yy) => { for (let i = 0; i < 4; i++) { const dx = x - (x0 + i * (gw + gap)), dy = yy - y0; if (dx >= 0 && dx < gw && dy >= 0 && dy < 7 * S) { const r = DIG[String(y)[i]] || DIG["0"]; return r[Math.floor(dy / S)][Math.floor(dx / S)] === "1"; } } return false; };
+  const raw = Buffer.alloc((W * 3 + 1) * H);
+  for (let yy = 0; yy < H; yy++) { raw[yy * (W * 3 + 1)] = 0; for (let x = 0; x < W; x++) { const t = (x / W + yy / H) / 2, o = yy * (W * 3 + 1) + 1 + x * 3;
+    const sh = on(x - 8, yy - 10), fg = on(x, yy);
+    for (let k = 0; k < 3; k++) { let v = a[k] + (b[k] - a[k]) * t; if (sh) v *= 0.78; if (fg) v = 255; raw[o + k] = v; } } }
+  const chunk = (tp, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(tp), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc32(td)); return Buffer.concat([l, td, c]); };
+  const ih = Buffer.alloc(13); ih.writeUInt32BE(W, 0); ih.writeUInt32BE(H, 4); ih[8] = 8; ih[9] = 2;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ih), chunk("IDAT", zlib.deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
+}
 async function list(col = "scenarios") {
   const out = []; let token = "";
   do {
@@ -71,11 +88,19 @@ if (cfg && cfg.projectId && cfg.apiKey) {
       const pair = !!(f.prof && f.prof.mapValue) && !(f.mems && f.mems.mapValue);
       pages.push({ id: "f-" + code, f: { cover: bu ? { mapValue: { fields: { u: { stringValue: bu } } } } : null }, name: nm, desc: [pair ? "페어" : "고정탁", val(f.rel) || val(f.tag) || ""].filter(Boolean).join(" · "), target: `../#f-${code}` });
     }
-    for (const { id, f, name, desc, target } of pages) {
+    // 연말 정산 (#y-연도): 시나리오의 플레이 날짜로 해마다 · 공유 그림은 만든 PNG
+    const arr = v => (v && v.arrayValue && v.arrayValue.values || []).map(x => val(x)).filter(Boolean);
+    const yrs = {};
+    docs.filter(d => !d.id.startsWith("_")).forEach(({ f }) => { const ds = new Set([...arr(f.pdays), ...arr(f.plays)]); ds.forEach(d => { const y = String(d).slice(0, 4); if (!/^\d{4}$/.test(y)) return; const o = yrs[y] = yrs[y] || { days: 0, sc: 0 }; o.days++; }); const ys = new Set([...ds].map(d => String(d).slice(0, 4))); ys.forEach(y => { if (yrs[y]) yrs[y].sc++; }); });
+    for (const [y, o] of Object.entries(yrs)) {
+      const png = yearPng(y), file = `p/y-${y}.png`; fs.writeFileSync(path.join(OUT, file), png);
+      pages.push({ id: "y-" + y, f: {}, img: `${BASE}${file}?v=${crypto.createHash("md5").update(png).digest("hex").slice(0, 8)}`, name: `${y} 세션 정산`, desc: `플레이한 날 ${o.days} · 이야기 ${o.sc}`, target: `../#y-${y}` });
+    }
+    for (const { id, f, name, desc, target, img: pre } of pages) {
       const system = desc, og = val(f.og) || "";
       // 공유 이미지 = 카드 이미지: 갤러리 사진을 카드로 골랐으면 그 사진, 아니면 올린 그림(og)
       const cv = f.cover && f.cover.mapValue && f.cover.mapValue.fields || null, cvU = cv && !val(cv.og) ? val(cv.u) || "" : "";
-      let img = "", buf = null, ext = "jpg";
+      let img = pre || "", buf = null, ext = "jpg";
       if (cvU.startsWith("https://")) {
         try { const r = await fetch(cvU); if (r.ok) { buf = Buffer.from(await r.arrayBuffer()); ext = /png/.test(r.headers.get("content-type") || "") ? "png" : "jpg"; } } catch (e) {}
       }
