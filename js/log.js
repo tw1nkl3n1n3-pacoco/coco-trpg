@@ -126,7 +126,7 @@ function renderHeader(){
     <div class="bar">
       ${S.meta?(()=>{const i=info(S.meta);const sib=siblings();const n=dayIndex();return `
       <div class="crumb"><h1 title="세션 페이지 보기"><a class="scl" href="#c-${esc(curScen()?.id||"")}">${esc(i.scen)}</a></h1>
-        <span class="status">${n?n+"회차 · ":""}${esc(fmtDay(i.day))}</span></div>
+        <span class="status">${n?n+"회차 · ":i.label?`<b class="slbl">${esc(i.label)}</b> · `:""}${esc(fmtDay(i.day))}</span></div>
       ${sib.length>1?`<div class="pnav" title="같은 회차의 녹음 조각">${sib.map((p,j)=>`<a class="pchip${p.id===S.sid?" on":""}" href="#s-${esc(p.id)}">${pieceNo(j+1)}</a>`).join("")}</div>`:""}
 `;})():`<h1>${S.local?"미리보기":"불러오는 중…"}</h1>`}
       <span class="sp"></span>
@@ -189,11 +189,11 @@ function renderSide(){
     </div>
     ${(()=>{const ss=allSecs();return `<button class="foldh${S.openSec?" open":""}" data-fold="openSec"><span class="car">▸</span>단락 <span class="fc">${ss.length}</span><span class="fsub">세션 전체 · 누르면 이동</span></button>
     <div class="fold${S.openSec?" open":""}">
-      <div class="secs">${(()=>{const days=[...new Set(S.sessions.map(info).filter(i=>S.meta&&i.scen===info(S.meta).scen).map(i=>i.day))].sort();const multi=new Set(ss.map(x=>x.day)).size>1||(ss.length&&ss[0].day!==(S.meta&&info(S.meta).day));let last=null;
+      <div class="secs">${(()=>{const days=[...new Set(S.sessions.map(info).filter(i=>S.meta&&i.scen===info(S.meta).scen&&!i.label).map(i=>i.day))].sort();const multi=new Set(ss.map(x=>x.day)).size>1||(ss.length&&ss[0].day!==(S.meta&&info(S.meta).day));let last=null;
         // '하' 단락은 바로 위 상·중 단락 아래에 접어 둬요
         let par=null;const kids={};ss.forEach(x=>{if(x.lv<3)par=x.id;else if(par){x.par=par;kids[par]=(kids[par]||0)+1;}});
         S.secOpen=S.secOpen||new Set();
-        return ss.map(x=>{const h=multi&&x.day!==last?`<div class="secday">${days.indexOf(x.day)+1}회차 · ${esc(fmtDay(x.day))}</div>`:"";last=x.day;
+        return ss.map(x=>{const h=multi&&x.day!==last?`<div class="secday">${days.indexOf(x.day)>=0?days.indexOf(x.day)+1+"회차 · ":""}${esc(fmtDay(x.day))}</div>`:"";last=x.day;
           if(x.par&&!S.secOpen.has(x.par))return h;
           const k=kids[x.id],open=S.secOpen.has(x.id);
           return h+`<div class="secr"><button class="secb l${x.lv}${x.sid===S.sid?"":" other"}" data-sec="${x.sid}|${x.id}">${pieceTag(x.day,x.part)?`<span class="sp">${pieceTag(x.day,x.part)}</span>`:""}${esc(x.x||"(이름 없음)")}</button>${k?`<button class="sectog${open?" open":""}" data-sectog="${x.id}" title="'하' 단락 ${k}개 ${open?"접기":"펼치기"}"><span class="car">▸</span>${k}</button>`:""}</div>`;}).join("")})()||'<div class="tip" style="padding:2px 4px 6px">아직 나눈 단락이 없어요</div>'}</div>
@@ -204,7 +204,7 @@ function renderSide(){
     <div class="nouns">${nounGroups().map(g=>`<button class="noun${g.pc?" pc":""}" data-nedit="${esc(g.n)}" title="${S.canWrite?"눌러서 유의어 고치기":""}"><b>${esc(g.n)}</b>${g.a.length?`<small>${g.a.map(esc).join(" · ")}</small>`:""}${g.pc?'<span class="pct">PC</span>':""}</button>`).join("")||'<span class="tip">아직 없어요</span>'}</div>
     ${S.canWrite?`<button class="ghost zt" id="addnoun">＋ 고유명사 묶음 추가</button>`:""}
     </div>`:""}
-    ${(()=>{const hs=allHands();const days=[...new Set(S.sessions.map(info).filter(i=>S.meta&&i.scen===info(S.meta).scen).map(i=>i.day))].sort();const multi=new Set(hs.map(x=>x.day)).size>1;
+    ${(()=>{const hs=allHands();const days=[...new Set(S.sessions.map(info).filter(i=>S.meta&&i.scen===info(S.meta).scen&&!i.label).map(i=>i.day))].sort();const multi=new Set(hs.map(x=>x.day)).size>1;
       return `<button class="foldh${S.openHand?" open":""}" data-fold="openHand"><span class="car">▸</span>핸드아웃 <span class="fc">${hs.length}</span><span class="fsub">세션 전체 · 누르면 이동</span></button>
     <div class="fold${S.openHand?" open":""}"><div class="secs">${hs.map(h=>`<button class="secb${h.sid===S.sid?"":" other"}" data-sec="${h.sid}|${h.id}" title="${esc((h.x||"").slice(0,80))}">${multi||pieceTag(h.day,h.part)?`<span class="sp">${multi?(days.indexOf(h.day)+1)+"회 ":""}${pieceTag(h.day,h.part)}</span>`:""}📜 ${esc(h.ti||(h.x||"").split("\n")[0].slice(0,24)||"(제목 없음)")}</button>`).join("")||'<div class="tip" style="padding:2px 4px 6px">아직 핸드아웃이 없어요. 대사를 고르고 <kbd>H</kbd>를 눌러 넣어요.</div>'}</div></div>`;})()}
     <h3 class="tip usage">자주 쓰는 조작 <button class="ghost tiny" id="help2">전체 보기 <kbd>?</kbd></button></h3>
@@ -892,7 +892,8 @@ function guessInfo(title,dateLine){
   if((m=scen.match(/^(.+?)\s*[-_#(]?\s*(\d{1,2})\s*\)?\s*(?:부|편|파트)?$/))){scen=m[1].trim();part=+m[2];}
   return {scen:scen||"이름 없는 시나리오",day,part:part||1};
 }
-function info(s){const g=guessInfo(s.title,s.date);return {scen:resolveScen(s.scen||g.scen),day:s.day||g.day,part:s.part||g.part};}
+// label: 회차 대신 붙이는 이름(오프닝·개인 진행 등) → 회차로 세지 않고, 같은 날이어도 따로 한 줄 (dk = 묶는 열쇠)
+function info(s){const g=guessInfo(s.title,s.date),day=s.day||g.day,label=String(s.label||"").trim();return {scen:resolveScen(s.scen||g.scen),day,part:s.part||g.part,label,dk:label?day+"~"+(s.id||""):day};}
 const normName=n=>String(n||"").replace(/[\s·._\-:~!?'"()\[\]]/g,"").toLowerCase();
 function findScen(name){
   if(!name)return null;
@@ -905,24 +906,24 @@ const WD="일월화수목금토";
 function fmtDay(d){if(!d)return "날짜 없음";const [y,m,dd]=d.split("-").map(Number);const dt=new Date(y,m-1,dd);return `${y===new Date().getFullYear()?"":y+"년 "}${m}월 ${dd}일 (${WD[dt.getDay()]})`;}
 function groups(){
   const by={};
-  S.sessions.forEach(s=>{const i=info(s);(by[i.scen]=by[i.scen]||{scen:i.scen,days:{}});(by[i.scen].days[i.day]=by[i.scen].days[i.day]||[]).push({...s,...i});});
+  S.sessions.forEach(s=>{const i=info(s);(by[i.scen]=by[i.scen]||{scen:i.scen,days:{}});(by[i.scen].days[i.dk]=by[i.scen].days[i.dk]||[]).push({...s,...i});});
   S.scens.forEach(sc=>{if(!by[sc.name])by[sc.name]={scen:sc.name,days:{}};});
   return Object.values(by).map(g=>{
     const sc=scenByName(g.scen);
     // 녹음 없이 플레이한 날(녹음 금지 세션)도 회차로 셈해요
     (sc?.plays||[]).forEach(d=>{if(d&&!g.days[d])g.days[d]=[];});
-    const days=Object.keys(g.days).sort().map(d=>({day:d,parts:g.days[d].sort((a,b)=>a.part-b.part),nolog:!g.days[d].length}));
+    const days=Object.keys(g.days).map(d=>({day:d.split("~")[0],dk:d,label:(g.days[d][0]||{}).label||"",t0:(g.days[d][0]||{}).t0||0,parts:g.days[d].sort((a,b)=>a.part-b.part),nolog:!g.days[d].length})).sort((a,b)=>a.day.localeCompare(b.day)||(a.t0||0)-(b.t0||0));
     // 로그가 잠겨 있어도 정렬이 같도록, 주인이 시나리오 문서에 적어둔 마지막 플레이 날짜를 써요
     return {scen:g.scen,sc,days,last:days.length?days[days.length-1].day:(sc?.lastDay||(sc?new Date(sc.created||0).toISOString().slice(0,10):""))};
   }).sort((a,b)=>b.last.localeCompare(a.last)||a.scen.localeCompare(b.scen,"ko"));
 }
 function siblings(){
   if(!S.meta)return [];const me=info(S.meta);
-  return S.sessions.filter(s=>{const i=info(s);return i.scen===me.scen&&i.day===me.day;}).map(s=>({...s,...info(s)})).sort((a,b)=>a.part-b.part);
+  return S.sessions.filter(s=>{const i=info(s);return i.scen===me.scen&&i.dk===me.dk;}).map(s=>({...s,...info(s)})).sort((a,b)=>a.part-b.part);
 }
 function dayIndex(){ // 몇 회차인지
   if(!S.meta)return 0;const me=info(S.meta);
-  const days=[...new Set(S.sessions.map(info).filter(i=>i.scen===me.scen).map(i=>i.day))].sort();
+  if(me.label)return 0;const days=[...new Set(S.sessions.map(info).filter(i=>i.scen===me.scen&&!i.label).map(i=>i.day))].sort();
   return days.indexOf(me.day)+1;
 }
 function scenList(){return [...new Set(S.sessions.map(s=>info(s).scen))].sort((a,b)=>a.localeCompare(b,"ko"));}

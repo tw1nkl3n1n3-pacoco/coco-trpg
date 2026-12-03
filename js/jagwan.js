@@ -26,7 +26,7 @@ function jgWho(f,sc){const P=fxMembers(f),gk=gmKey(sc),seen=new Set(),cs=[];let 
 function jgFold(list,key,render){return render(list)+((S.jgAll||{})[key]?`<li class="fold"><button type="button" data-jgfold="${key}">▴ 접기</button></li>`:"");}
 function jgTimelineHTML(f,data,items){const d=jgDoc(f),tab=S.jgTl||"main",canRec=S.canAdmin||fixOpen(f);
   // 메인: 세션 날짜 + 갤러리 날짜 (자동)
-  const M=[];data.gs.forEach(g=>{const n=g.days.length;g.days.forEach((x,i)=>M.push({k:x.day||"",type:"s",g,i:i+1,n,sid:x.parts[0]?.id}));});
+  const M=[];data.gs.forEach(g=>{const n=g.days.filter(x=>!x.label).length;let k=0;g.days.forEach(x=>M.push({k:x.day||"",type:"s",g,i:x.label?0:++k,lb:x.label||"",n,sid:x.parts[0]?.id}));});
   const byDay={},scPosts={};items.forEach(p=>{const day=p.at?new Date(p.at).toISOString().slice(0,10):"";if(!day)return;const t=galT(p);
     if(p.kind==="sc"&&data.gs.some(g=>g.sc.id===p.src)){(scPosts[p.src]=scPosts[p.src]||[]).push(p);return;}
     if(t==="img"){const key=day+"|"+(p.by||"");(byDay[key]=byDay[key]||{k:day,type:"g",by:p.by||"",posts:[]}).posts.push(p);}else M.push({k:day,type:"p",p});});
@@ -36,7 +36,7 @@ function jgTimelineHTML(f,data,items){const d=jgDoc(f),tab=S.jgTl||"main",canRec
     if(e.type==="s"){const sc=e.g.sc,cm=campOf(sc),last=lastOf[sc.id]===e,done=last&&(sc.done||cm&&cm.done&&!isCamp(cm)),ps=last?scPosts[sc.id]||[]:[];
       const ims=ps.filter(p=>galT(p)==="img").flatMap(p=>galImgs(p).map(q=>({p,q}))),txs=ps.filter(p=>galT(p)==="txt");
       const who=jgPair(f)?"":jgWho(f,sc);
-      return mh+`<li><div class="d">${dd}</div><div class="t"><a href="#c-${esc(sc.id)}">${esc(cm?cm.name:sc.name)}</a>${who}${cm?`<span class="cp">${isCamp(cm)?"CAMP":"CAMPAIGN"}</span>`:""} <small>${cm?esc(sc.name)+" · ":""}${cm&&!isCamp(cm)?esc(epLabel(cm,sc))+" · ":""}${e.n>1?`${e.i}회차 / ${e.n}`:"1회차"}${effSys(sc)?" · "+esc(sysLabel(effSys(sc))):""}</small>${done?"<em>완주</em>":""}</div>
+      return mh+`<li><div class="d">${dd}</div><div class="t"><a href="#c-${esc(sc.id)}">${esc(cm?cm.name:sc.name)}</a>${who}${cm?`<span class="cp">${isCamp(cm)?"CAMP":"CAMPAIGN"}</span>`:""} <small>${cm?esc(sc.name)+" · ":""}${cm&&!isCamp(cm)?esc(epLabel(cm,sc))+" · ":""}${e.lb?esc(e.lb):e.n>1?`${e.i}회차 / ${e.n}`:"1회차"}${effSys(sc)?" · "+esc(sysLabel(effSys(sc))):""}</small>${done?"<em>완주</em>":""}</div>
         ${ims.length?`<div class="th">${ims.slice(0,8).map(x=>`<img src="${esc(x.q.u||x.q.o)}" alt="" loading="lazy" data-gal="${esc(x.p.id)}">`).join("")}${ims.length>8?`<span>+${ims.length-8}</span>`:""}</div>`:""}${txs.map(p=>`<a href="#" class="tcard sm" data-gal="${esc(p.id)}"><b>${esc(p.title||"텍스트")}</b>${esc(String(p.body||"").slice(0,70))}…</a>`).join("")}</li>`;}
     if(e.type==="g"){const ims=e.posts.flatMap(p=>galImgs(p).map(q=>({p,q})));
       return mh+`<li><div class="d">${dd}</div><div class="th gonly">${ims.slice(0,8).map(x=>`<img src="${esc(x.q.u||x.q.o)}" alt="" loading="lazy" data-gal="${esc(x.p.id)}">`).join("")}${ims.length>8?`<span>+${ims.length-8}</span>`:""}</div></li>`;}

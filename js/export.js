@@ -3,23 +3,26 @@ const xEm=t=>esc(t).replace(/\*\*([^*\n]+?)\*\*/g,"<strong>$1</strong>").replace
 // day가 "*"이면 그 시나리오의 모든 회차를 한 파일로 (온라인 캠페인용)
 async function buildDayHTML(scen,day){
   const sc=findScen(scen);
-  const days=[...new Set(S.sessions.map(info).filter(i=>i.scen===scen).map(i=>i.day))].sort();
-  const pick=day==="*"?days:[day];
+  // 이름표(오프닝 등)를 단 세션은 따로 한 덩어리 · 회차 번호에서 빼요
+  const I=S.sessions.map(s=>({...info(s),t0:s.t0||0})).filter(i=>i.scen===scen);
+  const days=[...new Set(I.sort((a,b)=>a.day.localeCompare(b.day)||a.t0-b.t0).map(i=>i.dk))];
+  const nums=[...new Set(I.filter(i=>!i.label).map(i=>i.day))].sort();
+  const pick=day==="*"?days:[days.includes(day)?day:day];
   const g=gmKey(sc);
   const base=(sc?.sp||[]).filter(x=>x.k!==ALL).concat(ALLSP);
   const groups=[];
   for(const d of pick){
-    const ss=S.sessions.filter(s=>{const i=info(s);return i.scen===scen&&i.day===d;}).map(s=>({...s,...info(s)})).sort((a,b)=>a.part-b.part);
+    const ss=S.sessions.filter(s=>{const i=info(s);return i.scen===scen&&i.dk===d;}).map(s=>({...s,...info(s)})).sort((a,b)=>a.part-b.part);
     const parts=[];
     for(const s of ss){
       const snap=await S.db.collection(`sessions/${s.id}/chunks`).get();
       const bl=snap.docs.map(x=>x.data()).sort((a,b)=>a.i-b.i).flatMap(c=>c.b||[]);
       parts.push({part:s.part,bl,sp:base.concat((s.sp||[]).filter(o=>!base.some(x=>x.k===o.k)))});
     }
-    groups.push({day:d,nth:days.indexOf(d)+1,parts});
+    const lb=(ss[0]||{}).label||"",dd=String(d).split("~")[0];groups.push({day:dd,nth:lb?lb:(nums.indexOf(dd)+1)+"회차",parts});
   }
   const all=pick.length>1;
-  const title=all?`${scen} 전체 로그`:`${scen} ${groups[0].nth}회차`;
+  const title=all?`${scen} 전체 로그`:`${scen} ${groups[0].nth}`;
   // 같은 사람이 이어서 말하면 이름은 한 번만, 대사는 줄바꿈으로 붙여요
   const lines=(bl,sp)=>{
     const out=[];let i=0;
@@ -45,7 +48,7 @@ async function buildDayHTML(scen,day){
     return out.join("\n");
   };
   const partsHTML=parts=>parts.map(p=>""+lines(p.bl,p.sp)).join("\n");
-  const body=all?groups.map(G=>`<section class="dayblk"><h2 class="dayh"><span>${G.nth}회차</span>${esc(fmtDay(G.day))}</h2>\n${partsHTML(G.parts)}</section>`).join("\n"):partsHTML(groups[0].parts);
+  const body=all?groups.map(G=>`<section class="dayblk"><h2 class="dayh"><span>${esc(G.nth)}</span>${esc(fmtDay(G.day))}</h2>\n${partsHTML(G.parts)}</section>`).join("\n"):partsHTML(groups[0].parts);
   const sub=all?`${groups.length}회차 · ${fmtDay(pick[0])} ~ ${fmtDay(pick.at(-1))}`:fmtDay(pick[0]);
   return `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -154,10 +157,10 @@ async function exportDay(scen,day){
   toast("HTML 만드는 중…");
   try{
     const html=await buildDayHTML(scen,day);
-    const days=[...new Set(S.sessions.map(info).filter(i=>i.scen===scen).map(i=>i.day))].sort();
+    const ttl=(html.match(/<title>([^<]*)<\/title>/)||[])[1]||scen;
     const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
-    a.download=(day==="*"?`${scen} 전체 로그.html`:`${scen} ${days.indexOf(day)+1}회차.html`).replace(/[\\/:*?"<>|]/g,"_");
+    a.download=(day==="*"?`${scen} 전체 로그.html`:`${ttl.replace(/ · .*$/,"")}.html`).replace(/[\\/:*?"<>|]/g,"_");
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   }catch(e){toast("내보내기에 실패했어요: "+(e.code||e.message||e),3500);}
 }

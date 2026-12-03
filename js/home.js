@@ -54,6 +54,7 @@ function editSessionBox(id){
   const v=info(s);
   const m=document.createElement("div");m.className="modal";
   m.innerHTML=`<div class="box"><h2>녹음 정보</h2>${infoFields({...v,withAudio:true,audio:s.audio})}
+    <label class="sblbl">회차 대신 이름 <span class="tip">· 전원이 모이지 않은 날(오프닝·개인 진행 등) · 적으면 회차로 세지 않아요</span><input type="text" id="sb-label" value="${esc(s.label||"")}" placeholder="예: 나루카와 류 오프닝 · 비우면 회차"></label>
     <div class="tip" style="margin-top:8px">원래 파일 이름: ${esc(s.title||"")}</div>
     ${S.storage?`<div class="audiobox"><b>녹음 파일</b> <span class="tip">${s.audioPath?`☁ ${esc(s.audioName||"올린 파일")}${s.audioSize?` · ${Math.round(s.audioSize/1048576)}MB`:""}`:"아직 없어요"}</span><br>
       <span class="filebtn"><button type="button">${s.audioPath?"바꾸기":"⬆ 올리기"}</button><input type="file" id="sb-audio" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.webm"></span>
@@ -66,8 +67,8 @@ function editSessionBox(id){
     try{await uploadAudio(s,f,(p,st)=>pr.textContent=`${st==="zip"?"녹음 줄이는 중":"올리는 중"}… ${p}%`);pr.textContent="올렸어요 ✓";}catch(e){pr.textContent="올리지 못했어요: "+(e.code||e.message);}};
   const sbd=m.querySelector("#sb-audiodel");if(sbd)sbd.onclick=()=>{m.remove();confirmBox("이 녹음 파일을 지울까요? 로그는 그대로 남아요.","지우기",async()=>{try{await removeAudio(s);toast("녹음 파일을 지웠어요");}catch(e){toast("지우지 못했어요");}});};
   m.querySelector("[data-ok]").onclick=async()=>{
-    const f=readFields();m.remove();
-    const patch={...f};
+    const f=readFields();const lb=(m.querySelector("#sb-label")?.value||"").trim();m.remove();
+    const patch={...f,label:lb};
     if(f.scen!==v.scen){const tgt=findScen(f.scen);if(tgt)patch.scid=tgt.id;const old=findScen(v.scen);patch.sp=JSON.parse(JSON.stringify([...(old?.sp||[]),...((s.sp||[]).filter(o=>!(old?.sp||[]).some(x=>x.k===o.k)))]));}
     try{await retry(()=>S.db.doc("sessions/"+id).update(patch));toast("저장했어요");}catch(e){writeFail(e);toast("저장하지 못했어요");}
   };
@@ -199,16 +200,18 @@ function castHTML(sc){
   return `<div class="cast" data-th="${themeOf(sc)||"pa"}"${gmAb(sc)==="KP"?" data-kp":""}>${cast.map(p=>`<span class="castc${p.k===g?" gm":""}" style="--c:${fixC(p.c)}">${p.k===g?gmTag:spDot(p)}<b>${spName(p)}</b>${p.ch?`<span>${esc(p.ch)}</span>`:""}</span>`).join("")}</div>`;
 }
 function daysHTML(days,gear=true){
-  const exp=d=>S.db&&d.parts.length?`<button class="ghost dexp" data-exps="${esc(d.parts[0].scen)}" data-expd="${esc(d.day)}" title="이 회차 로그를 HTML 파일로 받기">⬇ HTML</button>`:"";
+  const exp=d=>S.db&&d.parts.length?`<button class="ghost dexp" data-exps="${esc(d.parts[0].scen)}" data-expd="${esc(d.dk||d.day)}" title="이 회차 로그를 HTML 파일로 받기">⬇ HTML</button>`:"";
   const set=p=>gear&&S.canAdmin&&S.db?`<button class="pset" data-edit="${esc(p.id)}" title="시나리오·날짜·순서·녹음 링크 고치기">⚙</button>`:"";
+  // 회차 번호는 이름표(오프닝 등)를 단 날은 빼고 세요
+  let k=0;const NTH=days.map(d=>d.label?0:++k),nth=(d,i)=>d.label?`<span class="nth lbl">${esc(d.label)}</span>`:`<span class="nth">${NTH[i]}회차</span>`;
   return days.map((d,i)=>{
-    if(!d.parts.length)return `<div class="day oday nolog"><span class="oline"><span class="nth">${i+1}회차</span><span class="odate">${esc(fmtDay(d.day))}</span><span class="ocnt">녹음 없음</span></span></div>`;
+    if(!d.parts.length)return `<div class="day oday nolog"><span class="oline">${nth(d,i)}<span class="odate">${esc(fmtDay(d.day))}</span><span class="ocnt">녹음 없음</span></span></div>`;
     // 온라인(코코포리아) 회차는 한 로그뿐이라 '1부' 칩 없이 한 줄로, 줄 전체가 링크
     if(d.parts.length===1&&(d.parts[0].src==="ccfolia"||d.parts[0].src==="roll20")){const p=d.parts[0];
-      return `<div class="day oday"><a class="oline" href="#s-${esc(p.id)}"><span class="nth">${i+1}회차</span><span class="odate">${esc(fmtDay(d.day))}</span><span class="ocnt">${p.n?p.n+"개 대사":""}</span><span class="ogo">›</span></a>${set(p)}</div>`;}
+      return `<div class="day oday"><a class="oline" href="#s-${esc(p.id)}">${nth(d,i)}<span class="odate">${esc(fmtDay(d.day))}</span><span class="ocnt">${p.n?p.n+"개 대사":""}</span><span class="ogo">›</span></a>${set(p)}</div>`;}
     // 녹음을 여러 조각으로 나눠 올렸어도 한 회차는 한 줄 · 대사 수는 합쳐서 · 조각 ①②는 세션 페이지에서만
     const tot=d.parts.reduce((a,p)=>a+(+p.n||0),0),one=d.parts.length===1;
-    return `<div class="day oday"><a class="oline" href="#s-${esc(d.parts[0].id)}"><span class="nth">${i+1}회차</span><span class="odate">${esc(fmtDay(d.day))}</span><span class="ocnt">${tot?tot.toLocaleString()+"개 대사":""}</span>${one||!gear?'<span class="ogo">›</span>':""}</a>
+    return `<div class="day oday"><a class="oline" href="#s-${esc(d.parts[0].id)}">${nth(d,i)}<span class="odate">${esc(fmtDay(d.day))}</span><span class="ocnt">${tot?tot.toLocaleString()+"개 대사":""}</span>${one||!gear?'<span class="ogo">›</span>':""}</a>
     ${one||!gear?(one?set(d.parts[0]):""):`<span class="pieces">${d.parts.map((p,j)=>`<span class="partw"><a class="piece" href="#s-${esc(p.id)}" title="녹음 조각 ${j+1}${p.n?" · "+p.n+"개 대사":""}">${pieceNo(j+1)}</a>${set(p)}</span>`).join("")}</span>`}${exp(d)}</div>`;  }).join("")+(days.some(d=>d.parts.length)&&days.every(d=>!d.parts.length||d.parts.length===1&&(d.parts[0].src==="ccfolia"||d.parts[0].src==="roll20"))&&S.db?`<div class="allexp"><button class="ghost dexp all" data-exps="${esc((days.find(d=>d.parts.length)||{parts:[{}]}).parts[0].scen)}" data-expd="*" title="모든 회차를 HTML 파일 하나로 받기">⬇ 전체 HTML</button></div>`:"");
 }
 async function gotoScen(name,edit){

@@ -1458,3 +1458,7 @@ body[data-theme=nf] #log .row.wh .tx{color:#6b4fa8}
 .cpfixtop{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;font-size:13px;font-weight:700;color:var(--dim);text-decoration:none}.cpfixtop:hover{color:var(--ink)}
 .homefoot .cpfixback{text-decoration:none;font-weight:700}
 
+/* 회차 대신 이름표 (오프닝·개인 진행 등) */
+body .oday .nth.lbl,body .day .nth.lbl{background:transparent!important;color:var(--acc,#e50914)!important;border:1.5px solid currentColor;white-space:nowrap;max-width:none}
+.slbl{font-weight:800}
+.sblbl{display:block;margin-top:10px;font-size:13px}.sblbl input{display:block;width:100%;margin-top:4px}
