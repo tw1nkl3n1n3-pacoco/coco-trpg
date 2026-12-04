@@ -1548,3 +1548,4 @@ body[data-page] .nfmodal .nfpfed .jgpf .pi img,body[data-page] .nfmodal .nfpfed 
 /* 짭플: 검색 결과처럼 큰 그림이 없는 화면에서 바탕(밝은 색)이 비쳐 보이지 않게 */
 html:has(body.nfskin){background:#141414}
 body.nfskin{background:#141414}
+html:has(body.nfskin),body.nfskin .nfsrch,body.nfskin .nfmodal{scrollbar-color:#3a3a3a #141414}
