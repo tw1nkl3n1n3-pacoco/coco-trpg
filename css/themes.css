@@ -1545,3 +1545,6 @@ body[data-page] .nfmodal .nfpfed .jgpf .addf{background:transparent!important;bo
 body[data-page] .nfmodal .nfpfed .jgpf .pi img,body[data-page] .nfmodal .nfpfed .jgpf .pi .ph{background:#333!important;border:0!important}
 
 .nfpplw .als{display:inline;font-style:normal;font-size:.72em;font-weight:500;opacity:.6;margin-left:4px}
+/* 짭플: 검색 결과처럼 큰 그림이 없는 화면에서 바탕(밝은 색)이 비쳐 보이지 않게 */
+html:has(body.nfskin){background:#141414}
+body.nfskin{background:#141414}
