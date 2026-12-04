@@ -80,6 +80,7 @@ let _maintTimer=null;const _pwMade=new Set();
 function ownerMaintain(){clearTimeout(_maintTimer);_maintTimer=setTimeout(_ownerMaintain,1500);}
 async function _ownerMaintain(){
   if(!S.canAdmin||!S.db||!S.secrets)return;
+  (window.requestIdleCallback||(f=>setTimeout(f,4000)))(()=>recountDirty(),{timeout:15000});
   for(const s of S.sessions){
     const sc=findScen(info(s).scen);
     if(sc&&s.scid!==sc.id){try{await S.db.doc("sessions/"+s.id).update({scid:sc.id});}catch(e){}}
@@ -263,6 +264,12 @@ function touch(ci){
   if(S.local){renderStatus();return;}
   S.dirty.add(ci);clearTimeout(S.tmr[ci]);S.tmr[ci]=setTimeout(()=>flush(ci),700);renderStatus();
 }
+// 로그를 고치면 그날 '내 대사 글자수'를 다시 셀 날로 표시만 (읽기 없음) · 주인이 다음에 사이트를 열면 한가할 때 한 번에 다시 세요
+function markDcDirty(sid){const s=S.sessions.find(x=>x.id===sid);if(!s||!s.day)return;const sc=scenById(s.scid);if(!sc||(sc.dcDirty||{})[s.day])return;
+  sc.dcDirty={...(sc.dcDirty||{}),[s.day]:true};S.db.doc("scenarios/"+sc.id).update(new firebase.firestore.FieldPath("dcDirty",s.day),true).catch(()=>{});}
+let _dcBusy=false;
+async function recountDirty(){if(_dcBusy||!S.canAdmin||typeof recalcDC!=="function")return;_dcBusy=true;
+  try{for(const sc of S.scens){for(const day of Object.keys(sc.dcDirty||{})){try{await recalcDC(sc.id,day);await S.db.doc("scenarios/"+sc.id).update(new firebase.firestore.FieldPath("dcDirty",day),firebase.firestore.FieldValue.delete());}catch(e){}}}}finally{_dcBusy=false;}}
 async function flush(ci){
   if(S.inflight.has(ci))return;
   const ops=S.ops[ci]||[];
@@ -274,7 +281,7 @@ async function flush(ci){
       const d=await tx.get(ref);const arr=d.exists?clone(d.data().b||[]):[];
       ops.forEach(op=>applyOp(arr,op));tx.set(ref,{i:ci,b:arr});return arr;
     });
-    S.err=null;
+    S.err=null;markDcDirty(sid);
     if(S.sid===sid){ // 다른 사람 수정까지 합쳐진 최신 내용 + 아직 안 보낸 내 작업
       const arr=clone(merged);(S.ops[ci]||[]).forEach(op=>applyOp(arr,op));
       if(JSON.stringify(arr)!==JSON.stringify(S.chunks[ci])){S.chunks[ci]=arr;rebuild();renderAllRows(true);renderSideCounts();}

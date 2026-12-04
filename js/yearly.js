@@ -25,12 +25,15 @@ function yrData(y){
         if(p.ch||(fixOfScen(sc)&&p.k!==gmKey(sc))){const id=charIdent(sc,p),k=id.key;if(!p.ch&&!id.fix)return;const q=mine[k]=mine[k]||{code:id.code,rn:id.rn,names:new Set(),img:"",sc:new Set(),d:0,c:fixC(p.c)};if(p.ch)q.names.add(p.ch);if(safeU(p.img))q.img=p.img;q.c=fixC(p.c);q.sc.add(id.fix?id.fix:campOf(sc)&&!isCamp(campOf(sc))?campOf(sc).name:sc.name);/* 캠프는 이름 대신 시나리오 */q.d++;}
         return;}
       if(/^(GM|KP|DM)$/i.test(n))return;const q=ppl[n]=ppl[n]||{n,c:fixC(p.c),d:0,s:new Set()};q.d++;q.s.add(sc.id);});});
+  // 온라인/오프라인: 그날 로그가 코코포리아·롤20이면 온라인, 녹음·대사면 오프라인, 로그 없는 날은 시나리오의 '온라인 탁' 표시로
+  const onl=x=>{const ss=S.sessions.filter(v=>v.scid===x.sc.id&&v.day===x.day);if(ss.length)return ss.some(v=>/^(ccfolia|roll20)$/.test(v.src||""));return !!x.sc.online||(typeof isOnline==="function"&&isOnline(x.sc));};
+  const on=D.filter(onl).length,off=D.length-on;
   const lines=D.reduce((a,x)=>a+x.n,0);
   // 내 대사 글자수(공백 빼고): 시나리오에 날짜별로 적어 둔 dc (주인 대사만)
   const chars=D.reduce((a,x)=>a+(+((x.sc.dc||{})[x.day])||0),0);
   const longest=D.filter(x=>x.n).sort((a,b)=>b.n-a.n)[0];
   return {y,D,scs,month,sys:Object.values(sys),ppl:Object.values(ppl),
-    mine:Object.values(mine).sort((a,b)=>b.d-a.d||b.sc.size-a.sc.size),camps:camps.size,fixes:Object.entries(fixes).sort((a,b)=>b[1]-a[1]),lines,chars,longest,first:D[0],last:D.at(-1)};}
+    mine:Object.values(mine).sort((a,b)=>b.d-a.d||b.sc.size-a.sc.size),camps:camps.size,fixes:Object.entries(fixes).sort((a,b)=>b[1]-a[1]),lines,chars,on,off,longest,first:D[0],last:D.at(-1)};}
 function yrYears(){return [...new Set(S.scens.flatMap(sc=>[...(sc.pdays||[]),...(sc.plays||[])].map(d=>String(d).slice(0,4))).filter(x=>/^\d{4}$/.test(x)))].sort().reverse();}
 function yearHTML(y){const Y=yrYears();y=String(y||Y[0]||new Date().getFullYear());const R=yrData(y);
   const md=d=>`${+d.slice(5,7)}월 ${+d.slice(8,10)}일`;
@@ -46,7 +49,7 @@ function yearHTML(y){const Y=yrYears();y=String(y||Y[0]||new Date().getFullYear(
       ${R.D.length?`<p>${md(R.first.day)} <b>${esc(R.first.sc.name)}</b>로 시작해서 ${md(R.last.day)} <b>${esc(R.last.sc.name)}</b>까지</p>`:`<p>이 해에는 기록된 세션이 없어요.</p>`}</div>
     ${R.D.length?`
     <div class="yr-big">
-      <div><b>${R.D.length}</b><span>플레이한 날</span></div>
+      <div><b>${R.D.length}</b><span>플레이한 날</span><span class="yr-onoff">오프라인 ${R.off} · 온라인 ${R.on}</span></div>
       <div><b>${R.scs.length}</b><span>시나리오</span></div>
       <div><b>${R.camps}</b><span>캠페인·캠프</span></div>
       <div><b>${R.ppl.length}</b><span>함께한 사람</span></div>
@@ -57,7 +60,7 @@ function yearHTML(y){const Y=yrYears();y=String(y||Y[0]||new Date().getFullYear(
       <section class="yr-sec"><h2>함께한 사람${tg}</h2>${pplL.slice(0,pN).map(p=>`<div class="yr-row"><span class="l"><i class="dot" style="--c:${cssC(p.c)}"></i>${esc(p.n)}</span><span class="b"><i style="width:${Math.round(cnt(p)/px*100)}%;--c:${cssC(p.c)}"></i></span><b>${cnt(p)}</b></div>`).join("")}${pplL.length>pN?`<div class="more">외 ${pplL.length-pN}명</div>`:""}</section></div>
     ${R.mine.length?`<section class="yr-sec"><h2>내 캐릭터 <small>${R.mine.length}명</small></h2><div class="yr-chars">${R.mine.map(m=>{// 페어·고정탁 캐릭터: 크게 코드네임(프로필 이름) · 작게 프로필 본명 / 그 밖: 세션에 쓴 이름
       const nm=[...m.names];const big=m.code||m.rn||nm[0]||"?",small=m.code?(m.rn||""):"";
-      return `<div class="ch" style="--c:${cssC(m.c)}"><span class="av">${safeU(m.img)?`<img src="${esc(safeU(m.img))}" alt="">`:`<i>${esc([...big][0]||"?")}</i>`}<u class="n" title="세션 수">${m.d}</u></span><b>${esc(big)}</b>${small?`<em>${esc(small)}</em>`:""}<small>${esc([...m.sc].join(" · "))}</small></div>`;}).join("")}</div></section>`:""}
+      return `<div class="ch" style="--c:${cssC(m.c)}"><span class="av">${safeU(m.img)?`<img src="${esc(safeU(m.img))}" alt="">`:`<i>${esc([...big][0]||"?")}</i>`}${m.d>1?`<u class="n" title="세션 수">${m.d}</u>`:""}</span><b>${esc(big)}</b>${small?`<em>${esc(small)}</em>`:""}<small>${esc([...m.sc].join(" · "))}</small></div>`;}).join("")}</div></section>`:""}
     ${R.fixes.length?`<section class="yr-sec"><h2>페어 · 고정탁</h2><div class="yr-fx">${R.fixes.map(([f,v])=>`<a href="${fixHref(f)}"><b>${esc(f)}</b><span>${v}번 플레이</span></a>`).join("")}</div></section>`:""}
     ${R.longest?`<section class="yr-sec yr-hl"><div><div class="k">가장 길었던 날</div><b>${esc(R.longest.sc.name)}</b><span>${md(R.longest.day)} · 대사 ${R.longest.n.toLocaleString()}줄</span></div></section>`:""}
     <section class="yr-sec"><h2>올해의 이야기 <small>${R.scs.length}</small></h2>${yrBentoHTML(R)}</section>`:""}
