@@ -1552,3 +1552,6 @@ html:has(body.nfskin),body.nfskin .nfsrch,body.nfskin .nfmodal{scrollbar-color:#
 /* 짭플 톤 맞추기: '나' 표시·글자 링크는 짭플 초록(#46d369)·회색으로 (기본 테마의 진한 초록 대신) */
 body.nfskin .lnk{color:#b3b3b3!important}body.nfskin .lnk:hover{color:#fff!important}
 body.nfskin .cc.mine .av::after,body.nfskin .lkc.mine .pl::after{background:#46d369!important;color:#141414!important}
+/* 긴 시나리오 제목: 첫 화면 제목이 여러 줄로 화면을 덮지 않게 작게 */
+.schero h2.lt,.sc-top h2.lt{font-size:clamp(24px,5.4vw,44px)!important;line-height:1.2!important;word-break:keep-all}
+@media(max-width:600px){.schero h2.lt,.sc-top h2.lt{font-size:24px!important}}
