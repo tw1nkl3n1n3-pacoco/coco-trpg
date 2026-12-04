@@ -179,13 +179,14 @@ function campCastHTML(c,es){const M=new Map(),labs=es.map(e=>e.gaiden?"외전":e
   es.forEach((e,i)=>{const gk=gmKey(e);(e.sp||[]).forEach(p=>{if(/&/.test(p.name||""))return;if(isAnon(p)&&!p.ch&&p.k!==gk)return;if(p.chr&&!p.ch&&p.k!==gk)return;
     const pl=pcSplit(p.name||"").name;if(!pl)return;const gm=p.k===gk;let key,big,small;
     if(p.ch){const id=typeof charIdent==="function"?charIdent(e,p):{key:"ch:"+p.ch,code:"",rn:""};key=id.key;big=id.code||p.ch;small=id.code?(id.rn||(p.ch!==id.code?p.ch:"")):"";}
-    else{key="gm:"+pl;big=pl;small="";}
-    const o=M.get(key)||{big,small,pl:new Set(),gm:false,pcOnly:!!p.ch,img:"",c:"",ix:new Set(),first:i};
+    // 캐릭터 이름이 없는 사람: GM이면 GM 카드, 아니면 플레이어 이름 카드 (예전엔 모두 GM으로 보였어요)
+    else if(gm){key="gm:"+pl;big=pl;small="";}else{key="pl:"+pl;big=pl;small="";}
+    const o=M.get(key)||{big,small,pl:new Set(),gm:false,pcOnly:!!p.ch||!gm,plOnly:!p.ch&&!gm,img:"",c:"",ix:new Set(),first:i};
     o.pl.add(pl);if(gm)o.gm=true;if(safeU(p.img))o.img=p.img;o.c=fixC(p.c);o.ix.add(i);if(p.ch&&!o.small&&small)o.small=small;M.set(key,o);});});
   const L=[...M.values()].sort((a,b)=>(!b.pcOnly)-(!a.pcOnly)||a.first-b.first);if(!L.length)return "";
   const role=gmAb({system:c.system});
   return L.map(o=>`<div class="cc3${o.pcOnly?"":" gmo"}" style="--c:${cssC(o.c)}"><span class="av">${o.img?`<img src="${esc(safeU(o.img))}" alt="">`:`<i>${esc([...(o.pcOnly?o.big:role)][0]||"?")}</i>`}</span>
-    <div class="tx">${o.pcOnly?`<b>${esc(o.big)}</b>${o.small?`<em>${esc(o.small)}</em>`:""}`:`<b>${esc(role)}</b>`}<small>${o.gm&&o.pcOnly?`<span class="kp">${esc(role)}</span>`:""}${esc([...o.pl].join(" · "))}</small></div>
+    <div class="tx">${o.pcOnly?`<b>${esc(o.big)}</b>${o.small?`<em>${esc(o.small)}</em>`:""}`:`<b>${esc(role)}</b>`}<small>${o.gm&&o.pcOnly?`<span class="kp">${esc(role)}</span>`:""}${o.plOnly?"플레이어":esc([...o.pl].join(" · "))}</small></div>
     <div class="eps">${es.length>1?es.map((_,i)=>o.ix.has(i)?`<i>${esc(labs[i])}</i>`:"").join(""):""}</div></div>`).join("");}
 // 캠페인 후기: 캠페인 자체 후기 + 편(세션) 후기를 끌어와 같이 보기
 function campRevHTML(c,es,open){if(!open)return "";const sc=campSc(c);
