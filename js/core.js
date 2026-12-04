@@ -131,3 +131,7 @@ function applySite(){
   if(!l){l=document.createElement("link");l.rel="icon";document.head.appendChild(l);}
   if(l.href!==href)l.href=href;
 }
+
+// 같은 사람 묶기 (주인만 · secrets/people {groups:{대표:[다른 이름…]}}) · 주인 화면에서만 대표 이름으로 셉니다
+function pplCanon(n){if(!S.canAdmin||!S.alias||!n)return n;for(const [m,L] of Object.entries(S.alias)){if(m===n||(L||[]).includes(n))return m;}return n;}
+function pplAliases(m){return S.canAdmin&&S.alias&&S.alias[m]?S.alias[m]:[];}

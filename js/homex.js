@@ -44,7 +44,7 @@ function hxLive(c){const es=campEps(c),cc=c.system?hxCol({system:c.system}):"#f0
 function hxDays(g){return new Set((g.days||[]).map(d=>d.day).filter(Boolean)).size;}
 function homeStats(all){
   const ns=new Set((site().nicks||[]).map(x=>String(x).trim().toLowerCase()).filter(Boolean)),P=new Set();
-  S.scens.forEach(sc=>(sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||/&/.test(p.name||"")||isAnon(p))return;const n=pcSplit(p.name||"").name;if(n&&!ns.has(n.toLowerCase())&&!/^(GM|KP|DM)$/i.test(n))P.add(n);}));
+  S.scens.forEach(sc=>(sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||/&/.test(p.name||"")||isAnon(p))return;const n=pcSplit(p.name||"").name;if(n&&!ns.has(n.toLowerCase())&&!/^(GM|KP|DM)$/i.test(n))P.add(pplCanon(n));}));
   const cps=S.camps.filter(c=>!isCamp(c));
   return {scen:new Set(S.scens.map(sc=>String(sc.name||"").toLowerCase().replace(/\s+/g,"")).filter(Boolean)).size,
     ses:all.reduce((a,g)=>a+(hxDays(g)||(g.sc?.nDays||0)),0),cpn:cps.length,live:cps.filter(c=>!c.done).length,ppl:P.size};}

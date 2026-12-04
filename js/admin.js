@@ -80,9 +80,10 @@ function adminHTML(){
   const st=site();
   return `<div class="home admin">
     <div class="hometop"><h2><a href="#" class="back" title="목록으로">←</a> ⚙ 관리</h2><span class="authbox"></span></div>
-    <div class="admtabs">${[["site","사이트"],["rule","룰"],["emo","이모티콘"],["bk","백업"],["chk","점검"]].map(([k,n])=>`<button type="button" data-admtab="${k}" class="${(S.admTab||"site")===k?"on":""}">${n}</button>`).join("")}</div>
+    <div class="admtabs">${[["site","사이트"],["rule","룰"],["ppl","사람"],["emo","이모티콘"],["bk","백업"],["chk","점검"]].map(([k,n])=>`<button type="button" data-admtab="${k}" class="${(S.admTab||"site")===k?"on":""}">${n}</button>`).join("")}</div>
     <div class="admbody" data-tab="${S.admTab||"site"}">
     ${S.db?ruleAdmHTML():""}
+    ${S.db?pplAdmHTML():""}
     <div class="card" data-t="site"><b>사이트 설정</b>
       <div class="nedit" style="padding:6px 0 0">
         <label>사이트 이름</label><input type="text" id="s-title" value="${esc((S.site&&S.site.title)||"")}" placeholder="${esc(SITE_UNSET)}">
@@ -126,6 +127,23 @@ function ruleRows(){const R=siteRules().map((r,i)=>({...r,i}));const raw=[...new
   raw.forEach(v=>{if(!ruleOf(v))R.push({n:sysLabel(v),m:[v],a:[],th:"",tmp:1});});
   const cnt=r=>[...S.scens,...S.camps].filter(x=>{const v=(x.system||"").trim();if(!v)return false;const k=rnorm(v);return rnorm(r.n)===k||(r.m||[]).some(y=>rnorm(y)===k);}).length;
   return R.map(r=>({...r,cnt:cnt(r)})).sort((a,b)=>b.cnt-a.cnt||a.n.localeCompare(b.n,"ko"));}
+// 같은 사람 묶기 카드 (주인만 · 비밀번호처럼 secrets/people에 저장)
+function pplAllNames(){const ns=new Set((site().nicks||[]).map(x=>String(x).trim().toLowerCase())),C={};S.scens.forEach(sc=>(sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||/&/.test(p.name||"")||isAnon(p))return;const n=pcSplit(p.name||"").name;if(!n||ns.has(n.toLowerCase())||/^(GM|KP|DM)$/i.test(n))return;C[n]=(C[n]||0)+1;}));return Object.keys(C).sort((a,b)=>a.localeCompare(b,"ko"));}
+function pplAdmHTML(){const G=S.alias||{},names=pplAllNames();
+  return `<div class="card" data-t="ppl"><b>같은 사람 묶기 <span class="lockb">🔒 주인만</span></b>
+    <div class="tip" style="margin:4px 0 12px">다른 이름으로 함께한 같은 사람을 한 명으로 셉니다. 묶은 정보는 주인 화면에만 쓰이고, 다른 사람에게는 보이지도 저장되지도 않아요. 메인 함께한 사람 · 홈 숫자 · 세션 정산 · 사람으로 찾기에 적용돼요.</div>
+    ${Object.entries(G).filter(([m,L])=>(L||[]).length).map(([m,L])=>`<div class="pplrow"><b>${esc(m)}</b><span class="eq">=</span>${L.map(a=>`<span class="pchip">${esc(a)}<button type="button" data-pplx="${esc(m)}" data-ppla="${esc(a)}" title="빼기">✕</button></span>`).join("")}<button type="button" class="ghost sm" data-ppldel="${esc(m)}">묶음 풀기</button></div>`).join("")||`<div class="tip">아직 묶은 사람이 없어요.</div>`}
+    <div class="pplnew"><input list="ppl-names" id="ppl-m" placeholder="대표 이름"><span class="eq">=</span><input list="ppl-names" id="ppl-a" placeholder="다른 이름"><button type="button" class="pri" id="ppl-add">묶기</button></div>
+    <datalist id="ppl-names">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist></div>`;}
+async function pplSave(G){const clean={};Object.entries(G).forEach(([m,L])=>{const l=[...new Set((L||[]).filter(a=>a&&a!==m))];if(l.length)clean[m]=l;});
+  try{await S.db.doc("secrets/people").set({groups:clean});S.alias=clean;toast("저장했어요");render();}catch(e){writeFail(e);}}
+function bindPplAdm(){const G=JSON.parse(JSON.stringify(S.alias||{}));
+  const ad=$("#ppl-add");if(ad)ad.onclick=()=>{const m=$("#ppl-m").value.trim(),a=$("#ppl-a").value.trim();if(!m||!a||m===a){toast("두 이름을 넣어 주세요");return;}
+    // 이미 다른 묶음에 있던 이름은 옮겨요 · 다른 이름이 대표였던 묶음이면 통째로 합쳐요
+    const mm=pplCanonIn(G,m);Object.keys(G).forEach(k=>{G[k]=(G[k]||[]).filter(x=>x!==a);});const sub=G[a]||[];delete G[a];G[mm]=[...(G[mm]||[]),a,...sub];pplSave(G);};
+  document.querySelectorAll("[data-pplx]").forEach(b=>b.onclick=()=>{const m=b.dataset.pplx;G[m]=(G[m]||[]).filter(x=>x!==b.dataset.ppla);pplSave(G);});
+  document.querySelectorAll("[data-ppldel]").forEach(b=>b.onclick=()=>{delete G[b.dataset.ppldel];pplSave(G);});}
+function pplCanonIn(G,n){for(const [m,L] of Object.entries(G)){if(m===n||(L||[]).includes(n))return m;}return n;}
 function ruleAdmHTML(){const R=ruleRows();S.ruleRowsCache=R;
   return `<div class="card rulecard" data-t="rule"><b>룰</b> <span class="tip">· 룰 이름을 어떻게 묶고 보여줄지, 무슨 말로 검색되게 할지 정해요</span>
     <div class="rltest">🔍 검색 시험 <input type="text" id="rl-q" placeholder="예: ㄷㅁㄷ" value="${esc(S.rlQ||"")}"><span id="rl-hit" class="tip"></span></div>
@@ -156,7 +174,7 @@ function bindRuleAdm(){
   document.querySelectorAll("[data-rlth]").forEach(sl=>sl.onchange=()=>{const j=+sl.dataset.rlth;ruleSave(L=>{L[j].th=sl.value;L[j].touched=1;});});
   document.querySelectorAll("[data-rldel]").forEach(b=>b.onclick=()=>confirmBox("이 룰 설정을 지울까요? 세션에 적힌 룰 이름은 그대로 남아요.","지우기",()=>ruleSave(L=>{L[+b.dataset.rldel].del=1;})));
 }
-function bindAdmin(){bindRuleAdm();
+function bindAdmin(){bindRuleAdm();bindPplAdm();
   renderAuth();bindBackup();
   document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyRules(b.dataset.copy,b));
   const t=$("#s-title");if(!t)return;

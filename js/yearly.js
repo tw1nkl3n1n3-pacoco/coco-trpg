@@ -24,7 +24,7 @@ function yrData(y){
       if(ns.has(n.toLowerCase())){// 페어·고정탁이면 캐릭터 이름을 안 적은 세션도 그 멤버 캐릭터로 세요 (GM이어도 캐릭터 이름이 적혀 있으면 셈)
         if(p.ch||(fixOfScen(sc)&&p.k!==gmKey(sc))){const id=charIdent(sc,p),k=id.key;if(!p.ch&&!id.fix)return;const q=mine[k]=mine[k]||{code:id.code,rn:id.rn,names:new Set(),img:"",sc:new Set(),d:0,c:fixC(p.c)};if(p.ch)q.names.add(p.ch);if(safeU(id.img)){q.img=id.img;q.fimg=true;}else if(safeU(p.img)&&!q.fimg)q.img=p.img;/* 고정탁 캐릭터는 프로필 두상 우선 */q.c=fixC(p.c);q.sc.add(id.fix?id.fix:campOf(sc)&&!isCamp(campOf(sc))?campOf(sc).name:sc.name);/* 캠프는 이름 대신 시나리오 */q.d++;}
         return;}
-      if(/^(GM|KP|DM)$/i.test(n))return;const q=ppl[n]=ppl[n]||{n,c:fixC(p.c),d:0,s:new Set()};q.d++;q.s.add(sc.id);});});
+      if(/^(GM|KP|DM)$/i.test(n))return;const cn=pplCanon(n);const q=ppl[cn]=ppl[cn]||{n:cn,c:fixC(p.c),d:0,s:new Set(),dd:new Set()};if(q.dd.has(x))return;q.dd.add(x);q.d++;q.s.add(sc.id);});});
   // 온라인/오프라인: 그날 로그가 코코포리아·롤20이면 온라인, 녹음·대사면 오프라인, 로그 없는 날은 시나리오의 '온라인 탁' 표시로
   const onl=x=>{const ss=S.sessions.filter(v=>v.scid===x.sc.id&&v.day===x.day);if(ss.length)return ss.some(v=>/^(ccfolia|roll20)$/.test(v.src||""));return !!x.sc.online||(typeof isOnline==="function"&&isOnline(x.sc));};
   const on=D.filter(onl).length,off=D.length-on;

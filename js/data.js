@@ -56,7 +56,7 @@ function syncSubs(reset){
     if(SUB.all.length)return;
     SUB.all.push(S.db.collection("scenarios").onSnapshot(snap=>{SUB.scData={};snap.docs.forEach(d=>SUB.scData[d.id]=d.data());markLoaded();publish();},e=>{markLoaded();render();}));
     SUB.all.push(S.db.collection("sessions").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>m[d.id]={id:d.id,...d.data()});SUB.sessData={all:m};markLoaded();publish();},e=>{}));
-    SUB.all.push(S.db.collection("secrets").onSnapshot(snap=>{S.secrets={};S.rooms={};snap.docs.forEach(d=>{if(d.id.startsWith("rooms_"))S.rooms[d.id.slice(6)]=d.data();else S.secrets[d.id]=d.data().pw;});if(S.cid&&!S.scEdit||S.fix&&!S.sid&&!S.cid)render();ownerMaintain();},()=>{}));
+    SUB.all.push(S.db.collection("secrets").onSnapshot(snap=>{S.secrets={};S.rooms={};S.alias=null;snap.docs.forEach(d=>{if(d.id.startsWith("rooms_"))S.rooms[d.id.slice(6)]=d.data();else if(d.id==="people")S.alias=d.data().groups||{};else S.secrets[d.id]=d.data().pw;});if(S.cid&&!S.scEdit||S.fix&&!S.sid&&!S.cid)render();ownerMaintain();},()=>{}));
     return;
   }
   // 시나리오 목록은 누구나
