@@ -77,3 +77,11 @@ body.nfskin .yr{--yc:#1c1c1c;--yt:#fff;--ym:#9a9a9a;--yl:#2c2c2c}
 .yr-mon .bar{width:100%}.yr-mon .bar i{width:max(12px,70%)!important}
 .yr-big .yr-onoff{display:block;margin-top:6px;font-size:11.5px;font-weight:700;opacity:.9}
 @media (max-width:760px){.yr-2{grid-template-columns:minmax(0,1fr)!important}}
+
+/* 이미지로 저장 */
+.yr-fbtn{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.yr-imgm{margin-top:12px;border:1px solid var(--yl);border-radius:12px;padding:14px 16px;background:var(--yc)}
+.yr-imgm b{display:block;font-size:14px;margin-bottom:10px}
+.yr-imgm .g{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px 10px;align-items:center}.yr-imgm .g span{font-size:13px;font-weight:700;color:var(--ym)}
+.yr-imgm button{border:1px solid var(--yl);background:none;color:var(--yt);border-radius:8px;padding:8px 10px;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer}
+.yr-imgm button:hover{border-color:var(--ya);color:var(--ya)}.yr-imgm button:disabled{opacity:.5}

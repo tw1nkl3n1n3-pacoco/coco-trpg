@@ -70,7 +70,8 @@ function yearHTML(y){const Y=yrYears();y=String(y||Y[0]||new Date().getFullYear(
     ${R.fixes.length?`<section class="yr-sec"><h2>페어 · 고정탁</h2><div class="yr-fx">${R.fixes.map(([f,v])=>`<a href="${fixHref(f)}"><b>${esc(f)}</b><span>${v}번 플레이</span></a>`).join("")}</div></section>`:""}
     ${R.longest?`<section class="yr-sec yr-hl"><div><div class="k">가장 많이 말한 날</div><b>${(()=>{const c=campOf(R.longest.sc);return esc(c&&!isCamp(c)?c.name+" · "+R.longest.sc.name:R.longest.sc.name);})()}</b><span>${md(R.longest.day)} · 내 대사 ${R.longest.me.toLocaleString()}자</span></div></section>`:""}
     <section class="yr-sec"><h2>올해의 이야기 <small>${R.scs.length}</small></h2>${yrBentoHTML(R)}</section>`:""}
-    <div class="yr-foot"><a class="back" href="#">← ${esc(site().title)}</a><button type="button" class="yr-share" data-yrshare="${y}">🔗 링크 복사</button></div>
+    <div class="yr-foot"><a class="back" href="#">← ${esc(site().title)}</a><span class="yr-fbtn"><button type="button" class="yr-share" data-yrimg>🖼 이미지로 저장</button><button type="button" class="yr-share" data-yrshare="${y}">🔗 링크 복사</button></span></div>
+    <div class="yr-imgm" hidden data-yrimgm="${y}"><b>이미지로 저장</b><div class="g"><span>정산 요약</span><button type="button" data-yri="sum:light">밝게</button><button type="button" data-yri="sum:dark">어둡게</button><span>올해의 이야기</span><button type="button" data-yri="story:light">밝게</button><button type="button" data-yri="story:dark">어둡게</button></div></div>
   </div>`;}
 
 // 홈에 붙이는 정산 바로가기 (해마다)
@@ -89,4 +90,6 @@ function yrBentoHTML(R){const by={};R.D.forEach(x=>{const m=+x.day.slice(5,7);co
     return `<div class="yr-bm${n?"":" z"}"><div class="yr-bh"><b>${m}<small>월</small></b>${n?`<span>${n}번</span>`:""}</div>${n?`<div class="yr-bars">${es.map(e=>{const cm=campOf(e.sc);
       return `<a class="yr-barb" href="#c-${esc(e.sc.id)}" style="--c:${cssC(typeof hxCol==="function"?hxCol(e.sc):"#555")}">${bg(e.sc)}<span class="tx">${cm?`<em>${esc(cm.name)}</em>`:""}<b>${esc(e.sc.name)}</b></span><span class="dd">${e.days.sort((a,b)=>a-b).map(d=>m+"."+d).join(" · ")}</span></a>`;}).join("")}</div>`:`<div class="yr-be">—</div>`}</div>`;}).join("")}</div>`;}
 function bindYear(){document.querySelectorAll("[data-yrby]").forEach(b=>b.onclick=()=>{S.yrBy=b.dataset.yrby;const y=window.scrollY;render();window.scrollTo(0,y);});
+  {const m=document.querySelector("[data-yrimgm]"),b=document.querySelector("[data-yrimg]");if(m&&b){b.onclick=()=>{m.hidden=!m.hidden;if(!m.hidden)m.scrollIntoView({block:"nearest",behavior:"smooth"});};
+    m.querySelectorAll("[data-yri]").forEach(x=>x.onclick=async()=>{const [k,t]=x.dataset.yri.split(":");x.disabled=true;await yriSave(m.dataset.yrimgm,k,t);x.disabled=false;});}}
   document.querySelectorAll("[data-yrshare]").forEach(b=>b.onclick=async()=>{const u=shareUrl("y-"+b.dataset.yrshare);try{await navigator.clipboard.writeText(u);toast("링크를 복사했어요 · 미리보기 그림은 다음 배포 때 생겨요");}catch(e){toast(u,6000);}});}
