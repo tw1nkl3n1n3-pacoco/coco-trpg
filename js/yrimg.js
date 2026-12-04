@@ -4,7 +4,9 @@
 const YRI_W=1080,YRI_H=1350,YRI_F='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
 function yriPal(t){return t==="dark"?{bg:"#141414",pn:"#1f1f1f",ink:"#ffffff",mu:"#9a9a9a",ln:"#2c2c2c",red:"#e50914",hlBg:"#ffffff",hlInk:"#141414"}
   :{bg:"#f5f4f1",pn:"#ffffff",ink:"#141414",mu:"#7a7670",ln:"#e6e3dc",red:"#e50914",hlBg:"#141414",hlInk:"#ffffff"};}
-function yriImg(u){return new Promise(ok=>{if(!safeU(u))return ok(null);const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=safeU(u);setTimeout(()=>ok(null),8000);});}
+// 화면에 이미 뜬 그림은 브라우저가 '그리기 허용' 없이 기억해 둬서, 주소 끝에 표시를 붙여 새로 받아요
+function yriImg(u){return new Promise(ok=>{const v=safeU(u);if(!v)return ok(null);const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);
+  i.src=/^data:/.test(v)?v:v+(v.includes("?")?"&":"?")+"cv=1";setTimeout(()=>ok(null),10000);});}
 function yriFont(c,w,px){c.font=`${w} ${px}px ${YRI_F}`;}
 function yriRR(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
 function yriBox(c,P,x,y,w,h,fill){yriRR(c,x,y,w,h,16);c.fillStyle=fill||P.pn;c.fill();if(!fill||fill===P.pn){c.strokeStyle=P.ln;c.lineWidth=1.5;c.stroke();}}
