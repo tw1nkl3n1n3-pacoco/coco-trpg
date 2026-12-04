@@ -40,12 +40,14 @@ function hxLive(c){const es=campEps(c),cc=c.system?hxCol({system:c.system}):"#f0
   <h3>${esc(c.name)}</h3><div class="hx-when">${esc(c.orig||"")}${c.orig?" · ":""}${es.length}편 · 마지막 ${esc(hxDot(campLast(c)))}</div>
   <div class="hx-track">${show.map((e,i)=>`<div class="hx-node${i===show.length-1?" n":""}"><i></i><b>${esc(epLabel(c,e)||"")}${i===show.length-1?" · LATEST":""}</b><span>${esc(e.name)}</span></div>`).join("")}</div></a>`;}
 // 홈 숫자 (두 테마 같이 써요) · 같은 시나리오를 다시 돌려도 한 번 · 캠프의 탁은 시나리오·세션에 들어가 있어서 캠페인만 따로 · 함께한 사람에서 내 닉네임은 빼요
+// 세션 수 = 플레이한 날 수 (오프닝·개인 진행처럼 이름표 붙은 세션이 같은 날에 또 있어도 하루로 · 회차 세기와 같게)
+function hxDays(g){return new Set((g.days||[]).map(d=>d.day).filter(Boolean)).size;}
 function homeStats(all){
   const ns=new Set((site().nicks||[]).map(x=>String(x).trim().toLowerCase()).filter(Boolean)),P=new Set();
-  S.scens.forEach(sc=>(sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||/&/.test(p.name||"")||isAnon(p))return;const n=pcSplit(p.name||"").name;if(n&&!ns.has(n.toLowerCase()))P.add(n);}));
+  S.scens.forEach(sc=>(sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||/&/.test(p.name||"")||isAnon(p))return;const n=pcSplit(p.name||"").name;if(n&&!ns.has(n.toLowerCase())&&!/^(GM|KP|DM)$/i.test(n))P.add(n);}));
   const cps=S.camps.filter(c=>!isCamp(c));
   return {scen:new Set(S.scens.map(sc=>String(sc.name||"").toLowerCase().replace(/\s+/g,"")).filter(Boolean)).size,
-    ses:all.reduce((a,g)=>a+(g.days.length||(g.sc?.nDays||0)),0),cpn:cps.length,live:cps.filter(c=>!c.done).length,ppl:P.size};}
+    ses:all.reduce((a,g)=>a+(hxDays(g)||(g.sc?.nDays||0)),0),cpn:cps.length,live:cps.filter(c=>!c.done).length,ppl:P.size};}
 function hxStats(all){const t=homeStats(all);
   const pad=n=>String(n).padStart(2,"0"),st=(n,en,ko)=>`<div class="hx-stat"><b>${pad(n)}</b><div><span class="hx-m">${en}</span><small>${ko}</small></div></div>`;
   return st(t.scen,"Scenarios","시나리오")+st(t.ses,"Sessions","세션")+st(t.cpn,"Campaigns",`캠페인${t.live?` · 진행 중 ${t.live}`:""}`)+st(t.ppl,"Players","함께한 사람");}

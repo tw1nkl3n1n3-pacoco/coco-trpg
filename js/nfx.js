@@ -120,7 +120,7 @@ function nfHomeHTML(o){const all=o.all.filter(g=>g.sc),byLast=all.slice().sort((
   const sysRows=Object.entries(sysm).sort((a,b)=>b[1].length-a[1].length).map(([s,gs])=>nfRow(esc(s),gs.sort((a,b)=>(b.last||"").localeCompare(a.last||"")).map(g=>nfGCard(g)),{sub:`${gs.length}`})).join("");
   // 함께한 사람: 세션 수 순
   const ns=new Set((site().nicks||[]).map(x=>String(x).trim().toLowerCase())),P={};
-  all.forEach(g=>(g.sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||/&/.test(p.name||"")||isAnon(p))return;const n=pcSplit(p.name||"").name;if(!n||ns.has(n.toLowerCase()))return;const q=P[n]=P[n]||{n,c:fixC(p.c),s:0,gm:0};q.s+=g.days.length||1;if(p.k===gmKey(g.sc))q.gm++;}));
+  all.forEach(g=>(g.sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||/&/.test(p.name||"")||isAnon(p))return;const n=pcSplit(p.name||"").name;if(!n||ns.has(n.toLowerCase())||/^(GM|KP|DM)$/i.test(n))return;const q=P[n]=P[n]||{n,c:fixC(p.c),s:0,gm:0};q.s+=hxDays(g)||1;if(p.k===gmKey(g.sc))q.gm++;}));
   const ppl=Object.values(P).sort((a,b)=>b.s-a.s);
   return `<div class="nfx nfsite">
     <nav class="nfnav"><a class="logo" href="#">${esc(site().title)}</a><a href="#nfr-recent">세션</a>${camps.length?`<a href="#nfr-camp">캠페인</a>`:""}${fixes.length?`<a href="#nfr-fix">페어 · 고정탁</a>`:""}<span class="sp"></span>
