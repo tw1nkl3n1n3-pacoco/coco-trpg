@@ -137,7 +137,7 @@ function nfHomeHTML(o){const all=o.all.filter(g=>g.sc),byLast=all.slice().sort((
     ${nfRow("페어 · 고정탁",fixes,{id:"nfr-fix"})}
     ${sysRows}
     ${typeof yrCards==="function"?nfRow("연말 정산",yrCards(),{sub:String(yrYears().length)}):""}
-    ${ppl.length?`<div class="nfrow nfhrow nfppl"><h3>함께한 사람 <small>${ppl.length}</small></h3><div class="nfpplw">${ppl.map(p=>`<button type="button" data-nfwho="${esc(p.n)}" style="--c:${cssC(p.c)}"><i>${esc([...p.n][0])}</i><b>${esc(p.n)}</b>${pplAliases(p.n).length?`<em class="als">${esc(pplAliases(p.n).join(" · "))}</em>`:""}<small>${p.s}세션${p.gm?` · GM ${p.gm}`:""}</small></button>`).join("")}</div></div>`:""}
+    ${ppl.length?`<div class="nfrow nfhrow nfppl"><h3>함께한 사람 <small>${ppl.length}</small></h3><div class="nfpplw">${ppl.map(p=>`<button type="button" data-nfwho="${esc(p.n)}" style="--c:${cssC(p.c)}"><i>${esc([...p.n][0])}</i><b>${esc(p.n)}${pplAliases(p.n).length?`<em class="als">${esc(pplAliases(p.n).join(" · "))}</em>`:""}</b><small>${p.s}세션${p.gm?` · GM ${p.gm}`:""}</small></button>`).join("")}</div></div>`:""}
     </div>
     <div class="nfrow nffoot"><span>${esc(site().title)} © ${new Date().getFullYear()}</span><span class="sp"></span>${o.adminBtn}<span class="authbox"></span></div>
   </div>`;}
