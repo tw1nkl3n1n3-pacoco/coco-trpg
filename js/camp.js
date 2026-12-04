@@ -260,16 +260,16 @@ function bindCamp(){
   document.querySelectorAll("[data-eprv]").forEach(b=>b.onclick=()=>{const [sid,rid]=b.dataset.eprv.split("|");const e=scenById(sid);const r=(S.revs[sid]||[]).find(x=>x.id===rid);if(e&&r)revPopup(e,r);});
   if(!isCamp(c)&&!S.campEdit&&S.db&&document.querySelector('.campage .galsec'))bindGal(campEps(c).map(e=>({id:e.id,kind:"sc",label:e.gaiden?"외전":epLabel(c,e)||e.name,list:galRaw(e),read:isOpen(e.id),up:false})));
   const e=$("#g-edit");if(e)e.onclick=()=>{S.campEdit=true;render();};
-  const x=$("#g-x");if(x)x.onclick=()=>{S.campEdit=false;S.campOg=undefined;render();};
+  const x=$("#g-x");if(x)x.onclick=()=>{if(S.campOg)delOg(S.campOg,c.og);S.campEdit=false;S.campOg=undefined;render();};
   {const up=$("#g-ogup"),fi=$("#g-ogfile"),pv=$("#g-ogprev"),dl=$("#g-ogdel");
     const show=og=>{pv.className="ogcard"+(og?"":" empty");pv.innerHTML=og?`<img src="${esc(og)}" alt="">`:`<span>아직 이미지가 없어요</span>`;dl.style.display=og?"":"none";};
-    if(up&&fi){up.onclick=()=>fi.click();fi.onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{toast("올리는 중…",1500);S.campOg=await upOg(c.id,f);show(S.campOg);toast("저장을 눌러야 적용돼요");}catch(e){toast("이미지를 읽지 못했어요");}fi.value="";};}
+    if(up&&fi){up.onclick=()=>fi.click();fi.onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{toast("올리는 중…",1500);const prev=S.campOg;S.campOg=await upOg(c.id,f);delOg(prev,c.og);show(S.campOg);toast("저장을 눌러야 적용돼요");}catch(e){toast("이미지를 읽지 못했어요");}fi.value="";};}
     if(dl)dl.onclick=()=>{S.campOg="";show("");};}
   const sv=$("#g-save");if(sv)sv.onclick=async()=>{const name=$("#g-name").value.trim();if(!name){toast("이름을 넣어 주세요");return;}
     const cm=isCamp(c);let v;
     if(cm){const a=$("#g-start").value,b=$("#g-end").value||a;if(a&&b<a){toast("끝나는 날이 시작일보다 빨라요");return;}v={name,place:$("#g-place").value.trim(),start:a,end:b};if(S.campOg!==undefined)v.og=S.campOg||firebase.firestore.FieldValue.delete();}
     else{v={name,orig:$("#g-orig").value.trim(),system:$("#g-sys").value.trim(),fix:($("#g-fix")?.value||"").trim(),intro:$("#g-intro").value.trim(),done:$("#g-done").checked};}const done=!cm&&v.done;if(done&&!c.done)v.doneAt=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
-    try{await S.db.doc("camps/"+c.id).update(v);S.campEdit=false;const og=S.campOg;S.campOg=undefined;Object.assign(c,v);if(og==="")delete c.og;
+    try{const oldOg=c.og;await S.db.doc("camps/"+c.id).update(v);if(S.campOg!==undefined&&S.campOg!==oldOg)delOg(oldOg,S.campOg);S.campEdit=false;const og=S.campOg;S.campOg=undefined;Object.assign(c,v);if(og==="")delete c.og;
       if(done){const es=campEps(c);if(es.length)await closePrevEps(c.id,"__all");}
       render();toast("저장했어요");}catch(err){writeFail(err);}};
   const dl=$("#g-del");if(dl)dl.onclick=()=>confirmBox(`'${c.name}' ${campWord(c)}을(를) 지울까요?`,"삭제",async()=>{try{await S.db.doc("camps/"+c.id).delete();S.db.doc("secrets/"+c.id).delete().catch(()=>{});location.hash="";}catch(err){writeFail(err);}});

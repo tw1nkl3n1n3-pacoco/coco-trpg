@@ -146,10 +146,6 @@ function cvEditHTML(d,sc){const G=galRaw(sc).filter(p=>galT(p)!=="txt"),opts=[..
     <div class="cvrng">위 <input type="range" id="e-cvy" min="0" max="100" value="${y}"> 아래${cur==="og"?`<button type="button" class="ghost" id="e-ogdel" style="margin-left:auto">올린 그림 빼기</button>`:""}</div><div class="tip">그림을 위아래로 끌거나 막대를 움직여서 보여줄 부분을 골라요 (4:3보다 긴 그림만 움직여요)</div>`:`<div class="tip">아직 그림이 없어요 · 새로 올리거나 갤러리 사진을 골라요</div>`}</div>`;}
 // 올린 그림: 비율은 그대로, 긴 쪽 1200px
 // 공유 그림(세션 수정에서 올리는 것)은 갤러리처럼 중요하지 않아서 작게·많이 압축
-function shrinkKeep(file,max=800,q=.6){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);
-  img.onload=()=>{const r=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*r),h=Math.round(img.height*r),c=document.createElement("canvas");c.width=w;c.height=h;
-    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",q));};
-  img.onerror=()=>{URL.revokeObjectURL(u);no();};img.src=u;});}
 function bindCvEdit(){const d=S.scDraft;if(!d)return;const sc=scenById(S.cid);
   document.querySelectorAll("[data-cvpick]").forEach(b=>b.onclick=()=>{const pl=window.__scPull;pl&&pl();const id=b.dataset.cvpick,y=+(d.cover&&d.cover.y)>=0?+d.cover.y:50;
     if(id==="og")d.cover={og:1,y};else{const [pid,k]=id.split("|");const p=galRaw(sc).find(x=>x.id===pid);const q=p&&galImgs(p)[+k||0];if(q)d.cover={id:pid,k:+k||0,u:q.u||q.o,w:q.w||0,h:q.h||0,y};}render();});
@@ -188,7 +184,7 @@ function bindScen(){
   {const up=$("#e-ogup"),fi=$("#e-ogfile");
     if(up&&fi){up.onclick=()=>fi.click();
       fi.onchange=async ev=>{const f=ev.target.files[0];if(!f||!S.scDraft)return;
-        try{const pl=window.__scPull;pl&&pl();toast("올리는 중…",1500);S.scDraft.og=await upOg(S.scDraft.id,f);S.scDraft.cover={og:1,y:50};render();toast("저장을 눌러야 적용돼요");}catch(e){toast("이미지를 읽지 못했어요");}};}
+        try{const pl=window.__scPull;pl&&pl();toast("올리는 중…",1500);const prev=S.scDraft.og;S.scDraft.og=await upOg(S.scDraft.id,f);delOg(prev,(scenById(S.scDraft.id)||{}).og);S.scDraft.cover={og:1,y:50};render();toast("저장을 눌러야 적용돼요");}catch(e){toast("이미지를 읽지 못했어요");}};}
     const del=$("#e-ogdel");if(del)del.onclick=()=>{const pl=window.__scPull;pl&&pl();delete S.scDraft.og;if(S.scDraft.cover&&S.scDraft.cover.og)delete S.scDraft.cover;render();};}
   document.querySelectorAll("[data-theme-set]").forEach(b=>b.onclick=()=>{if(!S.scDraft)return;const k=b.dataset.themeSet;
     if(k)S.scDraft.theme=k;else delete S.scDraft.theme;
@@ -234,7 +230,7 @@ function bindScen(){
   document.querySelectorAll("[data-edel]").forEach(btn=>btn.onclick=()=>{pull();const p=d.sp[+btn.dataset.edel];if(!p)return;d.sp=d.sp.filter(x=>x!==p);if(d.gm===p.k)delete d.gm;render();});
   const ez=$("#ezero");if(ez)ez.onclick=()=>{pull();const c=SCC[sc.id]||{};d.sp=d.sp.filter(p=>p.k===d.gm||c[p.k]>0);render();};
   document.querySelectorAll(".sc-page textarea").forEach(t=>{const fit=()=>{t.style.height="auto";t.style.height=Math.max(140,t.scrollHeight+4)+"px";};fit();t.oninput=fit;});
-  document.querySelector("[data-x]").onclick=()=>{S.scEdit=false;S.scDraft=null;S.roomDraft=null;render();};
+  document.querySelector("[data-x]").onclick=()=>{if(S.scDraft&&S.scDraft.og!==sc.og)delOg(S.scDraft.og,sc.og);S.scEdit=false;S.scDraft=null;S.roomDraft=null;render();};
   document.querySelector("[data-ok]").onclick=async()=>{
     pull();if(S.canAdmin)roomSave(sc.id).catch(e=>writeFail(e));
     const old=sc.name;
@@ -243,6 +239,7 @@ function bindScen(){
     const mine=S.sessions.filter(x=>info(x).scen===old);
     if(d.name!==old){d.aliases=[...new Set([...(d.aliases||[]),old])].filter(a=>a!==d.name);}
     const base=S.scBase||clone(sc),dd=clone(d);
+    if((base.og||"")!==(dd.og||""))delOg(base.og,dd.og);
     S.scEdit=false;S.scDraft=null;S.scBase=null;render();
     await mutateScen(sc.id,L=>mergeScenEdit(L,base,dd));
     if(S.canAdmin&&("camp" in dd||"gaiden" in dd)){const cur=campOf(sc)?campEps(campOf(sc)).map(e=>e.id):[];const curAfter=cur.indexOf(sc.id)>0?cur[cur.indexOf(sc.id)-1]:(cur.indexOf(sc.id)===0?"__first":"");

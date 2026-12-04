@@ -1388,7 +1388,6 @@ body[data-page=post] aside{display:none}body[data-page=post] .wrap{grid-template
 .cep2 .t b{display:block;font-size:16px;transition:color .15s}.cep2 .t p{margin:3px 0 0;font-size:13px;color:var(--dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cep2 .t .m{font-size:12px;color:var(--faint);margin-top:4px}
 .cep2 .st{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--panel2);color:var(--dim);white-space:nowrap}.cep2 .st.now{background:var(--acc);color:#fff}
-.cast2{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .pc2{border:1px solid var(--line);border-radius:10px;padding:11px 14px;border-left:4px solid var(--c);background:var(--panel)}
 .pc2 .p{font-size:12px;color:var(--faint);font-weight:700}.pc2 .c{font-size:16px;font-weight:700;margin:2px 0 6px;min-height:1.4em}
 .pc2 .eps{display:flex;gap:4px;flex-wrap:wrap}.pc2 .eps i{font-style:normal;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--panel2);color:var(--dim)}
@@ -1477,7 +1476,6 @@ body[data-theme=nf] #log .row.wh .tx{color:#6b4fa8}
 .cc3.gmo{border-left-color:#d33}
 /* 캠페인 후기: 편 후기 같이 보기 */
 .cprev-eps{margin-top:12px}
-.cprev-tg{font-size:13px}
 .cprev-eps .rvlist{margin-top:8px}
 .rvr .epchip{display:inline-block;font-size:10.5px;font-weight:800;padding:0 6px;border-radius:3px;background:color-mix(in srgb,currentColor 12%,transparent);margin-right:5px}
 .cprev-h{font-size:13px;font-weight:800;opacity:.75;margin:4px 0 0}.cprev-h small{font-weight:600;margin-left:3px}

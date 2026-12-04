@@ -6,6 +6,8 @@ async function upOg(id,file,max=1600,q=.88){const img=await new Promise((ok,no)=
   const r=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*r),h=Math.round(img.height*r),c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
   const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",q));const uid=S.authUser&&S.authUser.uid;if(!uid||!S.storage)throw new Error("auth");
   const ref=S.storage.ref(`gal/${id}/${uid}/og_${Date.now().toString(36)}.jpg`);await ref.put(blob,{contentType:"image/jpeg",cacheControl:"public,max-age=31536000"});return await ref.getDownloadURL();}
+// 저장소에 올린 대표 그림을 지워요 (바꾸거나 저장 안 하고 다시 올렸을 때 남는 파일 정리) · 우리 저장소 주소만
+function delOg(u,keep){if(!u||u===keep||!/firebasestorage\.googleapis\.com\/.+\/o\/gal%2F/.test(u)||!S.storage)return;try{S.storage.refFromURL(u).delete().catch(()=>{});}catch(e){}}
 function shrinkImage(file,size,type="image/jpeg",w=size,h=size,q=.85){
   return new Promise((ok,no)=>{const img=new Image();const u=URL.createObjectURL(file);
     img.onload=()=>{const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");

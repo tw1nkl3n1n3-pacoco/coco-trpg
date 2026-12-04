@@ -1,7 +1,6 @@
 /* 연말 정산 */
 .yr{--yb:#f5f5f3;--yc:#fff;--yt:#141414;--ym:#6b6b6b;--yl:#e4e4e0;--ya:#e50914;max-width:1080px;margin:0 auto;padding:24px 20px 60px;color:var(--yt)}
 body.nfskin .yr{--yc:#1c1c1c;--yt:#fff;--ym:#9a9a9a;--yl:#2c2c2c}
-.yr-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.yr-top .back{color:var(--ym);text-decoration:none;font-size:14px}
 .yrs{margin-left:auto;display:flex;gap:6px}.yrs a{padding:5px 12px;border-radius:999px;border:1px solid var(--yl);color:var(--ym);text-decoration:none;font:700 13px "Noto Sans KR",sans-serif}.yrs a.on{background:var(--yt);color:var(--yc);border-color:var(--yt)}
 .yr-h{margin:34px 0 26px}.yr-h .k,.yr-hl .k{font:800 12px "Noto Sans KR",sans-serif;letter-spacing:.24em;color:var(--ya)}
 .yr-h h1{font:900 clamp(64px,12vw,140px)/.9 "Noto Sans KR",sans-serif;letter-spacing:-.05em;margin:8px 0 12px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.yr-h h1 small{font-size:clamp(20px,3vw,30px);letter-spacing:-.02em;font-weight:800}
@@ -33,7 +32,6 @@ body.nfskin .yr{--yc:#1c1c1c;--yt:#fff;--ym:#9a9a9a;--yl:#2c2c2c}
 /* 홈 바로가기 */
 .yrlinks{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}.yrlinks span{font-weight:800;font-size:14px;margin-right:4px}
 .yrlinks a{padding:4px 12px;border-radius:999px;border:1px solid currentColor;text-decoration:none;color:inherit;font:700 13px "Noto Sans KR",sans-serif;opacity:.85}.yrlinks a:hover{opacity:1}
-.nfyr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.nfyr a{padding:7px 16px;border-radius:4px;background:#262626;color:#fff;text-decoration:none;font:800 15px "Noto Sans KR",sans-serif}.nfyr a:hover{background:#e50914}
 /* 짭플릭스 홈 연말 정산 카드: 그라데이션 + 가운데 연도 */
 .nfcd.nfyrcd{background:linear-gradient(135deg,var(--g1),var(--g2))!important;display:grid!important;place-items:center}
 .nfcd.nfyrcd::after,.nfcd.nfyrcd::before{display:none!important}

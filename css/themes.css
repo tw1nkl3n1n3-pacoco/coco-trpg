@@ -1549,3 +1549,6 @@ body[data-page] .nfmodal .nfpfed .jgpf .pi img,body[data-page] .nfmodal .nfpfed 
 html:has(body.nfskin){background:#141414}
 body.nfskin{background:#141414}
 html:has(body.nfskin),body.nfskin .nfsrch,body.nfskin .nfmodal{scrollbar-color:#3a3a3a #141414}
+/* 짭플 톤 맞추기: '나' 표시·글자 링크는 짭플 초록(#46d369)·회색으로 (기본 테마의 진한 초록 대신) */
+body.nfskin .lnk{color:#b3b3b3!important}body.nfskin .lnk:hover{color:#fff!important}
+body.nfskin .cc.mine .av::after,body.nfskin .lkc.mine .pl::after{background:#46d369!important;color:#141414!important}
