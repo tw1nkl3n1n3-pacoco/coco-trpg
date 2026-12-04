@@ -145,7 +145,11 @@ function nfHomeHTML(o){const all=o.all.filter(g=>g.sc),byLast=all.slice().sort((
   </div>`;}
 function nfScrollBind(){document.querySelectorAll(".nfscr").forEach(w=>{const sc=w.querySelector(".nfcards,.galg");if(!sc||w.dataset.b)return;w.dataset.b=1;const up=()=>{w.classList.toggle("atl",sc.scrollLeft<4);w.classList.toggle("atr",sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-4);};
   sc.addEventListener("scroll",up,{passive:true});up();w.querySelectorAll("[data-nfarw]").forEach(b=>b.onclick=()=>sc.scrollBy({left:+b.dataset.nfarw*sc.clientWidth*.9,behavior:"smooth"}));});}
-function bindNfHome(){nfScrollBind();
+// 그림 없는 카드: 이름 글자를 카드에 꽉 차게 (칸 크기에 맞춰 가장 큰 글자 크기를 찾아요)
+function nfFitPh(root=document){root.querySelectorAll(".nfcd .ph.g i").forEach(i=>{const b=i.parentElement,cs=getComputedStyle(b);
+  const W=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=b.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(W<=0||H<=0)return;
+  let lo=12,hi=120;while(lo<hi){const m=Math.ceil((lo+hi)/2);i.style.fontSize=m+"px";if(i.scrollWidth<=W+1&&i.scrollHeight<=H+1)lo=m;else hi=m-1;}i.style.fontSize=lo+"px";});}
+function bindNfHome(){nfScrollBind();requestAnimationFrame(()=>nfFitPh());if(!window._nfFitRO){window._nfFitRO=1;let t;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(()=>nfFitPh(),150);});}
   // 검색: 구석 돋보기 → 풀페이지 검색 창 (입력·추천은 기본 테마와 같은 부품)
   const ov=document.querySelector(".nfsrch");
   const open=()=>{S.nfSrch=true;ov?.classList.add("on");document.body.classList.add("nfsrch-on");setTimeout(()=>{const i=$("#hq");if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(e){}}},30);};
