@@ -1555,3 +1555,9 @@ body.nfskin .cc.mine .av::after,body.nfskin .lkc.mine .pl::after{background:#46d
 /* 긴 시나리오 제목: 첫 화면 제목이 여러 줄로 화면을 덮지 않게 작게 */
 body[data-theme] .schero-t h2.lt,body[data-theme] .sc-top h2.lt,.schero h2.lt,.sc-top h2.lt{font-size:clamp(24px,5.4vw,44px)!important;line-height:1.2!important;word-break:keep-all}
 @media(max-width:600px){body[data-theme] .schero-t h2.lt,body[data-theme] .sc-top h2.lt,.schero h2.lt,.sc-top h2.lt{font-size:24px!important}}
+/* 짭플: 그림 없는 카드는 이름마다 정해진 그라데이션 (연말 정산 카드처럼) */
+.nfcd .ph.g{background:linear-gradient(135deg,var(--g1),var(--g2))!important;color:#fff!important;font:inherit!important;padding:10px 12px 34px;place-items:center}
+.nfcd .ph.g i{font-style:normal;font-weight:900;font-size:clamp(15px,1.6vw,21px);line-height:1.25;text-align:center;word-break:keep-all;overflow-wrap:anywhere;text-shadow:0 2px 12px rgba(0,0,0,.25);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* 그림 없는 카드는 가운데에 이름이 크게 들어가서, 아래 제목은 빼고 정보 줄만 남겨요 */
+.nfcd:has(.ph.g)>b{display:none!important}
+.nftop .pt i.g{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:15px;font-weight:900;text-shadow:0 1px 8px rgba(0,0,0,.25);word-break:keep-all}
