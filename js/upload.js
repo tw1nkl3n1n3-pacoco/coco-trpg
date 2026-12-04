@@ -84,11 +84,11 @@ function bindUp(){
     const ds=[...new Set(u.dates.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)))].sort();if(!ds.length){toast("날짜를 넣어 주세요");return;}
     ug.disabled=true;const pr=$("#iprog");pr.textContent="올리는 중…";
     try{let sc=upScen();
-      if(sc){await mutateScen(sc.id,L=>{L.plays=[...new Set([...(L.plays||[]),...ds])].sort();});location.hash="c-"+sc.id;}
+      if(sc){await mutateScen(sc.id,L=>{L.plays=[...new Set([...(L.plays||[]),...ds])].sort();if(u.kind==="on")L.online=true;});location.hash="c-"+sc.id;}
       else{let sp=[];const c=upCamp();
         if(c&&!isCamp(c)){const last=campEps(c).filter(e=>(e.sp||[]).length).pop();if(last)sp=(last.sp||[]).filter(p=>!/&/.test(p.name||"")&&(p.k===gmKey(last)||!isAnon(p)||p.ch)).map(p=>({k:"k"+rid(),name:pcSplit(p.name||"").name,c:p.c,...(p.ch?{ch:p.ch}:{}),...(p.img?{img:p.img}:{}),_gm:p.k===gmKey(last)}));}
         const gmP=sp.find(p=>p._gm);sp.forEach(p=>delete p._gm);
-        sc=createScen(u.name.trim(),sp);sc.plays=ds;if(gmP)sc.gm=gmP.k;if(u.system)sc.system=u.system;if(u.orig)sc.orig=u.orig;if(c){sc.camp=c.id;if(u.gaiden&&!isCamp(c))sc.gaiden=true;}
+        sc=createScen(u.name.trim(),sp);sc.plays=ds;if(u.kind==="on")sc.online=true;if(gmP)sc.gm=gmP.k;if(u.system)sc.system=u.system;if(u.orig)sc.orig=u.orig;if(c){sc.camp=c.id;if(u.gaiden&&!isCamp(c))sc.gaiden=true;}
         await saveScen(sc);
         if(c){await S.db.doc("camps/"+c.id).update({eps:[...campEps(c).map(e=>e.id).filter(x=>x!==sc.id),sc.id]});if(!sc.gaiden){c.eps=[...(c.eps||[]),sc.id];await closePrevEps(c.id,sc.id);}}
         S.pendingEdit=sc.id;location.hash="c-"+sc.id;}

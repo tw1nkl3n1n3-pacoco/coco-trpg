@@ -18,10 +18,12 @@ function mePicker(sc){
     if(e.target===ov||e.target.closest("[data-x]"))ov.remove();};
 }
 // 세션방 링크 (코코포리아 등): 주인만 · secrets/rooms_<시나리오> = {main, pc:[{n,u}]}
+// 온라인 탁: 수정에서 체크했거나, 코코포리아·롤20 로그가 있으면
+function isOnline(sc){if(!sc)return false;if(sc.online)return true;return S.sessions.some(x=>x.scid===sc.id&&/^(ccfolia|roll20)$/.test(x.src||""));}
 function roomsOf(id){return (S.rooms||{})[id]||null;}
 function roomChipsHTML(id){const r=roomsOf(id);if(!r)return "";const L=[];if(safeU(r.main))L.push(`<a class="room" href="${esc(safeU(r.main))}" target="_blank" rel="noopener">메인 방 ↗</a>`);
   (r.pc||[]).forEach(x=>{if(safeU(x.u))L.push(`<a class="room pc" href="${esc(safeU(x.u))}" target="_blank" rel="noopener">${esc(x.n||"개인진행")} ↗</a>`);});return L.length?`<span class="rooms">${L.join("")}</span>`:"";}
-function roomEditHTML(sc,d){if(!S.canAdmin)return "";const r=S.roomDraft||(S.roomDraft=JSON.parse(JSON.stringify(roomsOf(sc.id)||{main:"",pc:[]})));
+function roomEditHTML(sc,d){if(!S.canAdmin||!(d.online||isOnline({...sc,online:d.online})))return "";const r=S.roomDraft||(S.roomDraft=JSON.parse(JSON.stringify(roomsOf(sc.id)||{main:"",pc:[]})));
   const pcs=(d.sp||[]).filter(p=>p.k!==d.gm&&!isAnon(p)&&!/&/.test(p.name||"")),max=Math.max(1,pcs.length);
   return `<div class="sc-sec"><h4 data-en="ROOMS">세션방 링크 <span class="tip" style="letter-spacing:0">· 주인만 보여요 · 회차 옆에 나와요</span></h4>
     <div class="roomed"><label class="rrow"><span>메인 방</span><input type="url" id="e-room-main" value="${esc(r.main||"")}" placeholder="https://ccfolia.com/rooms/…"></label>
@@ -60,6 +62,7 @@ function scenHTML(){
         <label>원어 제목 <span class="tip" style="display:inline">· 선택</span><input type="text" id="e-orig" value="${esc(d.orig||"")}" placeholder="해외 시나리오면 원래 제목 (없으면 비워 두세요)"></label>
         <label>룰 시스템<input type="text" id="e-sys" value="${esc(d.system||"")}" placeholder="예: D&D 5.5e, 더블크로스 3rd, CoC 7판, 인세인" list="syslist"></label>
         <label>고정탁 <span class="tip" style="display:inline">· 같은 인선으로 이어가는 탁이면 이름을 붙여요 (예: ㄹㅈㅅ)</span><input type="text" id="e-fix" value="${esc(d.fix||"")}" placeholder="비워 두면 없음" list="fixlist"></label>${fixListHTML()}
+        <label class="chk"><input type="checkbox" id="e-online"${d.online||isOnline(sc)?" checked":""}${!d.online&&isOnline(sc)?" disabled title=\"코코포리아·롤20 로그가 있어서 온라인이에요\"":""}> 온라인 탁 <span class="tip" style="display:inline">· 체크하면 세션방 링크를 넣을 수 있어요</span></label>
         <div class="donerow"><label class="chk"><input type="checkbox" id="e-done"${d.done?" checked":""}> 완주했어요</label><label class="donedate">완주한 날 <input type="date" id="e-doneat" value="${esc(d.doneAt||"")}"></label></div>
         <datalist id="syslist">${[...new Set(S.scens.map(x=>(x.system||"").trim()).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
       </div></div>
@@ -107,7 +110,7 @@ function scenHTML(){
         :`<div class="sc-top">${t}<span class="scmeta">${m}</span></div>`;})()}
     <div class="sc-sec"><h4 data-en="SUMMARY">개요</h4>${txt(sc.summary,"아직 개요가 없어요."+(S.canWrite?" ✎ 수정을 눌러 써 주세요.":""))}</div>
     <div class="sc-sec"><h4 data-en="CAST">플레이어 · 등장인물</h4>${sc.sp.length?`${(()=>{const m=meSp(sc.id),k=myK(sc.id);return k==="ext"&&!S.canAdmin?`<div class="meline">외부인으로 보는 중 · <button class="lnk" id="mepick">바꾸기</button></div>`:m?`<div class="meline" style="--c:${fixC(m.c)}"><span class="me"><i></i>나: ${esc(pcSplit(m.name).name)}</span>${m.ch?` · ${esc(m.ch)}`:""} · <button class="lnk" id="mepick">바꾸기</button></div>`:`<div class="meline"><button class="lnk" id="mepick">나는 누구? 고르기</button></div>`;})()}<div class="castrow">${(sc.sp.some(p=>p.chr)?gmFirst(sc.sp.filter(p=>p.chr&&p.ch),gmKey(sc)):gmFirst(sc.sp.filter(p=>p.k===gmKey(sc)||!isAnon(p)&&!/&/.test(p.name)||p.ch),gmKey(sc))).map(p=>{const gm=p.k===gmKey(sc),q=pcSplit(p.name);return `<div class="cc${gm?" gm":""}${p.k===myK(sc.id)?" mine":""}" style="--c:${fixC(p.c)}"><div class="av">${avHTML(p,gm&&!p.chr)}</div><div class="cn">${esc(gm?(p.ch||gmWord(sc)):(p.ch||q.name))}</div><div class="cp">${gm?gmTag:q.n?`<span class="pcn">${q.n}</span>`:""}${p.ch||gm?esc(q.name):""}</div></div>`;}).join("")}</div>`:`<div class="sc-text empty">녹음을 올리면 화자가 여기 모여요.</div>`}</div>
-    <div class="sc-sec"><h4 data-en="SESSIONS">${days.length&&days.every(x=>x.nolog||x.parts.every(p=>p.src==="ccfolia"||p.src==="roll20"))?"회차":"녹음"}${S.canAdmin?roomChipsHTML(sc.id):""}</h4>${days.length?daysHTML(days):`<div class="sc-text empty">아직 올린 회차가 없어요.</div>`}${S.db&&S.canWrite&&!sc.done?`<div class="upadd"><a class="btnlike" href="#up-${esc(sc.id)}">＋ 회차 올리기</a></div>`:""}</div>
+    <div class="sc-sec"><h4 data-en="SESSIONS">${days.length&&days.every(x=>x.nolog||x.parts.every(p=>p.src==="ccfolia"||p.src==="roll20"))?"회차":"녹음"}${S.canAdmin&&isOnline(sc)?roomChipsHTML(sc.id):""}</h4>${days.length?daysHTML(days):`<div class="sc-text empty">아직 올린 회차가 없어요.</div>`}${S.db&&S.canWrite&&!sc.done?`<div class="upadd"><a class="btnlike" href="#up-${esc(sc.id)}">＋ 회차 올리기</a></div>`:""}</div>
     ${S.db?revSectionHTML(sc):""}
     ${S.db?galHTML(galSrcScen(sc)):""}
     ${S.canAdmin?`    <div class="sc-sec"><h4 data-en="ACCESS">${campOf(sc)?campWord(campOf(sc))+" 비밀번호":"세션 비밀번호"} <span class="tip" style="letter-spacing:0">· 주인만 보여요</span></h4>
@@ -160,6 +163,7 @@ function mergeScenEdit(L,base,d){
   if(JSON.stringify(d.cover||null)!==JSON.stringify(base.cover||null)){if(d.cover)L.cover=d.cover;else delete L.cover;}
   ["name","system","summary","orig","doneAt"].forEach(f=>{if((d[f]||"")!==(base[f]||""))L[f]=d[f];});
   if(!!d.done!==!!base.done)L.done=!!d.done;
+  if(!!d.online!==!!base.online){if(d.online)L.online=true;else delete L.online;}
   if((d.theme||"")!==(base.theme||"")){if(d.theme)L.theme=d.theme;else delete L.theme;}
   if((d.og||"")!==(base.og||"")){if(d.og)L.og=d.og;else delete L.og;}
   if((d.fix||"")!==(base.fix||"")){if(d.fix)L.fix=d.fix;else delete L.fix;}
@@ -205,9 +209,10 @@ function bindScen(){
   if(!S.scEdit)return;
   const sc=scenById(S.cid);if(!sc){S.scEdit=false;return;}
   const d=S.scDraft;
+  {const eo=$("#e-online");if(eo)eo.onchange=()=>{pull();render();};}
   {const ra=$("#e-roomadd");if(ra)ra.onclick=()=>{pull();const pcs=(d.sp||[]).filter(p=>p.k!==d.gm&&!isAnon(p)&&!/&/.test(p.name||""));S.roomDraft.pc.push({n:pcs.length===1?(pcs[0].ch||pcSplit(pcs[0].name).name)+" 개인진행":"",u:""});render();};
    document.querySelectorAll("[data-roomx]").forEach(b=>b.onclick=()=>{pull();S.roomDraft.pc.splice(+b.dataset.roomx,1);render();});}
-  const pull=()=>{roomPull();d.name=$("#e-name").value.trim()||d.name;d.system=$("#e-sys").value.trim();d.fix=($("#e-fix")?.value||"").trim();d.orig=$("#e-orig").value.trim();d.done=$("#e-done").checked;d.doneAt=d.done?$("#e-doneat").value:"";d.summary=$("#e-sum").value.replace(/\s+$/,"");
+  const pull=()=>{roomPull();{const eo=$("#e-online");if(eo&&!eo.disabled)d.online=eo.checked;}d.name=$("#e-name").value.trim()||d.name;d.system=$("#e-sys").value.trim();d.fix=($("#e-fix")?.value||"").trim();d.orig=$("#e-orig").value.trim();d.done=$("#e-done").checked;d.doneAt=d.done?$("#e-doneat").value:"";d.summary=$("#e-sum").value.replace(/\s+$/,"");
     document.querySelectorAll("[data-nm]").forEach(i=>{const v=i.value.trim();if(v)d.sp[+i.dataset.nm].name=v;});
     document.querySelectorAll("[data-ch]").forEach(i=>{d.sp[+i.dataset.ch].ch=i.value.trim();});
     const g=document.querySelector("[data-gm]:checked");if(g){if(g.dataset.gm)d.gm=g.dataset.gm;else delete d.gm;}

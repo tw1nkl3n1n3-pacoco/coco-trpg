@@ -22,13 +22,15 @@ function yrData(y){
   D.forEach(x=>{const sc=x.sc,cm=campOf(sc);if(cm)camps.add(cm.id);const fx=fixOfScen(sc);if(fx)fixes[fx]=(fixes[fx]||0)+1;
     (sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||/&/.test(p.name||"")||isAnon(p))return;const n=pcSplit(p.name||"").name;if(!n)return;
       if(ns.has(n.toLowerCase())){// 페어·고정탁이면 캐릭터 이름을 안 적은 세션도 그 멤버 캐릭터로 세요 (GM이어도 캐릭터 이름이 적혀 있으면 셈)
-        if(p.ch||(fixOfScen(sc)&&p.k!==gmKey(sc))){const id=charIdent(sc,p),k=id.key;if(!p.ch&&!id.fix)return;const q=mine[k]=mine[k]||{code:id.code,rn:id.rn,names:new Set(),img:"",sc:new Set(),d:0,c:fixC(p.c)};if(p.ch)q.names.add(p.ch);if(safeU(p.img))q.img=p.img;q.c=fixC(p.c);q.sc.add(id.fix?id.fix:campOf(sc)?campOf(sc).name:sc.name);q.d++;}
+        if(p.ch||(fixOfScen(sc)&&p.k!==gmKey(sc))){const id=charIdent(sc,p),k=id.key;if(!p.ch&&!id.fix)return;const q=mine[k]=mine[k]||{code:id.code,rn:id.rn,names:new Set(),img:"",sc:new Set(),d:0,c:fixC(p.c)};if(p.ch)q.names.add(p.ch);if(safeU(p.img))q.img=p.img;q.c=fixC(p.c);q.sc.add(id.fix?id.fix:campOf(sc)&&!isCamp(campOf(sc))?campOf(sc).name:sc.name);/* 캠프는 이름 대신 시나리오 */q.d++;}
         return;}
       if(/^(GM|KP|DM)$/i.test(n))return;const q=ppl[n]=ppl[n]||{n,c:fixC(p.c),d:0,s:new Set()};q.d++;q.s.add(sc.id);});});
   const lines=D.reduce((a,x)=>a+x.n,0);
+  // 내 대사 글자수(공백 빼고): 시나리오에 날짜별로 적어 둔 dc (주인 대사만)
+  const chars=D.reduce((a,x)=>a+(+((x.sc.dc||{})[x.day])||0),0);
   const longest=D.filter(x=>x.n).sort((a,b)=>b.n-a.n)[0];
   return {y,D,scs,month,sys:Object.values(sys),ppl:Object.values(ppl),
-    mine:Object.values(mine).sort((a,b)=>b.d-a.d||b.sc.size-a.sc.size),camps:camps.size,fixes:Object.entries(fixes).sort((a,b)=>b[1]-a[1]),lines,longest,first:D[0],last:D.at(-1)};}
+    mine:Object.values(mine).sort((a,b)=>b.d-a.d||b.sc.size-a.sc.size),camps:camps.size,fixes:Object.entries(fixes).sort((a,b)=>b[1]-a[1]),lines,chars,longest,first:D[0],last:D.at(-1)};}
 function yrYears(){return [...new Set(S.scens.flatMap(sc=>[...(sc.pdays||[]),...(sc.plays||[])].map(d=>String(d).slice(0,4))).filter(x=>/^\d{4}$/.test(x)))].sort().reverse();}
 function yearHTML(y){const Y=yrYears();y=String(y||Y[0]||new Date().getFullYear());const R=yrData(y);
   const md=d=>`${+d.slice(5,7)}월 ${+d.slice(8,10)}일`;
@@ -48,14 +50,14 @@ function yearHTML(y){const Y=yrYears();y=String(y||Y[0]||new Date().getFullYear(
       <div><b>${R.scs.length}</b><span>시나리오</span></div>
       <div><b>${R.camps}</b><span>캠페인·캠프</span></div>
       <div><b>${R.ppl.length}</b><span>함께한 사람</span></div>
-      ${R.lines?`<div><b>${R.lines.toLocaleString()}</b><span>대사 줄</span></div>`:""}</div>
+      ${R.chars?`<div><b>${R.chars.toLocaleString()}</b><span>내 대사 글자</span></div>`:""}</div>
     <section class="yr-sec"><h2>달마다</h2><div class="yr-mon">${R.month.map((v,i)=>`<div class="m${v?"":" z"}"><div class="bar">${v?`<em>${v}</em>`:""}<i style="height:${Math.round(v/mx*96)}px"></i></div><span>${i+1}월</span></div>`).join("")}</div></section>
     <div class="yr-2">
       <section class="yr-sec"><h2>룰${tg}</h2>${sysL.map(o=>`<div class="yr-row"><span class="l">${esc(o.n)}</span><span class="b"><i style="width:${Math.round(cnt(o)/sx*100)}%"></i></span><b>${cnt(o)}</b></div>`).join("")}</section>
       <section class="yr-sec"><h2>함께한 사람${tg}</h2>${pplL.slice(0,pN).map(p=>`<div class="yr-row"><span class="l"><i class="dot" style="--c:${cssC(p.c)}"></i>${esc(p.n)}</span><span class="b"><i style="width:${Math.round(cnt(p)/px*100)}%;--c:${cssC(p.c)}"></i></span><b>${cnt(p)}</b></div>`).join("")}${pplL.length>pN?`<div class="more">외 ${pplL.length-pN}명</div>`:""}</section></div>
     ${R.mine.length?`<section class="yr-sec"><h2>내 캐릭터 <small>${R.mine.length}명</small></h2><div class="yr-chars">${R.mine.map(m=>{// 페어·고정탁 캐릭터: 크게 코드네임(프로필 이름) · 작게 프로필 본명 / 그 밖: 세션에 쓴 이름
       const nm=[...m.names];const big=m.code||m.rn||nm[0]||"?",small=m.code?(m.rn||""):"";
-      return `<div class="ch" style="--c:${cssC(m.c)}">${safeU(m.img)?`<img src="${esc(safeU(m.img))}" alt="">`:`<i>${esc([...big][0]||"?")}</i>`}<b>${esc(big)}</b>${small?`<em>${esc(small)}</em>`:""}<small>${esc([...m.sc].join(" · "))}</small><span class="n">${m.d}세션</span></div>`;}).join("")}</div></section>`:""}
+      return `<div class="ch" style="--c:${cssC(m.c)}"><span class="av">${safeU(m.img)?`<img src="${esc(safeU(m.img))}" alt="">`:`<i>${esc([...big][0]||"?")}</i>`}<u class="n" title="세션 수">${m.d}</u></span><b>${esc(big)}</b>${small?`<em>${esc(small)}</em>`:""}<small>${esc([...m.sc].join(" · "))}</small></div>`;}).join("")}</div></section>`:""}
     ${R.fixes.length?`<section class="yr-sec"><h2>페어 · 고정탁</h2><div class="yr-fx">${R.fixes.map(([f,v])=>`<a href="${fixHref(f)}"><b>${esc(f)}</b><span>${v}번 플레이</span></a>`).join("")}</div></section>`:""}
     ${R.longest?`<section class="yr-sec yr-hl"><div><div class="k">가장 길었던 날</div><b>${esc(R.longest.sc.name)}</b><span>${md(R.longest.day)} · 대사 ${R.longest.n.toLocaleString()}줄</span></div></section>`:""}
     <section class="yr-sec"><h2>올해의 이야기 <small>${R.scs.length}</small></h2>${yrBentoHTML(R)}</section>`:""}

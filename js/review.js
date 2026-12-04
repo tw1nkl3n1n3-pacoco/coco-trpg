@@ -130,6 +130,7 @@ async function importBuilt(built,pre="",cfg={}){
       await retry(()=>S.db.doc(`sessions/${sid}/chunks/${ckey(i)}`).set({i,b:chunks[i]}));
       await sleep(150);
     }
+    if(meta.day)recalcDC(sc.id,meta.day,[sid]).catch(()=>{});
     setProg(prog,"완료!",1);return sid;
   }catch(e){
     btn.disabled=false;
@@ -137,6 +138,13 @@ async function importBuilt(built,pre="",cfg={}){
     return null;
   }
 }
+// 내 대사 글자수(공백 빼고): 그날 세션들에서 주인 닉네임 화자의 대사만 세서 시나리오 dc[날짜]에 적어요 (주인만)
+function myKeysOf(sc){const ns=(site().nicks||[]).map(x=>String(x).trim().toLowerCase()).filter(Boolean);return new Set((sc.sp||[]).filter(p=>ns.includes(String(pcSplit(p.name||"").name).trim().toLowerCase())).map(p=>p.k));}
+function charsOf(b){return String(b.x||"").replace(/<[^>]*>/g,"").replace(/\s/g,"").length;}
+async function recalcDC(scid,day,extra=[]){if(!S.canAdmin||!scid||!day)return;const sc=scenById(scid);if(!sc)return;const mk=myKeysOf(sc);
+  const ids=[...new Set([...S.sessions.filter(x=>x.scid===scid&&x.day===day).map(x=>x.id),...extra])];let n=0;
+  for(const id of ids){const snap=await S.db.collection(`sessions/${id}/chunks`).get();snap.forEach(d=>(d.data().b||[]).forEach(b=>{if(mk.has(b.s))n+=charsOf(b);}));}
+  await mutateScen(scid,L=>{L.dc={...(L.dc||{}),[day]:n};});}
 async function deleteSession(sid){
   try{
     const snap=await S.db.collection(`sessions/${sid}/chunks`).get();

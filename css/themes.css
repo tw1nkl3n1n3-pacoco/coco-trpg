@@ -1530,5 +1530,16 @@ body.nfsrch-on{overflow:hidden}
 /* 첫 화면 출연(PC): 긴 이름은 단어 단위로 두 줄 · 사진 위에서도 읽히게 */
 .nfcast{align-items:flex-start}
 .nfcast button{width:auto!important;min-width:74px;max-width:112px}
-.nfcast b{word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;text-shadow:0 1px 3px rgba(0,0,0,.85)}
-.nfcast small{text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.nfcast b{word-break:keep-all;overflow-wrap:anywhere;line-height:1.25}
+/* 프로필 창 수정 v2: 칸이 또렷하게 (짭플 프로필 편집처럼 · 카드 묶음 + 밝은 회색 입력칸) */
+body[data-page] .nfmodal .nfpfed .jgpf{background:transparent!important;border:0!important;border-top:0!important;padding:0!important;box-shadow:none!important}
+body[data-page] .nfmodal .nfpfed .jgpf .pimgs,body[data-page] .nfmodal .nfpfed .jgpf .pff,body[data-page] .nfmodal .nfpfed .jgpf .pfs{background:#1f1f1f;border-radius:8px;padding:14px;margin:0}
+body[data-page] .nfmodal .nfpfed .jgpf .pfs{margin-top:14px!important}
+body[data-page] .nfmodal .nfpfed .jgpf .pff input,body[data-page] .nfmodal .nfpfed .jgpf .pfs textarea,body[data-page] .nfmodal .nfpfed .jgpf .addf input{background:#333!important;border:1px solid #4d4d4d!important;color:#fff!important;border-radius:4px!important;padding:9px 11px!important;font-size:14px!important}
+body[data-page] .nfmodal .nfpfed .jgpf .pff input:focus,body[data-page] .nfmodal .nfpfed .jgpf .pfs textarea:focus,body[data-page] .nfmodal .nfpfed .jgpf .addf input:focus{border-color:#fff!important;outline:0}
+body[data-page] .nfmodal .nfpfed .jgpf .pff input::placeholder,body[data-page] .nfmodal .nfpfed .jgpf textarea::placeholder{color:#8c8c8c}
+body[data-page] .nfmodal .nfpfed .jgpf .pff span,body[data-page] .nfmodal .nfpfed .jgpf .pfs .fh{color:#b3b3b3!important;font-size:12px;font-weight:600}
+body[data-page] .nfmodal .nfpfed .jgpf .pfs .fh b{color:#fff;font-size:14px}
+body[data-page] .nfmodal .nfpfed .jgpf .pff .mcol input{width:44px!important;height:32px;padding:2px!important}
+body[data-page] .nfmodal .nfpfed .jgpf .addf{background:transparent!important;border:1px dashed #4d4d4d!important;padding:8px!important}
+body[data-page] .nfmodal .nfpfed .jgpf .pi img,body[data-page] .nfmodal .nfpfed .jgpf .pi .ph{background:#333!important;border:0!important}
