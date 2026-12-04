@@ -37,6 +37,10 @@ function yrData(y){
   return {y,D,scs,month,sys:Object.values(sys),ppl:Object.values(ppl),
     mine:Object.values(mine).sort((a,b)=>b.d-a.d||b.sc.size-a.sc.size),camps:camps.size,fixes:Object.entries(fixes).sort((a,b)=>b[1]-a[1]),lines,chars,on,off,longest,first:D[0],last:D.at(-1)};}
 function yrYears(){return [...new Set(S.scens.flatMap(sc=>[...(sc.pdays||[]),...(sc.plays||[])].map(d=>String(d).slice(0,4))).filter(x=>/^\d{4}$/.test(x)))].sort().reverse();}
+// 받침 따라 '로/으로' (받침 없거나 ㄹ이면 로) · 한글이 아닌 끝글자는 숫자·영어 읽는 소리로 대강
+function roJosa(w){const t=String(w||"").replace(/[\s)\]」』>!?.…~]+$/,"");const c=t.slice(-1);if(!c)return "로";const k=c.charCodeAt(0);
+  if(k>=0xAC00&&k<=0xD7A3){const j=(k-0xAC00)%28;return j===0||j===8?"로":"으로";}
+  if(/[0-9]/.test(c))return "136".includes(c)?"으로":"로";if(/[a-z]/i.test(c))return /[mnbkp]/i.test(c)?"으로":"로";return "로";}
 function yearHTML(y){const Y=yrYears();y=String(y||Y[0]||new Date().getFullYear());const R=yrData(y);
   const md=d=>`${+d.slice(5,7)}월 ${+d.slice(8,10)}일`;
   // 룰·함께한 사람: 플레이한 날(세션) / 시나리오 수로 바꿔 보기
@@ -48,7 +52,7 @@ function yearHTML(y){const Y=yrYears();y=String(y||Y[0]||new Date().getFullYear(
   return `<div class="yr">
 
     <div class="yr-h"><div class="k">YEAR IN PLAY</div><h1>${y}<small>세션 정산</small></h1>
-      ${R.D.length?`<p>${md(R.first.day)} <b>${esc(R.first.sc.name)}</b>로 시작해서 ${md(R.last.day)} <b>${esc(R.last.sc.name)}</b>까지</p>`:`<p>이 해에는 기록된 세션이 없어요.</p>`}</div>
+      ${R.D.length?`<p>${md(R.first.day)} <b>${esc(R.first.sc.name)}</b>${roJosa(R.first.sc.name)} 시작해서 ${md(R.last.day)} <b>${esc(R.last.sc.name)}</b>까지</p>`:`<p>이 해에는 기록된 세션이 없어요.</p>`}</div>
     ${R.D.length?`
     <div class="yr-big">
       <div><b>${R.D.length}</b><span>플레이한 날</span><span class="yr-onoff">오프라인 ${R.off} · 온라인 ${R.on}</span></div>
