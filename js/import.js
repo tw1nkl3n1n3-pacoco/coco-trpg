@@ -78,6 +78,8 @@ function parseRoll20(text){
     const pid=e.dataset.playerid;
     if(sp&&cl.contains("general")){allN[sp]=(allN[sp]||0)+1;if(cl.contains("you"))youN[sp]=(youN[sp]||0)+1;}
     // 시트 롤 템플릿 안에 굴린 주사위가 있으면 주사위 블록으로 (룰마다 템플릿 모양이 달라서, 글은 그대로 두고 굴린 눈만 따로 뽑아요)
+    // 귓속말: 롤20은 말한 사람 대신 "(To GM)"·"(From GM)"으로 남겨요 → 귓속말 탭으로 두고, 누가 말했는지는 아래에서 채워요 (굴림 템플릿 귓속말도)
+    const wm=cl.contains("whisper")&&sp.match(/^\((To|From)\s+(.+?)\)$/i),whx=wm?{ch:"wh",cn:"귓속말",sp:"",wh:{dir:wm[1].toLowerCase(),who:wm[2].trim()}}:{};
     const tp=e.querySelector('[class*="rolltemplate"]');
     if(tp&&tp.querySelector(".inlinerollresult")&&sp){let x=r20Text(e).split("\n");if(x[0]===sp)x.shift();
       const dice=[...tp.querySelectorAll(".inlinerollresult")].filter(r=>/\dd\d/i.test(r.getAttribute("title")||"")).map(r=>r.textContent.trim());
@@ -88,10 +90,8 @@ function parseRoll20(text){
       const prev=msgs.at(-1),xs=x.join("\n"),rr=dice.join(", ")+(rt?" ＞ "+rt:"");
       // 같은 템플릿이 두 번 찍힌 경우(귓속말 사본 등)는 하나만
       if(prev&&prev.sp===sp&&prev.x===xs&&prev.rr===rr&&t-prev.t<10000)continue;
-      msgs.push({sys:false,ch:"main",cn:"",sp,c:"",t,x:xs,rc:oc,rr,r20:1});continue;}
+      msgs.push({sys:false,ch:"main",cn:"",sp,c:"",t,x:xs,rc:oc,rr,r20:1,...whx});continue;}
     const x=r20Text(e);if(!x||!sp)continue;
-    // 귓속말: 롤20은 말한 사람 대신 "(To GM)"·"(From GM)"으로 남겨요 → 귓속말 탭으로 두고, 누가 말했는지는 아래에서 채워요
-    const wm=cl.contains("whisper")&&sp.match(/^\((To|From)\s+(.+?)\)$/i);
     if(wm){msgs.push({sys:false,ch:"wh",cn:"귓속말",sp:"",wh:{dir:wm[1].toLowerCase(),who:wm[2].trim()},c:"",t,x,rc:null,rr:null});continue;}
     if(!(sp in avOf))avOf[sp]=av;
     msgs.push({sys:false,ch:"main",cn:"",sp,c:"",t,x,rc:null,rr:null});}
