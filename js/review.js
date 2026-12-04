@@ -105,7 +105,8 @@ function revPageHTML(){
 function attachToScen(meta,chunks){
   let sc=findScen(meta.scen);if(sc)meta.scen=sc.name;else sc=createScen(meta.scen,[]);
   const remap={};
-  meta.sp.forEach(e=>{const same=sc.sp.find(x=>x.name===e.name);if(same)remap[e.k]=same.k;else sc.sp.push(e);});
+  // 이름만 같으면 합치지 않아요: GM 본인과 GMPC(같은 이름 + 캐릭터), 플레이어 잡담과 그 PC는 다른 화자
+  meta.sp.forEach(e=>{const same=sc.sp.find(x=>x.name===e.name&&(x.ch||"")===(e.ch||""));if(same)remap[e.k]=same.k;else sc.sp.push(e);});
   // 대사 화자(s)뿐 아니라 주사위 굴린 사람(w)도 같이 바꿔요
   chunks.forEach(c=>c.forEach(b=>{if(remap[b.s])b.s=remap[b.s];if(b.w&&remap[b.w])b.w=remap[b.w];}));
   meta.sp=[];return sc;
