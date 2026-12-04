@@ -41,7 +41,9 @@ function fixOfScen(sc){return (sc&&(sc.fix||(campOf(sc)&&campOf(sc).fix)))||"";}
 function fixPwIds(f){return [...new Set([...S.scens.filter(x=>(x.fix||"")===f).map(pwOf),...S.camps.filter(c=>(c.fix||"")===f).map(c=>c.id)].filter(Boolean))];}
 function fixCount(f){return S.scens.filter(x=>(x.fix||"")===f&&!(x.camp&&campById(x.camp)&&campById(x.camp).fix===f)).length+S.camps.filter(c=>(c.fix||"")===f).length;}
 function fixOpen(f){if(S.canAdmin)return true;const ids=fixPwIds(f);return ids.length>0&&ids.every(id=>campById(id)?campOpen(campById(id)):isOpen(id));}
-function fixTagsHTML(){const fs=allFixes().sort((a,b)=>a.localeCompare(b,"ko"));return fs.length?`<div class="fxtags">${fs.map(f=>`<a href="${fixHref(f)}">${esc(f)}<small>${fixCount(f)}</small></a>`).join("")}</div>`:"";}
+// 페어·고정탁 정렬: 최근에 플레이한 순 (마지막 플레이 날짜)
+function fixLastDay(f){return S.scens.filter(x=>fixOfScen(x)===f).map(x=>x.lastDay||(x.pdays||[]).slice(-1)[0]||"").sort().slice(-1)[0]||"";}
+function fixTagsHTML(){const fs=allFixes().sort((a,b)=>fixLastDay(b).localeCompare(fixLastDay(a))||a.localeCompare(b,"ko"));return fs.length?`<div class="fxtags">${fs.map(f=>`<a href="${fixHref(f)}">${esc(f)}<small>${fixCount(f)}</small></a>`).join("")}</div>`:"";}
 // 멤버가 2명이면 페어(1:1 자캐 관계)으로 불러요
 // 이름이 그냥 GM·KP인 화자(모르는 분이 돌려준 탁의 GM)는 페어·고정탁 사람 수에 안 세요
 const fixGMOnly=p=>/^(GM|KP|DM|수호자|키퍼)$/i.test(pcSplit(p.name||"").name);

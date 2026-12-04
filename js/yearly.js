@@ -35,7 +35,7 @@ function yrData(y){
   D.forEach(x=>{x.me=+((x.sc.dc||{})[x.day])||0;});
   const longest=D.filter(x=>x.me).sort((a,b)=>b.me-a.me)[0];
   return {y,D,scs,month,sys:Object.values(sys),ppl:Object.values(ppl),
-    mine:Object.values(mine).sort((a,b)=>b.d-a.d||b.sc.size-a.sc.size),camps:camps.size,fixes:Object.entries(fixes).sort((a,b)=>b[1]-a[1]),lines,chars,on,off,longest,first:D[0],last:D.at(-1)};}
+    mine:Object.values(mine).sort((a,b)=>b.d-a.d||b.sc.size-a.sc.size),camps:camps.size,fixes:Object.entries(fixes).sort((a,b)=>{const la=D.filter(x=>fixOfScen(x.sc)===a[0]).map(x=>x.day).sort().slice(-1)[0]||"",lb=D.filter(x=>fixOfScen(x.sc)===b[0]).map(x=>x.day).sort().slice(-1)[0]||"";return lb.localeCompare(la)||b[1]-a[1];}),lines,chars,on,off,longest,first:D[0],last:D.at(-1)};}
 function yrYears(){return [...new Set(S.scens.flatMap(sc=>[...(sc.pdays||[]),...(sc.plays||[])].map(d=>String(d).slice(0,4))).filter(x=>/^\d{4}$/.test(x)))].sort().reverse();}
 // 받침 따라 '로/으로' (받침 없거나 ㄹ이면 로) · 한글이 아닌 끝글자는 숫자·영어 읽는 소리로 대강
 function roJosa(w){const t=String(w||"").replace(/[\s)\]」』>!?.…~]+$/,"");const c=t.slice(-1);if(!c)return "로";const k=c.charCodeAt(0);
