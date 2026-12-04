@@ -63,9 +63,11 @@ function parseRoll20(text){
   const seen=new Set();
   for(const e of els){const cl=e.classList;if(cl.contains("hidden-message"))continue;
     const mid=e.dataset.messageid;if(mid){if(seen.has(mid))continue;seen.add(mid);}
-    const by=e.querySelector(":scope > .by");
-    if(by){sp=by.textContent.trim().replace(/\s*:\s*$/,"");const im=e.querySelector(":scope > .avatar img");av=im?im.getAttribute("src")||"":"";}
-    let t=r20Time(e.dataset.messageid);if(!t){const ts=e.querySelector(":scope > .tstamp");t=ts?Date.parse(ts.textContent)||last:last;}
+    // 이름·시간이 <font> 같은 감싸개 안에 들어간 파일도 있어서, 이 메시지 바로 안(다른 메시지 안 말고)에서 찾아요
+    const own=sel=>[...e.querySelectorAll(sel)].find(x=>x.closest(".message")===e)||null;
+    const by=own(".by");
+    if(by){sp=by.textContent.trim().replace(/\s*:\s*$/,"");const im=own(".avatar img");av=im?im.getAttribute("src")||"":"";}
+    let t=r20Time(e.dataset.messageid);if(!t){const ts=own(".tstamp");t=ts?Date.parse(ts.textContent)||last:last;}
     if(!t)continue;last=t;
     if(cl.contains("desc")||cl.contains("emote")){const x=r20Text(e);if(x&&x!=="-")msgs.push({sys:true,ch:"main",cn:"",sp:"",c:"",t,x,rc:null,rr:null,r20:1});continue;}
     if(cl.contains("rollresult")){const f=(e.querySelector(".formula")?.textContent||"").replace(/^rolling\s*/i,"").trim();
@@ -111,7 +113,9 @@ function parseRoll20(text){
     if(me)pcs.filter(mine).forEach(n=>{if(!plOf[n])plOf[n]=me;});}
   // 귓속말 말한 사람: GM에게서 온 건 GM, 내가 보낸 건 내 PC (없으면 내 닉네임)
   {const myPC=pcs.find(mine)||ooc.filter(mine)[0]||"",gmOf=w=>/^(GM|KP|DM)$/i.test(w)?(gmName||w):w;
-    msgs.forEach(m=>{if(!m.wh)return;m.sp=m.wh.dir==="from"?gmOf(m.wh.who):(myPC||"나");if(m.sp)cnt[m.sp]=(cnt[m.sp]||0)+1;});
+    msgs.forEach(m=>{if(!m.wh)return;m.sp=m.wh.dir==="from"?gmOf(m.wh.who):(iAmGM?(gmName||"GM"):(myPC||"나"));
+      // 누가 누구에게: 탭 이름에 적어 둬요 (예: 귓속말 · 아르고 → GM)
+      m.cn="귓속말 · "+(m.wh.dir==="from"?`${m.wh.who} → ${iAmGM?"GM":"나"}`:`${iAmGM?"GM":(myPC||"나")} → ${m.wh.who}`);if(m.sp)cnt[m.sp]=(cnt[m.sp]||0)+1;});
     for(let i=msgs.length-1;i>=0;i--)if(msgs[i].wh&&!msgs[i].sp)msgs.splice(i,1);}
   const title=(doc.title||"").replace(/^\s*Chat Log for\s*/i,"").trim()||"롤20 로그";
   const sys=ccGuessSys(msgs,title)||(doc.querySelector('[class*="rolltemplate-coc"]')&&/극단적\s*성공|어려운\s*성공/.test(text)?"크툴루의 부름 7판":"");
