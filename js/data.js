@@ -1,6 +1,11 @@
 // 코코 로그방 · 이미지 줄이기·주인 설정·로그인·녹음 불러오기·저장·시나리오·화자·편집 작업
 // (js/ 파일들은 한 덩어리처럼 이어서 읽어요 · 순서는 index.html)
 // 이미지 파일을 작게 줄여서 data URL로 (정사각형으로 가운데 자르기)
+// 대표·공유 그림: 크게(긴 변 1600) 고화질로 저장소에 올리고 주소만 문서에 적어요 (문서에 그림을 통째로 넣으면 화질을 낮춰야 해서)
+async function upOg(id,file,max=1600,q=.88){const img=await new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{URL.revokeObjectURL(u);ok(i);};i.onerror=()=>{URL.revokeObjectURL(u);no();};i.src=u;});
+  const r=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*r),h=Math.round(img.height*r),c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
+  const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",q));const uid=S.authUser&&S.authUser.uid;if(!uid||!S.storage)throw new Error("auth");
+  const ref=S.storage.ref(`gal/${id}/${uid}/og_${Date.now().toString(36)}.jpg`);await ref.put(blob,{contentType:"image/jpeg",cacheControl:"public,max-age=31536000"});return await ref.getDownloadURL();}
 function shrinkImage(file,size,type="image/jpeg",w=size,h=size,q=.85){
   return new Promise((ok,no)=>{const img=new Image();const u=URL.createObjectURL(file);
     img.onload=()=>{const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");

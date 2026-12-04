@@ -104,6 +104,9 @@ if (cfg && cfg.projectId && cfg.apiKey) {
       if (cvU.startsWith("https://")) {
         try { const r = await fetch(cvU); if (r.ok) { buf = Buffer.from(await r.arrayBuffer()); ext = /png/.test(r.headers.get("content-type") || "") ? "png" : "jpg"; } } catch (e) {}
       }
+      if (!buf && og.startsWith("https://")) {
+        try { const r = await fetch(og); if (r.ok) { buf = Buffer.from(await r.arrayBuffer()); ext = /png/.test(r.headers.get("content-type") || "") ? "png" : "jpg"; } } catch (e) {}
+      }
       if (!buf && og.startsWith("data:image/")) { buf = Buffer.from(og.split(",")[1], "base64"); ext = og.startsWith("data:image/png") ? "png" : "jpg"; }
       if (buf) {
         const file = `p/${id}.${ext}`;

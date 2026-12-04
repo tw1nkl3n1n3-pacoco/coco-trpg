@@ -188,7 +188,7 @@ function bindScen(){
   {const up=$("#e-ogup"),fi=$("#e-ogfile");
     if(up&&fi){up.onclick=()=>fi.click();
       fi.onchange=async ev=>{const f=ev.target.files[0];if(!f||!S.scDraft)return;
-        try{const pl=window.__scPull;pl&&pl();S.scDraft.og=await shrinkKeep(f);S.scDraft.cover={og:1,y:50};render();toast("저장을 눌러야 적용돼요");}catch(e){toast("이미지를 읽지 못했어요");}};}
+        try{const pl=window.__scPull;pl&&pl();toast("올리는 중…",1500);S.scDraft.og=await upOg(S.scDraft.id,f);S.scDraft.cover={og:1,y:50};render();toast("저장을 눌러야 적용돼요");}catch(e){toast("이미지를 읽지 못했어요");}};}
     const del=$("#e-ogdel");if(del)del.onclick=()=>{const pl=window.__scPull;pl&&pl();delete S.scDraft.og;if(S.scDraft.cover&&S.scDraft.cover.og)delete S.scDraft.cover;render();};}
   document.querySelectorAll("[data-theme-set]").forEach(b=>b.onclick=()=>{if(!S.scDraft)return;const k=b.dataset.themeSet;
     if(k)S.scDraft.theme=k;else delete S.scDraft.theme;
