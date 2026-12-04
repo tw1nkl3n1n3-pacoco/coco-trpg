@@ -185,9 +185,11 @@ function campCastHTML(c,es){const M=new Map(),labs=es.map(e=>e.gaiden?"외전":e
     o.pl.add(pl);if(gm)o.gm=true;if(safeU(p.img))o.img=p.img;o.c=fixC(p.c);o.ix.add(i);if(p.ch&&!o.small&&small)o.small=small;M.set(key,o);});});
   const L=[...M.values()].sort((a,b)=>(!b.pcOnly)-(!a.pcOnly)||a.first-b.first);if(!L.length)return "";
   const role=gmAb({system:c.system});
+  // 편 표시: 모두가 모든 편에 나왔으면 안 붙여요 (같은 인선으로 이어가는 캠페인) · 빠진 편이 있는 사람만 나온 편을 붙여요
+  const played=new Set();L.forEach(o=>o.ix.forEach(i=>played.add(i)));const full=o=>[...played].every(i=>o.ix.has(i));
   return L.map(o=>`<div class="cc3${o.pcOnly?"":" gmo"}" style="--c:${cssC(o.c)}"><span class="av">${o.img?`<img src="${esc(safeU(o.img))}" alt="">`:`<i>${esc([...(o.pcOnly?o.big:role)][0]||"?")}</i>`}</span>
     <div class="tx">${o.pcOnly?`<b>${esc(o.big)}</b>${o.small?`<em>${esc(o.small)}</em>`:""}`:`<b>${esc(role)}</b>`}<small>${o.gm&&o.pcOnly?`<span class="kp">${esc(role)}</span>`:""}${o.plOnly?"플레이어":esc([...o.pl].join(" · "))}</small></div>
-    <div class="eps">${es.length>1?es.map((_,i)=>o.ix.has(i)?`<i>${esc(labs[i])}</i>`:"").join(""):""}</div></div>`).join("");}
+    <div class="eps">${es.length>1&&!full(o)?es.map((_,i)=>o.ix.has(i)?`<i>${esc(labs[i])}</i>`:"").join(""):""}</div></div>`).join("");}
 // 캠페인 후기: 캠페인 자체 후기 + 편(세션) 후기를 끌어와 같이 보기
 function campRevHTML(c,es,open){if(!open)return "";const sc=campSc(c);
   const own=revSectionHTML(sc);const E=[];es.forEach(e=>{watchRevs(e.id);(S.revs[e.id]||[]).forEach(r=>E.push({e,r}));});
