@@ -31,7 +31,9 @@ function yrData(y){
   const lines=D.reduce((a,x)=>a+x.n,0);
   // 내 대사 글자수(공백 빼고): 시나리오에 날짜별로 적어 둔 dc (주인 대사만)
   const chars=D.reduce((a,x)=>a+(+((x.sc.dc||{})[x.day])||0),0);
-  const longest=D.filter(x=>x.n).sort((a,b)=>b.n-a.n)[0];
+  // 가장 많이 말한 날: 그날 내 대사 글자수(dc) 기준
+  D.forEach(x=>{x.me=+((x.sc.dc||{})[x.day])||0;});
+  const longest=D.filter(x=>x.me).sort((a,b)=>b.me-a.me)[0];
   return {y,D,scs,month,sys:Object.values(sys),ppl:Object.values(ppl),
     mine:Object.values(mine).sort((a,b)=>b.d-a.d||b.sc.size-a.sc.size),camps:camps.size,fixes:Object.entries(fixes).sort((a,b)=>b[1]-a[1]),lines,chars,on,off,longest,first:D[0],last:D.at(-1)};}
 function yrYears(){return [...new Set(S.scens.flatMap(sc=>[...(sc.pdays||[]),...(sc.plays||[])].map(d=>String(d).slice(0,4))).filter(x=>/^\d{4}$/.test(x)))].sort().reverse();}
@@ -62,7 +64,7 @@ function yearHTML(y){const Y=yrYears();y=String(y||Y[0]||new Date().getFullYear(
       const nm=[...m.names];const big=m.code||m.rn||nm[0]||"?",small=m.code?(m.rn||""):"";
       return `<div class="ch" style="--c:${cssC(m.c)}"><span class="av">${safeU(m.img)?`<img src="${esc(safeU(m.img))}" alt="">`:`<i>${esc([...big][0]||"?")}</i>`}${m.d>1?`<u class="n" title="세션 수">${m.d}</u>`:""}</span><b>${esc(big)}</b>${small?`<em>${esc(small)}</em>`:""}<small>${esc([...m.sc].join(" · "))}</small></div>`;}).join("")}</div></section>`:""}
     ${R.fixes.length?`<section class="yr-sec"><h2>페어 · 고정탁</h2><div class="yr-fx">${R.fixes.map(([f,v])=>`<a href="${fixHref(f)}"><b>${esc(f)}</b><span>${v}번 플레이</span></a>`).join("")}</div></section>`:""}
-    ${R.longest?`<section class="yr-sec yr-hl"><div><div class="k">가장 길었던 날</div><b>${esc(R.longest.sc.name)}</b><span>${md(R.longest.day)} · 대사 ${R.longest.n.toLocaleString()}줄</span></div></section>`:""}
+    ${R.longest?`<section class="yr-sec yr-hl"><div><div class="k">가장 많이 말한 날</div><b>${(()=>{const c=campOf(R.longest.sc);return esc(c&&!isCamp(c)?c.name+" · "+R.longest.sc.name:R.longest.sc.name);})()}</b><span>${md(R.longest.day)} · 내 대사 ${R.longest.me.toLocaleString()}자</span></div></section>`:""}
     <section class="yr-sec"><h2>올해의 이야기 <small>${R.scs.length}</small></h2>${yrBentoHTML(R)}</section>`:""}
     <div class="yr-foot"><a class="back" href="#">← ${esc(site().title)}</a><button type="button" class="yr-share" data-yrshare="${y}">🔗 링크 복사</button></div>
   </div>`;}
