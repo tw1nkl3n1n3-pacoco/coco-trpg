@@ -119,7 +119,7 @@ function bindNfPage(f){if(jgPair(f))bindJgPage(f);else bindFxPage(f);
   // 첫 화면 두 번째 버튼: 올릴 수 있으면 포스트 올리기, 아니면 프로필
   {const b=document.querySelector("[data-nfup]");if(b){const up=document.querySelector(".nfposts .galup");
     if(up)b.onclick=()=>{document.querySelector(".nfposts").scrollIntoView({block:"start",behavior:"smooth"});setTimeout(()=>up.click(),350);};
-    else{const m=document.querySelector("[data-nfprof]");if(m){b.textContent="ⓘ 프로필";b.onclick=()=>nfModalOpen(f,m.dataset.nfprof);}else b.remove();}}}
+    else b.remove();/* 올릴 수 없는 사람(외부인)은 버튼을 빼요 */}}
   // 가로 타임라인: 양옆 화살표로 넘겨요 (포스트 줄과 같은 방식)
   {const tw=document.querySelector(".nftl.wide .tl");if(tw&&!tw.parentElement.classList.contains("nfscr")){const w=document.createElement("div");w.className="nfscr nftlscr";tw.before(w);
     w.append(Object.assign(document.createElement("button"),{type:"button",className:"nfarw l",textContent:"‹"}),tw,Object.assign(document.createElement("button"),{type:"button",className:"nfarw r",textContent:"›"}));
