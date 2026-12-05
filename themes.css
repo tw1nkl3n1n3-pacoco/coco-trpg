@@ -1678,11 +1678,6 @@ html.nf-light .nfx .nfposts .galup{color:#5c5852!important}
 html.nf-light .nfx .nfposts .galup:hover{color:#141414!important}
 html.nf-light .nfx .nfposts .galg figure{background:#ffffff!important}
 html.nf-light .nfx .nfposts .galg .im{background:#ffffff!important}
-html.nf-light .nfx .nfposts .galg figure::after{background:linear-gradient(transparent 45%,rgba(245,244,241,0.88))!important}
-html.nf-light .nfx .nfposts .galg figcaption{color:#141414!important}
-html.nf-light .nfx .nfposts .galg figcaption .t{color:#141414!important}
-html.nf-light .nfx .nfposts .galg figcaption .m{color:#141414!important}
-html.nf-light .nfx .nfposts .galg figcaption .c{color:#141414!important}
 html.nf-light .nfx .nfposts .galg .gk{color:color-mix(in srgb,var(--jacc) 8%,#7a7670)!important}
 html.nf-light .nfx .nfposts .galg .txtc{background:#eeece6!important;color:#141414!important}
 html.nf-light .nfx .nfposts .galg .txtc b{color:#141414!important}
@@ -1880,7 +1875,6 @@ html.nf-light body[data-theme=nf] .glb .strip{background:rgba(245,244,241,0.95)!
 html.nf-light body[data-theme=nf] .glb .strip button.on{outline-color:#141414!important}
 html.nf-light body[data-theme=nf] .glb .pri{background:#e50914!important;border-color:#e50914!important;color:#141414!important}
 html.nf-light body[data-theme=nf] .glb input{background:#ffffff!important;border:1px solid #eeece6!important;color:#141414!important}
-html.nf-light .nfx .nfposts .galg figcaption .from{color:#cc0009!important}
 html.nf-light .nfmodal .busts figure{background:color-mix(in srgb,var(--c) 30%,#ffffff)!important}
 html.nf-light .nfmodal .busts figcaption{color:#141414!important;background:rgba(245,244,241,0.60)!important}
 html.nf-light .nfsearchw .hsearch input{background:rgba(245,244,241,0.60)!important;border:1px solid #e6e3dc!important;color:#141414!important}
