@@ -2155,3 +2155,5 @@ body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc .pwrow{flex-wrap:wrap;ali
 html.nf-light body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc .pw{background:#f5f4f1!important;color:#141414!important;border-color:#e6e3dc!important}
 html.nf-light body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc .ghost{color:#5c5852!important;border-color:#cfcac0!important}
 body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc+.fxacc{margin-top:14px}
+/* 프로필 글: 낱말 중간에서 줄이 넘어가지 않게 (사람들/은 → 사람들은 통째로) */
+.nfmodal .info p,.nfmodal .info .etc,.nfmodal .info .rn,.nfmodal .info .cls,.nfmodal .info .tags{word-break:keep-all!important;overflow-wrap:break-word!important;line-break:strict}
