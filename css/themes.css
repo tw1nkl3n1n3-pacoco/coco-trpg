@@ -2073,3 +2073,11 @@ html.nf-light .nfcd .ph.g{background:linear-gradient(135deg,var(--g1),var(--g2))
 html.nf-light .nfcd .ph.g i{color:rgba(255,255,255,.3)!important}
 html.nf-light .nfcd.nfyrcd{background:linear-gradient(135deg,var(--g1),var(--g2))!important}
 html.nf-light .nfcd.nfyrcd b{color:#fff!important}
+/* 세션 정산 밝게: 올해의 이야기 줄은 밝은 띠 + 검은 글씨, 가장 길었던 날은 흰 칸에 빨간 포인트 */
+html.nf-light body.nfskin .yr .yr-barb{color:#141414!important;background:linear-gradient(120deg,color-mix(in srgb,var(--c) 22%,#fff),#fff)!important;box-shadow:inset 0 0 0 1px #e6e3dc}
+html.nf-light body.nfskin .yr .yr-barb img{filter:saturate(1.05)!important}
+html.nf-light body.nfskin .yr .yr-barb::after{background:linear-gradient(90deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.82) 50%,rgba(255,255,255,.45) 100%)!important}
+html.nf-light body.nfskin .yr .yr-barb .tx b,html.nf-light body.nfskin .yr .yr-barb .tx em{color:#141414!important;text-shadow:none!important}
+html.nf-light body.nfskin .yr .yr-barb .dd{background:rgba(20,20,20,.07)!important;color:#141414!important}
+html.nf-light body.nfskin .yr .yr-hl{background:#fff!important;color:#141414!important;border-color:#e6e3dc!important;box-shadow:inset 4px 0 0 #e50914}
+html.nf-light body.nfskin .yr .yr-hl b,html.nf-light body.nfskin .yr .yr-hl span{color:#141414!important}
