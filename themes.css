@@ -2008,3 +2008,5 @@ html.nf-light body.nfskin .nflt{background:#fff!important;color:#141414!importan
 body.nfskin.nfmodal-on .nflt{display:none}
 /* 사진 위에 얹힌 글은 어두운 띠 + 흰 글씨로 통일 (세션 카드 · TOP5 · 포스트 사진) · 큰 첫 화면만 밝게 풀려요 */
 html.nf-light .nfcd,html.nf-light .nfcd b,html.nf-light .nfcd small,html.nf-light .nfcd em,html.nf-light .nfcd i,html.nf-light .nftop,html.nf-light .nftop em,html.nf-light .nftop i,html.nf-light .nfx .nfposts .galg figcaption,html.nf-light .nfx .nfposts .galg figcaption *{color:#fff!important}
+/* 세션 정산 페이지: 정산 이미지 '밝게'와 같은 색 */
+html.nf-light body.nfskin .yr{--yc:#ffffff;--yt:#141414;--ym:#7a7670;--yl:#e6e3dc}
