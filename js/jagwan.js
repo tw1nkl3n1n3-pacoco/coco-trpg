@@ -139,7 +139,7 @@ function bindFxPage(f){bindJgPage(f);
   document.querySelectorAll("[data-fxguest]").forEach(b=>b.onclick=()=>{fxSetGuest(f);S.fxPick=null;render();window.scrollTo(0,0);});
   {const u=$("#jgunlock");if(u)u.onsubmit=ev=>{ev.preventDefault();if(S.fxPick==="ext"){fxSetGuest(f);S.fxPick=null;render();return;}if(!S.fxPick){toast("누구로 들어갈지 먼저 골라 주세요");return;}fixUnlock(f,$("#jgpw").value.trim(),$("#jgmsg"));};}}
 // fixes 문서에 합쳐 쓰고 화면 쪽 사본도 맞추기
-async function jgPut(f,upd){const fk=fixKey(f);if(!S.authUser)await S.auth.signInAnonymously();await S.db.doc("fixes/"+fk).set(upd,{merge:true});S.fixDocs[fk]={...(S.fixDocs[fk]||{}),...upd};}
+async function jgPut(f,upd){const fk=fixKey(f);if(!S.authUser)await S.auth.signInAnonymously();await S.db.doc("fixes/"+fk).set(upd,{mergeFields:Object.keys(upd)});/* 넘긴 칸은 통째로 바꿔요 (지운 값이 남지 않게) */S.fixDocs[fk]={...(S.fixDocs[fk]||{}),...upd};}
 // ---------- 페어 수정 (주인) ----------
 const jgPair=f=>fixWord(f)==="페어";
 // 고정탁 멤버 프로필은 fixes 문서 mems = {플레이어 이름: {nm,en,rn,ren,age,ht,sex,mbti,icon,sec}} · 페어는 prof = {a,b}
@@ -198,7 +198,7 @@ function bindJgPf(f,box,D,rr){
 // 프로필 창에서 저장: 항목 목록 + 프로필만 (첫 화면 그림·색·폰트는 그대로)
 async function jgSaveProf(f,D){const clean=JSON.parse(JSON.stringify(D));
   Object.keys(clean.prof).forEach(s=>{const q=clean.prof[s]||{};if(q.sec)Object.keys(q.sec).forEach(k=>{if(!clean.fields.includes(k)||!String(q.sec[k]).trim())delete q.sec[k];});if(q.tags&&!q.tags.some(Boolean))delete q.tags;if(q.cls&&!q.cls.some(Boolean))delete q.cls;});
-  await jgPut(f,jgPair(f)?{fields:clean.fields,prof:clean.prof}:{fields:clean.fields,mems:clean.prof,colors:clean.colors||{}});S.jgDraft=null;applyFixColors();}
+  await jgPut(f,jgPair(f)?{fields:clean.fields,prof:clean.prof}:{fields:clean.fields,mems:{...(jgDoc(f).mems||{}),...clean.prof},colors:clean.colors||{}});S.jgDraft=null;applyFixColors();}
 function bindJgEdit(f){const box=document.querySelector(".jgedit");if(!box)return;const D=jgDraft(f);
   bindJgPf(f,box,D,render);
   const rel=box.querySelector("[data-jgrel]");rel.oninput=()=>D.rel=rel.value;
@@ -215,7 +215,7 @@ function bindJgEdit(f){const box=document.querySelector(".jgedit");if(!box)retur
   $("#jgsave").onclick=async()=>{const clean=JSON.parse(JSON.stringify(D));
     Object.keys(clean.prof).forEach(s=>{const q=clean.prof[s]||{};if(q.sec)Object.keys(q.sec).forEach(k=>{if(!clean.fields.includes(k)||!String(q.sec[k]).trim())delete q.sec[k];});if(q.tags&&!q.tags.some(Boolean))delete q.tags;});
     const upd=jgPair(f)?{scan:clean.scan!==false,font:clean.font||{},rel:clean.rel||"",colors:clean.colors||{},fields:clean.fields,prof:clean.prof,banner:clean.banner||null}
-      :{scan:clean.scan!==false,font:clean.font||{},tag:clean.rel||"",colors:clean.colors||{},fields:clean.fields,mems:clean.prof,banner:clean.banner||null};
+      :{scan:clean.scan!==false,font:clean.font||{},tag:clean.rel||"",colors:clean.colors||{},fields:clean.fields,mems:{...(jgDoc(f).mems||{}),...clean.prof},banner:clean.banner||null};
     try{await jgPut(f,upd);S.jgEdit=false;S.jgDraft=null;toast("저장했어요");render();}catch(e){writeFail(e);}};}
 // ---------- 서브 타임라인 기록 ----------
 // 서브 타임라인 기록: 날짜·제목·메모 + 게시물 하나(이미지·텍스트 다) 끼워 넣기 · rec.post={src,id}
