@@ -98,8 +98,6 @@ function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fi
     info.querySelector("[data-nfeds]").onclick=async()=>{try{await jgSaveProf(f,D);toast("저장했어요");close(true);render();nfModalOpen(f,n);}catch(e){writeFail(e);}};};
   {const eb=el.querySelector("[data-nfed]");if(eb)eb.onclick=ev=>{ev.stopPropagation();edit();};}
   nfShotsBind(el,f,null);
-  // 작은 그림(예: 480px)은 원래 크기의 1.5배까지만 키워요 (흐려지지 않게)
-  {const im=el.querySelector(".pic.cut img.mainimg");if(im){const cap=()=>{im.style.maxHeight=im.naturalHeight?Math.round(im.naturalHeight*1.5)+"px":"";};im.addEventListener("load",cap);if(im.complete)cap();}}
   el.onclick=e=>{
     if(e.target.closest(".x")||e.target===el&&!el.classList.contains("editing"))close();const b=e.target.closest("[data-nfp]");if(b){close(true);nfModalOpen(f,b.dataset.nfp);}};document.addEventListener("keydown",esc_);}
 function bindNfPage(f){if(jgPair(f))bindJgPage(f);else bindFxPage(f);
