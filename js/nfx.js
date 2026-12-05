@@ -57,14 +57,25 @@ function nfPageHTML(f){const pair=jgPair(f),d=jgDoc(f),fields=d.fields&&d.fields
 function nfFromToCap(){document.querySelectorAll(".nfposts .galg figure,.axposts .galg figure").forEach(fg=>{const fr=fg.querySelector(".im>.from"),cap=fg.querySelector("figcaption");if(fr&&cap)cap.prepend(fr);});}
 // 프로필 모달 (첫 화면 아이콘을 누르면)
 function nfMem(f){if(jgPair(f)){const [A,B]=jgSides(f);return [A,B].map(s=>({pk:s.key,n:s.own||s.key,nm:s.nm,en:s.en,q:s.pr,own:s.own,c:s.key==="a"?"var(--ja)":"var(--jb)"}));}return fxMembers(f).map(m=>({...m,pk:m.n,own:m.n}));}
+// 프로필 창 아래 전신 줄: 첫 장은 '기본 전신'(프로필 수정 칸에서 넣어요) · 그 뒤는 프로필 수정 중에만 ＋로 더하고 이름을 붙이고 ✕로 빼요
+function nfShotsHTML(q,ed){const fulls=[q.cut,...(q.cuts||[])].filter(x=>x&&x.u);if(!(fulls.length>1||ed&&q.cut?.u))return "";const sel=Math.min(S.nfShot||0,fulls.length-1);
+  return `<div class="shots${ed?" ed":""}">${fulls.map((x,j)=>`<div class="shw${j===sel?" on":""}"><button type="button" class="${j===sel?"on":""}" data-shot="${j}" data-u="${esc(x.u)}" title="${esc(j?x.n||"전신 "+(j+1):"기본 전신")}"><img src="${esc(x.u)}" alt=""><span${ed&&j?` data-shotnm="${j-1}" title="눌러서 이름 바꾸기"`:""}>${esc(j?x.n||"전신 "+(j+1):"기본 전신")}</span></button>${ed&&j?`<button type="button" class="shx" data-shotx="${j-1}" title="이 전신 빼기" aria-label="빼기">✕</button>`:""}</div>`).join("")}${ed?`<label class="shadd" title="전신 추가"><span>＋</span><small>전신 추가</small><input type="file" accept="image/*" hidden data-shotadd></label>`:""}</div>`;}
+function nfShotsBind(el,f,P,redraw){
+  el.querySelectorAll("[data-shot]").forEach(b=>b.onclick=ev=>{if(ev.target.closest(".edit"))return;ev.stopPropagation();S.nfShot=+b.dataset.shot;const im=el.querySelector(".pic>img.mainimg");if(im)im.src=b.dataset.u;el.querySelectorAll(".shw").forEach(w=>w.classList.toggle("on",w.contains(b)));el.querySelectorAll("[data-shot]").forEach(x=>x.classList.toggle("on",x===b));});
+  if(!P)return;
+  const ad=el.querySelector("[data-shotadd]");if(ad)ad.onchange=async()=>{const file=ad.files[0];if(!file)return;try{toast("올리는 중…",1500);const r=await jgUpImg(f,file);P.cuts=[...(P.cuts||[]),{...r,n:"전신 "+((P.cuts||[]).length+2)}];S.nfShot=P.cuts.length;redraw();setTimeout(()=>el.querySelector(`[data-shotnm="${P.cuts.length-1}"]`)?.click(),60);}catch(e){toast("그림을 올리지 못했어요");}};
+  el.querySelectorAll("[data-shotx]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();const j=+b.dataset.shotx;P.cuts=(P.cuts||[]).filter((_,k)=>k!==j);if(!P.cuts.length)delete P.cuts;S.nfShot=0;redraw();});
+  el.querySelectorAll("[data-shotnm]").forEach(sp=>sp.onclick=ev=>{if(!sp.closest(".shw.on"))return;ev.stopPropagation();if(sp.isContentEditable)return;const j=+sp.dataset.shotnm,old=sp.textContent;sp.contentEditable="true";sp.classList.add("edit");sp.focus();document.getSelection().selectAllChildren(sp);
+    const done=ok=>{if(!sp.isContentEditable)return;sp.contentEditable="false";sp.classList.remove("edit");const v=sp.textContent.trim().slice(0,20);if(!ok||!v){sp.textContent=old;return;}sp.textContent=v;P.cuts[j]={...P.cuts[j],n:v};};
+    sp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();done(true);}else if(e.key==="Escape"){e.stopPropagation();done(false);}};sp.onblur=()=>done(true);});}
 function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fields:JG_F0,M=nfMem(f),i=Math.max(0,M.findIndex(m=>m.n===n)),m=M[i],q=m.q||{};
   document.querySelector(".nfmodal")?.remove();
   // 전신은 여러 장일 수 있어요 (cut + cuts) · 흉상·두상은 오른쪽에 같이
-  const fulls=[q.cut,...(q.cuts||[])].filter(x=>x&&x.u),main=fulls[0]||q.bust||q.icon||null,dl=[q.age&&(/\D/.test(q.age)?q.age:q.age+"세"),q.ht&&(/\D/.test(q.ht)?q.ht:q.ht+"cm"),q.sex,q.mbti].filter(Boolean);
+  const fulls=[q.cut,...(q.cuts||[])].filter(x=>x&&x.u);if(S.nfShotFor!==f+"|"+n){S.nfShot=0;S.nfShotFor=f+"|"+n;}const main=fulls[Math.min(S.nfShot||0,Math.max(0,fulls.length-1))]||q.bust||q.icon||null,dl=[q.age&&(/\D/.test(q.age)?q.age:q.age+"세"),q.ht&&(/\D/.test(q.ht)?q.ht:q.ht+"cm"),q.sex,q.mbti].filter(Boolean);
   const side=[[q.icon,"두상","face"]].filter(x=>x[0]&&x[0].u&&x[0]!==main);/* 흉상은 왼쪽 그림 아래에 크게 겹쳐요 */
   const el=document.createElement("div");el.className="nfmodal";el.style.setProperty("--c",m.c);
   el.innerHTML=`<div class="box" role="dialog" aria-label="${esc(m.nm)} 프로필"><button type="button" class="x" aria-label="닫기">✕</button>
-    <div class="pic${fulls.length?" cut":""}${q.bust?.u&&main!==q.bust?" hasbust":""}">${main?`<img class="mainimg" src="${esc(main.u)}" alt="">`:`<i>${esc([...(m.nm||"?")][0])}</i>`}${q.bust?.u&&main!==q.bust?`<img class="bustov" src="${esc(q.bust.u)}" alt="">`:""}${fulls.length>1?`<div class="shots">${fulls.map((x,j)=>`<button type="button" class="${j?"":"on"}" data-shot="${j}" data-u="${esc(x.u)}" title="전신 ${j+1}"><img src="${esc(x.u)}" alt=""><span>전신 ${j+1}</span></button>`).join("")}</div>`:""}</div>
+    <div class="pic${fulls.length?" cut":""}${q.bust?.u&&main!==q.bust?" hasbust":""}">${main?`<img class="mainimg" src="${esc(main.u)}" alt="">`:`<i>${esc([...(m.nm||"?")][0])}</i>`}${q.bust?.u&&main!==q.bust?`<img class="bustov" src="${esc(q.bust.u)}" alt="">`:""}${nfShotsHTML(q,false)}</div>
     <div class="info">${jgCanEdit(f)?`<button type="button" class="nfpfed-b" data-nfed title="프로필 수정" aria-label="프로필 수정">✎</button>`:""}${q.say?`<div class="ptop"><div class="say">“&nbsp;${esc(q.say)}&nbsp;”</div></div>`:""}${side.length?`<div class="busts">${side.map(([x,lab,k])=>`<figure class="${k}"><img src="${esc(x.u)}" alt=""><figcaption>${lab}</figcaption></figure>`).join("")}</div>`:""}<div class="phd"><div class="pht"><div class="tag">${esc(m.en||"")}</div><h2>${esc(m.nm)}</h2>${pfUseNm(q)?(q.rn||q.ren?`<div class="rn">${[q.rn,q.ren].filter(Boolean).map(esc).join(" · ")}</div>`:""):(q.nm||q.en)&&q.rn?`<div class="rn">${[q.nm,q.en].filter(Boolean).map(esc).join(" · ")}</div>`:""}${(q.cls||[]).some(Boolean)?`<div class="cls">${q.cls.filter(Boolean).map(esc).join(" · ")}</div>`:""}
       <div class="meta">${dl.map(x=>`<span>${esc(x)}</span>`).join("")}${m.own?`<span class="own">플레이어 ${esc(m.own)}</span>`:""}</div>
       ${(q.tags||[]).length?`<div class="tags">${q.tags.slice(0,5).map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}</div></div>
@@ -81,10 +92,13 @@ function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fi
     info.innerHTML=`<div class="nfpfed"><div class="hd"><b>${esc(m.nm)} 프로필 수정</b><span class="tip" id="jgupmsg"></span></div>${jgPfHTML(f,D,m.pk,{nm:m.nm})}
       <div class="eft"><button type="button" class="ghost" data-nfedx>취소</button><button type="button" class="pri" data-nfeds>저장</button></div></div>`;
     bindJgPf(f,info,D,edit);
+    // 수정 중에는 아래 전신 줄에 ＋·이름·✕가 생겨요 (저장을 눌러야 남아요)
+    const P=D.prof[m.pk]=D.prof[m.pk]||{};const drawShots=()=>{el.querySelector(".pic .shots")?.remove();const h=nfShotsHTML(P,true);if(h){el.querySelector(".pic").insertAdjacentHTML("beforeend",h);nfShotsBind(el.querySelector(".pic .shots"),f,P,drawShots);const fl=[P.cut,...(P.cuts||[])].filter(x=>x&&x.u),im=el.querySelector(".pic>img.mainimg"),x=fl[Math.min(S.nfShot||0,fl.length-1)];if(im&&x)im.src=x.u;}};drawShots();
     info.querySelector("[data-nfedx]").onclick=()=>{S.jgDraft=null;close(true);nfModalOpen(f,n);};
     info.querySelector("[data-nfeds]").onclick=async()=>{try{await jgSaveProf(f,D);toast("저장했어요");close(true);render();nfModalOpen(f,n);}catch(e){writeFail(e);}};};
   {const eb=el.querySelector("[data-nfed]");if(eb)eb.onclick=ev=>{ev.stopPropagation();edit();};}
-  el.onclick=e=>{const sb=e.target.closest("[data-shot]");if(sb){const im=el.querySelector(".pic>img.mainimg");if(im)im.src=sb.dataset.u;el.querySelectorAll("[data-shot]").forEach(b=>b.classList.toggle("on",b===sb));return;}
+  nfShotsBind(el,f,null);
+  el.onclick=e=>{
     if(e.target.closest(".x")||e.target===el&&!el.classList.contains("editing"))close();const b=e.target.closest("[data-nfp]");if(b){close(true);nfModalOpen(f,b.dataset.nfp);}};document.addEventListener("keydown",esc_);}
 function bindNfPage(f){if(jgPair(f))bindJgPage(f);else bindFxPage(f);
   nfFromToCap();
