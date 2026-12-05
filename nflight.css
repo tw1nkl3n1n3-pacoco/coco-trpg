@@ -241,3 +241,8 @@ html.nf-light body.nfskin{color-scheme:light}
 html.nf-light .nflt{background:#fff!important;color:#141414!important;border-color:#ddd!important;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 html.nf-light .nfcast i,html.nf-light .nfcastr i{color:#fff!important}
 html.nf-light .nfcast b,html.nf-light .nfcast button{text-shadow:0 0 6px rgba(255,255,255,.9)!important}
+html.nf-light .nfmodal .pic{background:radial-gradient(120% 90% at 50% 100%,color-mix(in srgb,var(--c) 40%,#f3f3f3),#f3f3f3 72%)!important}
+html.nf-light .nfmodal .x,html.nf-light .nfmodal .info>.nfpfed-b{background:rgba(255,255,255,.92)!important;color:#141414!important;box-shadow:0 0 0 1px #ddd!important}
+html.nf-light .nfmodal .x:hover,html.nf-light .nfmodal .info>.nfpfed-b:hover{background:#141414!important;color:#fff!important}
+html.nf-light .nfmodal .shots button{background:rgba(255,255,255,.8)!important;color:#141414!important}
+html.nf-light .nfmodal .shots button.on{border-color:#141414!important}
