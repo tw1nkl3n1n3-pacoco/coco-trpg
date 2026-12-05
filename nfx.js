@@ -11,6 +11,13 @@ function nfStories(f,data){const out=[],seen=new Set();
 // 들어오는 문: 비밀번호를 아직 안 넣은 사람 · 멤버는 누구인지 고르고 비밀번호, 외부인은 비밀번호 없이 둘러보기 (탭을 닫을 때까지 기억)
 function fxGuest(f){try{return (JSON.parse(sessionStorage.getItem("fxGuest")||"[]")).includes(fixKey(f));}catch(e){return !!(S.fxGuestMem||{})[fixKey(f)];}}
 function fxSetGuest(f){S.fxGuestMem=S.fxGuestMem||{};S.fxGuestMem[fixKey(f)]=1;try{const L=JSON.parse(sessionStorage.getItem("fxGuest")||"[]");if(!L.includes(fixKey(f)))L.push(fixKey(f));sessionStorage.setItem("fxGuest",JSON.stringify(L));}catch(e){}}
+// 밝게/어둡게: 브라우저마다 기억 · 처음엔 휴대폰은 폰 설정을 따르고 컴퓨터는 어둡게
+function nfLightPref(){try{const v=localStorage.getItem("nfLight");if(v==="1"||v==="0")return v==="1";}catch(e){}
+  return !!(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&matchMedia("(prefers-color-scheme: light)").matches);}
+document.documentElement.classList.toggle("nf-light",nfLightPref());
+function nfLightBtn(){let b=document.querySelector(".nflt");if(b)return;const on=()=>document.documentElement.classList.contains("nf-light");
+  b=document.createElement("button");b.type="button";b.className="nflt";const lab=()=>{b.textContent=on()?"☾":"☀";b.title=b.ariaLabel=on()?"어둡게 보기":"밝게 보기";};lab();
+  b.onclick=()=>{const v=!on();document.documentElement.classList.toggle("nf-light",v);try{localStorage.setItem("nfLight",v?"1":"0");}catch(e){}lab();};document.body.appendChild(b);}
 function nfGateHTML(f,mem,pair,ban){const W=fixWord(f),ext=S.fxPick==="ext";
   return `<div class="nfx nfgate">${ban?.u?`<div class="bg"><img src="${esc(ban.u)}" alt="" style="object-position:50% ${+ban.y>=0?ban.y:40}%"></div>`:""}
     <div class="gcard"><div class="k">${esc(W)}${pair?"":` · ${mem.length}명`}</div><h1>${esc(f)}</h1>
@@ -58,23 +65,27 @@ function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fi
   const el=document.createElement("div");el.className="nfmodal";el.style.setProperty("--c",m.c);
   el.innerHTML=`<div class="box" role="dialog" aria-label="${esc(m.nm)} 프로필"><button type="button" class="x" aria-label="닫기">✕</button>
     <div class="pic${fulls.length?" cut":""}${q.bust?.u&&main!==q.bust?" hasbust":""}">${main?`<img class="mainimg" src="${esc(main.u)}" alt="">`:`<i>${esc([...(m.nm||"?")][0])}</i>`}${q.bust?.u&&main!==q.bust?`<img class="bustov" src="${esc(q.bust.u)}" alt="">`:""}${fulls.length>1?`<div class="shots">${fulls.map((x,j)=>`<button type="button" class="${j?"":"on"}" data-shot="${j}" data-u="${esc(x.u)}" title="전신 ${j+1}"><img src="${esc(x.u)}" alt=""><span>전신 ${j+1}</span></button>`).join("")}</div>`:""}</div>
-    <div class="info">${jgCanEdit(f)?`<button type="button" class="nfpfed-b" data-nfed title="프로필 수정" aria-label="프로필 수정">✎</button>`:""}${q.say?`<div class="ptop"><div class="say">“ ${esc(q.say)} ”</div></div>`:""}<div class="phd"><div class="pht"><div class="tag">${esc(m.en||"")}</div><h2>${esc(m.nm)}</h2>${pfUseNm(q)&&(q.rn||q.ren)?`<div class="rn">${[q.rn,q.ren].filter(Boolean).map(esc).join(" · ")}</div>`:""}${(q.cls||[]).some(Boolean)?`<div class="cls">${q.cls.filter(Boolean).map(esc).join(" · ")}</div>`:""}
+    <div class="info">${jgCanEdit(f)?`<button type="button" class="nfpfed-b" data-nfed title="프로필 수정" aria-label="프로필 수정">✎</button>`:""}${q.say?`<div class="ptop"><div class="say">“&nbsp;${esc(q.say)}&nbsp;”</div></div>`:""}${side.length?`<div class="busts">${side.map(([x,lab,k])=>`<figure class="${k}"><img src="${esc(x.u)}" alt=""><figcaption>${lab}</figcaption></figure>`).join("")}</div>`:""}<div class="phd"><div class="pht"><div class="tag">${esc(m.en||"")}</div><h2>${esc(m.nm)}</h2>${pfUseNm(q)&&(q.rn||q.ren)?`<div class="rn">${[q.rn,q.ren].filter(Boolean).map(esc).join(" · ")}</div>`:""}${(q.cls||[]).some(Boolean)?`<div class="cls">${q.cls.filter(Boolean).map(esc).join(" · ")}</div>`:""}
       <div class="meta">${dl.map(x=>`<span>${esc(x)}</span>`).join("")}${m.own?`<span class="own">플레이어 ${esc(m.own)}</span>`:""}</div>
-      ${(q.tags||[]).length?`<div class="tags">${q.tags.slice(0,5).map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}</div>${side.length?`<div class="busts">${side.map(([x,lab,k])=>`<figure class="${k}"><img src="${esc(x.u)}" alt=""><figcaption>${lab}</figcaption></figure>`).join("")}</div>`:""}</div>
+      ${(q.tags||[]).length?`<div class="tags">${q.tags.slice(0,5).map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}</div></div>
       ${fields.filter(k=>(q.sec||{})[k]).map(k=>`<h4>${esc(k)}</h4><p>${esc(q.sec[k]).replace(/\n/g,"<br>")}</p>`).join("")}${q.etc?`<h4>기타사항</h4><div class="etc rv-body rich">${richView(q.etc)}</div>`:""}</div>
     </div>`;
   document.body.appendChild(el);document.body.classList.add("nfmodal-on");
-  const close=()=>{el.remove();document.body.classList.remove("nfmodal-on");document.removeEventListener("keydown",esc_);};const esc_=e=>{if(e.key==="Escape")close();};
+  // 뒤로가기로 닫혀요: 열 때 기록을 하나 쌓고, ✕로 닫으면 그 기록을 되돌려요 (다시 여는 경우 keep)
+  if(!(history.state&&history.state.nfm))try{history.pushState(Object.assign({},history.state,{nfm:1}),"",location.href);}catch(e){}
+  const close=(keep,fromPop)=>{el.remove();document.body.classList.remove("nfmodal-on");document.removeEventListener("keydown",esc_);S.nfmClose=null;
+    if(!keep&&!fromPop&&history.state&&history.state.nfm)try{history.back();}catch(e){}};
+  S.nfmClose=close;if(!S.nfmPop){S.nfmPop=1;addEventListener("popstate",()=>{if(S.nfmClose&&!(history.state&&history.state.nfm))S.nfmClose(false,true);});}const esc_=e=>{if(e.key==="Escape")close();};
   // 프로필 수정: 오른쪽 칸이 이 사람 고치는 칸으로 바뀌어요 (아래 고정탁 수정과 같은 칸)
   const edit=()=>{const D=jgDraft(f),info=el.querySelector(".info");el.classList.add("editing");
     info.innerHTML=`<div class="nfpfed"><div class="hd"><b>${esc(m.nm)} 프로필 수정</b><span class="tip" id="jgupmsg"></span></div>${jgPfHTML(f,D,m.pk,{nm:m.nm})}
       <div class="eft"><button type="button" class="ghost" data-nfedx>취소</button><button type="button" class="pri" data-nfeds>저장</button></div></div>`;
     bindJgPf(f,info,D,edit);
-    info.querySelector("[data-nfedx]").onclick=()=>{S.jgDraft=null;close();nfModalOpen(f,n);};
-    info.querySelector("[data-nfeds]").onclick=async()=>{try{await jgSaveProf(f,D);toast("저장했어요");close();render();nfModalOpen(f,n);}catch(e){writeFail(e);}};};
+    info.querySelector("[data-nfedx]").onclick=()=>{S.jgDraft=null;close(true);nfModalOpen(f,n);};
+    info.querySelector("[data-nfeds]").onclick=async()=>{try{await jgSaveProf(f,D);toast("저장했어요");close(true);render();nfModalOpen(f,n);}catch(e){writeFail(e);}};};
   {const eb=el.querySelector("[data-nfed]");if(eb)eb.onclick=ev=>{ev.stopPropagation();edit();};}
   el.onclick=e=>{const sb=e.target.closest("[data-shot]");if(sb){const im=el.querySelector(".pic>img.mainimg");if(im)im.src=sb.dataset.u;el.querySelectorAll("[data-shot]").forEach(b=>b.classList.toggle("on",b===sb));return;}
-    if(e.target.closest(".x")||e.target===el&&!el.classList.contains("editing"))close();const b=e.target.closest("[data-nfp]");if(b){close();nfModalOpen(f,b.dataset.nfp);}};document.addEventListener("keydown",esc_);}
+    if(e.target.closest(".x")||e.target===el&&!el.classList.contains("editing"))close();const b=e.target.closest("[data-nfp]");if(b){close(true);nfModalOpen(f,b.dataset.nfp);}};document.addEventListener("keydown",esc_);}
 function bindNfPage(f){if(jgPair(f))bindJgPage(f);else bindFxPage(f);
   nfFromToCap();
   // 포스트: 6×2 격자를 가로로 넘기기 (양옆 화살표 · 폰은 밀기)
@@ -177,4 +188,8 @@ function bindNfHome(){nfScrollBind();setTimeout(()=>nfFitPh(),30);document.fonts
     window.addEventListener("hashchange",()=>{S.nfSrch=false;document.body.classList.remove("nfsrch-on");});}
   // 검색은 기본 테마와 같은 부품(.hsearch · 드롭다운 · Enter로 결과 · 사람 칩) · 결과만 넷플릭스 카드로
   document.querySelectorAll("[data-nfwho]").forEach(b=>b.onclick=()=>{S.homePerson=b.dataset.nfwho;S.homeQ="";S.homeQc="";render();window.scrollTo({top:0,behavior:"smooth"});});
-  document.querySelectorAll('.nfnav a[href^="#nfr-"]').forEach(a=>a.onclick=ev=>{ev.preventDefault();document.getElementById(a.getAttribute("href").slice(1))?.scrollIntoView({behavior:"smooth",block:"start"});});}
+  document.querySelectorAll('.nfnav a[href^="#nfr-"]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const id=a.getAttribute("href").slice(1);
+    // 검색·사람 결과를 보고 있으면 먼저 지우고 그 줄로 가요
+    if(S.homeQ||S.homeQc||S.homePerson){S.homeQ="";S.homeQc="";S.homePerson="";render();}
+    setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth",block:"start"}),30);});
+  {const lg=document.querySelector(".nfnav a.logo");if(lg)lg.onclick=ev=>{if(S.homeQ||S.homeQc||S.homePerson){ev.preventDefault();S.homeQ="";S.homeQc="";S.homePerson="";render();window.scrollTo(0,0);}};}}

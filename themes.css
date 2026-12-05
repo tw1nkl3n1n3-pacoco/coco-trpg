@@ -1669,6 +1669,11 @@ html.nf-light .nfrow>h3 small{color:#5c5852!important}
 html.nf-light .nfrow>h3 a{color:#5c5852!important}
 html.nf-light .nfrow>h3 a:hover{color:#141414!important}
 html.nf-light .nfrow .empty{color:#7a7670!important}
+html.nf-light .nfcd{background:#eeece6!important;color:#141414!important}
+html.nf-light .nfcd::after{background:linear-gradient(transparent 40%,rgba(245,244,241,0.88))!important}
+html.nf-light .nfcd small{color:#141414!important}
+html.nf-light .nfcd .tp{color:color-mix(in srgb,var(--jacc) 8%,#7a7670)!important}
+html.nf-light .nfcd .pg{background:#e6e3dc!important}
 html.nf-light .nfx .nfposts>.sc-sec h4{color:#141414!important}
 html.nf-light .nfx .nfend .fxacc{background:#ffffff!important}
 html.nf-light .nfx .nfend .jgbot{border-top:1px solid #ffffff!important}
@@ -1678,6 +1683,11 @@ html.nf-light .nfx .nfposts .galup{color:#5c5852!important}
 html.nf-light .nfx .nfposts .galup:hover{color:#141414!important}
 html.nf-light .nfx .nfposts .galg figure{background:#ffffff!important}
 html.nf-light .nfx .nfposts .galg .im{background:#ffffff!important}
+html.nf-light .nfx .nfposts .galg figure::after{background:linear-gradient(transparent 45%,rgba(245,244,241,0.88))!important}
+html.nf-light .nfx .nfposts .galg figcaption{color:#141414!important}
+html.nf-light .nfx .nfposts .galg figcaption .t{color:#141414!important}
+html.nf-light .nfx .nfposts .galg figcaption .m{color:#141414!important}
+html.nf-light .nfx .nfposts .galg figcaption .c{color:#141414!important}
 html.nf-light .nfx .nfposts .galg .gk{color:color-mix(in srgb,var(--jacc) 8%,#7a7670)!important}
 html.nf-light .nfx .nfposts .galg .txtc{background:#eeece6!important;color:#141414!important}
 html.nf-light .nfx .nfposts .galg .txtc b{color:#141414!important}
@@ -1778,6 +1788,11 @@ html.nf-light .nfnav .up{border:1px solid #7a7670!important}
 html.nf-light .nfhome .orig{color:#141414!important}
 html.nf-light .nfstat b{color:#141414!important}
 html.nf-light .nfstat small{color:#5c5852!important}
+html.nf-light .nfcd .ph{color:#7a7670!important;background:linear-gradient(135deg,#ffffff,#ffffff)!important}
+html.nf-light .nfcd .tp.r{background:#e50914!important;color:#141414!important}
+html.nf-light .nftop{color:#141414!important}
+html.nf-light .nftop .n{color:#7a7670!important}
+html.nf-light .nftop .pt{background:#ffffff!important}
 html.nf-light .nfpplw{scrollbar-color:#cfcac0 transparent!important}
 html.nf-light .nfpplw button{color:#141414!important}
 html.nf-light .nfpplw i{color:#141414!important}
@@ -1788,6 +1803,9 @@ html.nf-light body[data-theme=nf] .nth{background:#e50914!important;color:#14141
 html.nf-light body[data-theme=nf] .day{border-color:#ffffff!important}
 html.nf-light body[data-theme=nf] .day:hover{background:#ffffff!important}
 html.nf-light .nfsite{--jacc:#e50914!important;--ja:#5c1015!important;--jb:#ffffff!important}
+html.nf-light .nfsite .nfcd .tp{background:rgba(245,244,241,0.65)!important;color:#141414!important}
+html.nf-light .nfsite .nfcd .tp.r{background:#e50914!important;color:#141414!important}
+html.nf-light .nfsite .nfcd .pg i{background:#e50914!important}
 html.nf-light body[data-theme=nf] .sys[data-th]{color:#141414!important;border:1px solid #7a7670!important}
 html.nf-light body[data-theme=nf] #log{background:#141414!important;box-shadow:0 8px 30px rgba(0,0,0,0.14)!important;--bg:#141414!important;--panel:#141414!important;--panel2:#141414!important;--line:#141414!important;--ink:#ffffff!important;--dim:#e6e3dc!important;--faint:#7a7670!important;--sel:#141414!important;--play:#141414!important;color:#7a7670!important}
 html.nf-light body[data-theme=nf] #log .row:hover{background:#141414!important}
@@ -1830,7 +1848,7 @@ html.nf-light .nfx .nftl.wide .tl{scrollbar-color:#cfcac0 transparent!important}
 html.nf-light .nfx .nftl.wide .tl::-webkit-scrollbar-thumb{background:#cfcac0!important}
 html.nf-light .nfx .nftl.wide .tl li::before{background:#eeece6!important}
 html.nf-light .nfx .nftl.wide .tl li::after{background:#f5f4f1!important;border:2px solid #7a7670!important}
-html.nf-light .nfx .nftl.wide .tl li:has(.t>a[href^="#c-"])::after{box-shadow:0 0 0 4px rgba(255,255,255,0.02)!important}
+html.nf-light .nfx .nftl.wide .tl li:has(.t>a[href^="#c-"])::after{box-shadow:0 0 0 4px rgba(20,20,20,0.05)!important}
 html.nf-light .nfx .nftl.wide .tl li>.d{color:#141414!important}
 html.nf-light .nfx .nftl.wide .tl li.m::after{background:#7a7670!important}
 html.nf-light .nfx .nftl.wide .tl li.m .d{color:#141414!important}
@@ -1875,6 +1893,9 @@ html.nf-light body[data-theme=nf] .glb .strip{background:rgba(245,244,241,0.95)!
 html.nf-light body[data-theme=nf] .glb .strip button.on{outline-color:#141414!important}
 html.nf-light body[data-theme=nf] .glb .pri{background:#e50914!important;border-color:#e50914!important;color:#141414!important}
 html.nf-light body[data-theme=nf] .glb input{background:#ffffff!important;border:1px solid #eeece6!important;color:#141414!important}
+html.nf-light .nfx .nfposts .galg figcaption .from{color:#cc0009!important}
+html.nf-light .nfmodal .shots button{background:rgba(245,244,241,0.55)!important;color:#141414!important}
+html.nf-light .nfmodal .shots button.on{border-color:#141414!important}
 html.nf-light .nfmodal .busts figure{background:color-mix(in srgb,var(--c) 30%,#ffffff)!important}
 html.nf-light .nfmodal .busts figcaption{color:#141414!important;background:rgba(245,244,241,0.60)!important}
 html.nf-light .nfsearchw .hsearch input{background:rgba(245,244,241,0.60)!important;border:1px solid #e6e3dc!important;color:#141414!important}
@@ -1889,6 +1910,9 @@ html.nf-light .nfsearchw .hq-it small{color:#7a7670!important}
 html.nf-light .nfsearchw .hq-it:hover,html.nf-light .nfsearchw .hq-it.on{background:#ffffff!important}
 html.nf-light .nfsearchw .hq-foot,html.nf-light .nfsearchw .hq-none{color:#7a7670!important;border-color:#eeece6!important}
 html.nf-light .nfsearchw .hq-more{color:#5c5852!important}
+html.nf-light .nfcd .cmn{color:#141414!important;background:rgba(245,244,241,0.70)!important}
+html.nf-light .nftop em{color:#7a7670!important}
+html.nf-light .nftop .pt i{background:linear-gradient(160deg,#f8d4d6,#ffffff 60%)!important}
 html.nf-light body.nfskin .dexp,html.nf-light body.nfskin .dexp.all{color:#141414!important;border-color:#eeece6!important}
 html.nf-light body.nfskin .dexp:hover{background:#ffffff!important}
 html.nf-light body.nfskin code.pw{background:#f5f4f1!important;color:#141414!important;border:1px solid #eeece6!important}
@@ -1911,6 +1935,7 @@ html.nf-light .nfres h3 .clr:hover{color:#141414!important;border-color:#7a7670!
 html.nf-light .nfsrch{background:#f5f4f1!important}
 html.nf-light .nfsite:has(.nfres) .nfnav{background:#f5f4f1!important}
 html.nf-light .nfnav .nfsrchbtn:hover{background:rgba(20,20,20,0.12)!important}
+html.nf-light .nfcd .gmb{background:rgba(245,244,241,0.72)!important;color:#141414!important;border:1px solid rgba(20,20,20,0.55)!important}
 html.nf-light .nfmodal .nfpfed-b{background:#eeece6!important;color:#141414!important;border:1px solid #eeece6!important}
 html.nf-light .nfmodal .nfpfed-b:hover{background:#141414!important;color:#7a7670!important}
 html.nf-light .nfpfed .hd b{color:#141414!important}
@@ -1946,6 +1971,7 @@ html.nf-light:has(body.nfskin),html.nf-light body.nfskin .nfsrch,html.nf-light b
 html.nf-light body.nfskin .lnk{color:#5c5852!important}
 html.nf-light body.nfskin .lnk:hover{color:#141414!important}
 html.nf-light body.nfskin .cc.mine .av::after,html.nf-light body.nfskin .lkc.mine .pl::after{background:#23943f!important;color:#7a7670!important}
+html.nf-light .nftop .pt i.g{color:#141414!important;text-shadow:0 1px 8px rgba(0,0,0,0.09)!important}
 html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pff .pfchk input{accent-color:#e50914!important}
 html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pff .f3 input{background:#eeece6!important;border:1px solid #e6e3dc!important;color:#141414!important}
 html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pfchk{color:#141414!important}
@@ -2006,11 +2032,10 @@ body.nfskin .nflt{display:grid;place-items:center;position:fixed;left:-22px;bott
 body.nfskin .nflt:hover,body.nfskin .nflt:focus-visible{left:14px;padding:0!important}
 html.nf-light body.nfskin .nflt{background:#fff!important;color:#141414!important;border-color:#e6e3dc!important;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 body.nfskin.nfmodal-on .nflt{display:none}
-/* 사진 위에 얹힌 글은 어두운 띠 + 흰 글씨로 통일 (세션 카드 · TOP5 · 포스트 사진) · 큰 첫 화면만 밝게 풀려요 */
-html.nf-light .nfcd,html.nf-light .nfcd b,html.nf-light .nfcd small,html.nf-light .nfcd em,html.nf-light .nfcd i,html.nf-light .nftop .pt,html.nf-light .nftop .pt i,html.nf-light .nfx .nfposts .galg figcaption,html.nf-light .nfx .nfposts .galg figcaption *{color:#fff!important}
 /* 세션 정산 페이지: 정산 이미지 '밝게'와 같은 색 */
 html.nf-light body.nfskin .yr{--yc:#ffffff;--yt:#141414;--ym:#7a7670;--yl:#e6e3dc}
 /* 동그란 이름 아이콘 글자는 흰색 · 주인용 흐린 버튼 · 비밀번호 칸 제목 */
 html.nf-light .nfpplw i,html.nf-light .nfgate .fxpk i{color:#fff!important}
 html.nf-light body.nfskin[data-theme] .ghost,html.nf-light body.nfskin[data-theme] .ghost.ownonly{color:#5c5852!important;border-color:#cfcac0!important}
 html.nf-light body.nfskin[data-theme] .fxacc h4,html.nf-light body.nfskin[data-theme] .fxacc b{color:#141414!important}
+html.nf-light body.nfskin[data-theme] .fxacc .pwrow .ghost{color:#5c5852!important;border-color:#cfcac0!important}
