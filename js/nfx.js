@@ -11,6 +11,13 @@ function nfStories(f,data){const out=[],seen=new Set();
 // 들어오는 문: 비밀번호를 아직 안 넣은 사람 · 멤버는 누구인지 고르고 비밀번호, 외부인은 비밀번호 없이 둘러보기 (탭을 닫을 때까지 기억)
 function fxGuest(f){try{return (JSON.parse(sessionStorage.getItem("fxGuest")||"[]")).includes(fixKey(f));}catch(e){return !!(S.fxGuestMem||{})[fixKey(f)];}}
 function fxSetGuest(f){S.fxGuestMem=S.fxGuestMem||{};S.fxGuestMem[fixKey(f)]=1;try{const L=JSON.parse(sessionStorage.getItem("fxGuest")||"[]");if(!L.includes(fixKey(f)))L.push(fixKey(f));sessionStorage.setItem("fxGuest",JSON.stringify(L));}catch(e){}}
+// 밝게/어둡게: 브라우저마다 기억 · 처음엔 휴대폰은 폰 설정을 따르고 컴퓨터는 어둡게
+function nfLightPref(){try{const v=localStorage.getItem("nfLight");if(v==="1"||v==="0")return v==="1";}catch(e){}
+  return !!(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&matchMedia("(prefers-color-scheme: light)").matches);}
+document.documentElement.classList.toggle("nf-light",nfLightPref());
+function nfLightBtn(){let b=document.querySelector(".nflt");if(b)return;const on=()=>document.documentElement.classList.contains("nf-light");
+  b=document.createElement("button");b.type="button";b.className="nflt";const lab=()=>{b.textContent=on()?"☾":"☀";b.title=b.ariaLabel=on()?"어둡게 보기":"밝게 보기";};lab();
+  b.onclick=()=>{const v=!on();document.documentElement.classList.toggle("nf-light",v);try{localStorage.setItem("nfLight",v?"1":"0");}catch(e){}lab();};document.body.appendChild(b);}
 function nfGateHTML(f,mem,pair,ban){const W=fixWord(f),ext=S.fxPick==="ext";
   return `<div class="nfx nfgate">${ban?.u?`<div class="bg"><img src="${esc(ban.u)}" alt="" style="object-position:50% ${+ban.y>=0?ban.y:40}%"></div>`:""}
     <div class="gcard"><div class="k">${esc(W)}${pair?"":` · ${mem.length}명`}</div><h1>${esc(f)}</h1>

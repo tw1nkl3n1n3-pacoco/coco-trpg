@@ -1647,3 +1647,260 @@ body .nfmodal .info .etc.rv-body{border:0!important;padding:0!important;margin:0
 .nfgate{min-height:100vh!important;min-height:100dvh!important}
 /* 프로필 수정: 취소·저장 띠를 바닥에 */
 @media(min-width:761px){body .nfmodal .info .nfpfed .eft{bottom:-40px!important;margin-bottom:-40px!important;padding:12px 0 16px!important}}
+/* ===== 짭플릭스 밝은 모드 (세션 정산 "밝게" 색) · scripts 없이 tools/nflight2.py로 만든 덮어쓰기 ===== */
+html.nf-light .nfhero{background:#f5f4f1!important}
+html.nf-light .nfhero .bg.empty{background:linear-gradient(110deg,color-mix(in srgb,var(--ja) 60%,#f5f4f1),#f5f4f1 50%,color-mix(in srgb,var(--jb) 60%,#f5f4f1))!important}
+html.nf-light .nfhero::before{background:linear-gradient(90deg,rgba(245,244,241,0.94) 0,rgba(245,244,241,0.60) 38%,rgba(245,244,241,0.10) 70%),linear-gradient(rgba(245,244,241,0.40),transparent 22%,transparent 62%,#f5f4f1)!important}
+html.nf-light .nfin .tag{color:#141414!important}
+html.nf-light .nfin h1{color:#141414!important;text-shadow:0 2px 16px rgba(0,0,0,0.17)!important}
+html.nf-light .nfin .meta{color:#141414!important}
+html.nf-light .nfin .meta .new{color:#23943f!important}
+html.nf-light .nfin .meta .bx{border:1px solid #7a7670!important}
+html.nf-light .nfin p{color:#141414!important;text-shadow:0 1px 6px rgba(0,0,0,0.21)!important}
+html.nf-light .nfin .b1{background:#141414!important;color:#f5f4f1!important}
+html.nf-light .nfin .b1:hover{background:#141414!important}
+html.nf-light .nfin .b2{background:rgba(230,227,220,0.70)!important;color:#141414!important}
+html.nf-light .nfin .b2:hover{background:rgba(230,227,220,0.50)!important}
+html.nf-light .nfcast button{color:#141414!important}
+html.nf-light .nfcast img,html.nf-light .nfcast i{color:#141414!important;box-shadow:0 0 0 2px rgba(20,20,20,0.35),0 0 0 4px var(--c)!important}
+html.nf-light .nfcast small{color:#7a7670!important}
+html.nf-light .nfrow>h3{color:#141414!important}
+html.nf-light .nfrow>h3 small{color:#5c5852!important}
+html.nf-light .nfrow>h3 a{color:#5c5852!important}
+html.nf-light .nfrow>h3 a:hover{color:#141414!important}
+html.nf-light .nfrow .empty{color:#7a7670!important}
+html.nf-light .nfx .nfposts>.sc-sec h4{color:#141414!important}
+html.nf-light .nfx .nfend .fxacc{background:#ffffff!important}
+html.nf-light .nfx .nfend .jgbot{border-top:1px solid #ffffff!important}
+@media(max-width:760px){html.nf-light .nfhero::before{background:linear-gradient(rgba(245,244,241,0.35),transparent 30%,#f5f4f1 330px)!important}}
+html.nf-light .nfx .nfposts .galsec>h4 .gcnt{color:#5c5852!important}
+html.nf-light .nfx .nfposts .galup{color:#5c5852!important}
+html.nf-light .nfx .nfposts .galup:hover{color:#141414!important}
+html.nf-light .nfx .nfposts .galg figure{background:#ffffff!important}
+html.nf-light .nfx .nfposts .galg .im{background:#ffffff!important}
+html.nf-light .nfx .nfposts .galg figure::after{background:linear-gradient(transparent 45%,rgba(245,244,241,0.88))!important}
+html.nf-light .nfx .nfposts .galg figcaption{color:#141414!important}
+html.nf-light .nfx .nfposts .galg figcaption .t{color:#141414!important}
+html.nf-light .nfx .nfposts .galg figcaption .m{color:#141414!important}
+html.nf-light .nfx .nfposts .galg figcaption .c{color:#141414!important}
+html.nf-light .nfx .nfposts .galg .gk{color:color-mix(in srgb,var(--jacc) 8%,#f5f4f1)!important}
+html.nf-light .nfx .nfposts .galg .txtc{background:#eeece6!important;color:#141414!important}
+html.nf-light .nfx .nfposts .galg .txtc b{color:#141414!important}
+html.nf-light .nfx .nfposts .galg .txtc p{color:#5c5852!important}
+html.nf-light .nfx .nftl .jgsec>h4{color:#141414!important}
+html.nf-light .nfx .nfcards,html.nf-light .nfx .nfposts .galg{scrollbar-color:#cfcac0 transparent!important}
+html.nf-light .nfx .nfcards::-webkit-scrollbar-thumb,html.nf-light .nfx .nfposts .galg::-webkit-scrollbar-thumb{background:#cfcac0!important}
+html.nf-light .nfrow>h3 .nfh button{color:#5c5852!important}
+html.nf-light .nfrow>h3 .nfh button:hover{color:#141414!important}
+html.nf-light .nfarw{background:rgba(245,244,241,0.60)!important;color:#141414!important}
+html.nf-light .nfx .nftl .tl li{border-bottom:1px solid #ffffff!important}
+html.nf-light .nfx .nftl .tl li:hover{background:#ffffff!important}
+html.nf-light .nfx .nftl .tl li>.d{color:#5c5852!important}
+html.nf-light .nfx .nftl .tl li.m{border-bottom:1px solid #eeece6!important}
+html.nf-light .nfx .nftl .tl li.m .d{color:#141414!important}
+html.nf-light .nfx .nftl .t{color:#141414!important}
+html.nf-light .nfx .nftl .t small{color:#7a7670!important}
+html.nf-light .nfx .nftl .t a:hover{color:#141414!important}
+html.nf-light .nfx .nftl .t .cp{color:#5c5852!important;border:1px solid #e6e3dc!important}
+html.nf-light .nfx .nftl .note{color:#5c5852!important}
+html.nf-light .nfx .nftl .tcard{background:#ffffff!important;color:#141414!important}
+html.nf-light .nfx .nftl .tcard b{color:#141414!important}
+html.nf-light .nfx .nftl .fold button{border:1px solid #eeece6!important;color:#5c5852!important;background:#ffffff!important}
+html.nf-light .nfx .nftl .jgtabs{border:1px solid #e6e3dc!important}
+html.nf-light .nfx .nftl .jgtabs button{background:#ffffff!important;color:#5c5852!important}
+html.nf-light .nfx .nftl .jgtabs button.on{background:#141414!important;color:#f5f4f1!important}
+html.nf-light .nfx .nftl .jgadd{color:#5c5852!important}
+html.nf-light .nfx .nftl .tip2{color:#e6e3dc!important}
+html.nf-light .nfx .nftl .rx{color:#e6e3dc!important}
+html.nf-light .nfx .nftl .jgtl.clamp::after{background:linear-gradient(rgba(245,244,241,0.00),#f5f4f1 75%)!important}
+html.nf-light .nfx .nftl .jgmore{border:1px solid #eeece6!important;background:#ffffff!important;color:#141414!important}
+html.nf-light .nfx .nftl .jgmore:hover{background:#ffffff!important;color:#141414!important;border-color:#e6e3dc!important}
+html.nf-light .nfnav{background:linear-gradient(rgba(245,244,241,0.75),transparent)!important}
+html.nf-light .nfnav a{color:#141414!important}
+html.nf-light .nfnav a:hover{color:#5c5852!important}
+html.nf-light .nfnav .logo{color:#e50914!important}
+html.nf-light .nfnav .up{border:1px solid #7a7670!important}
+html.nf-light .nfhome .orig{color:#141414!important}
+html.nf-light .nfstat b{color:#141414!important}
+html.nf-light .nfstat small{color:#5c5852!important}
+html.nf-light .nfpplw{scrollbar-color:#cfcac0 transparent!important}
+html.nf-light .nfpplw button{color:#141414!important}
+html.nf-light .nfpplw i{color:#141414!important}
+html.nf-light .nfpplw small{color:#7a7670!important}
+html.nf-light .nffoot{color:#e6e3dc!important;border-top:1px solid #ffffff!important}
+html.nf-light .nffoot .adminbtn{color:#5c5852!important}
+html.nf-light .nfx .galg .txtc,html.nf-light .nfx .nfposts .galg .txtc{background:#141414!important;color:#ffffff!important}
+html.nf-light .nfx .nfposts .galg .txtc b{color:#f5f4f1!important}
+html.nf-light .nfx .nfposts .galg .txtc p{color:#eeece6!important}
+html.nf-light .nfx .nftl .tcard{background:#141414!important;color:#eeece6!important}
+html.nf-light .nfx .nftl .tcard b{color:#f5f4f1!important}
+html.nf-light body.nfskin .nfrow>h3 small{color:#7a7670!important}
+@media(max-width:760px){html.nf-light .nfsite .nfhome::before{background:linear-gradient(rgba(245,244,241,0.45),transparent 25%,transparent 160px,#f5f4f1 380px)!important}}
+html.nf-light .nfx .nftl.wide .tl{scrollbar-color:#cfcac0 transparent!important}
+html.nf-light .nfx .nftl.wide .tl::-webkit-scrollbar-thumb{background:#cfcac0!important}
+html.nf-light .nfx .nftl.wide .tl li::before{background:#eeece6!important}
+html.nf-light .nfx .nftl.wide .tl li::after{background:#f5f4f1!important;border:2px solid #7a7670!important}
+html.nf-light .nfx .nftl.wide .tl li:has(.t>a[href^="#c-"])::after{box-shadow:0 0 0 4px rgba(255,255,255,0.02)!important}
+html.nf-light .nfx .nftl.wide .tl li>.d{color:#141414!important}
+html.nf-light .nfx .nftl.wide .tl li.m::after{background:#7a7670!important}
+html.nf-light .nfx .nftl.wide .tl li.m .d{color:#141414!important}
+html.nf-light .nfx .nftl.wide .th span{color:#7a7670!important}
+html.nf-light .nfmodal{background:rgba(245,244,241,0.72)!important}
+html.nf-light }
+.nfmodal .box{background:#f5f4f1!important;color:#141414!important;box-shadow:0 20px 60px rgba(0,0,0,0.21)!important}
+html.nf-light }
+.nfmodal .x{background:#f5f4f1!important;color:#141414!important}
+html.nf-light .nfmodal h2{color:#141414!important}
+html.nf-light .nfmodal .rn{color:#5c5852!important}
+html.nf-light .nfmodal .meta{color:#141414!important}
+html.nf-light .nfmodal .meta .own{color:#23943f!important}
+html.nf-light .nfmodal .tags span{border:1px solid #eeece6!important;color:#141414!important}
+html.nf-light .nfmodal h4{color:#5c5852!important}
+html.nf-light .nfmodal p{color:#141414!important}
+html.nf-light .nfmodal .nav{border-top:1px solid #ffffff!important}
+html.nf-light .nfmodal .nav button{background:#ffffff!important;color:#141414!important}
+html.nf-light .nfmodal .nav button.on{background:#141414!important;color:#f5f4f1!important}
+@media(max-width:760px){html.nf-light .nfx .nfhero::before{background:linear-gradient(rgba(245,244,241,0.35),transparent 30%,transparent 170px,#f5f4f1 330px)!important}}
+@media(max-width:760px){html.nf-light .nfcastr button{background:#ffffff!important;color:#141414!important}}
+@media(max-width:760px){html.nf-light .nfcastr img,html.nf-light .nfcastr i{color:#141414!important}}
+@media(max-width:760px){html.nf-light .nfcastr small{color:#7a7670!important}}
+@media(max-width:760px){html.nf-light .nfcastr em{color:#7a7670!important}}
+html.nf-light .nfmodal{background:#f5f4f1!important}
+html.nf-light .nfmodal .box{background:#f5f4f1!important}
+html.nf-light .nfmodal .x{background:rgba(245,244,241,0.60)!important}
+html.nf-light .nfmodal .nav{background:#f5f4f1!important;border-top:1px solid #ffffff!important}
+html.nf-light .nfin .btns button.b2{background:rgba(230,227,220,0.70)!important;color:#141414!important}
+html.nf-light .nfin .btns button.b2:hover{background:rgba(230,227,220,0.50)!important}
+html.nf-light .nfx .nfposts .galg .from{color:#141414!important;background:rgba(245,244,241,0.62)!important}
+html.nf-light .nfx .nfposts .galg figcaption .from{color:#cc0009!important}
+html.nf-light .nfmodal .busts figure{background:color-mix(in srgb,var(--c) 30%,#ffffff)!important}
+html.nf-light .nfmodal .busts figcaption{color:#141414!important;background:rgba(245,244,241,0.60)!important}
+html.nf-light .nfsearchw .hsearch input{background:rgba(245,244,241,0.60)!important;border:1px solid #e6e3dc!important;color:#141414!important}
+html.nf-light .nfsearchw .hsearch input:focus{border-color:#141414!important}
+html.nf-light .nfsearchw .hq-ic{color:#141414!important}
+html.nf-light .nfsearchw .hq-chip{background:#e50914!important}
+html.nf-light .nfsearchw .hq-chip button{color:#141414!important}
+html.nf-light .nfsearchw .hq-drop{background:#f5f4f1!important;border:1px solid #eeece6!important;color:#141414!important;box-shadow:0 12px 40px rgba(0,0,0,0.21)!important}
+html.nf-light .nfsearchw .hq-h{color:#7a7670!important}
+html.nf-light .nfsearchw .hq-it{color:#141414!important}
+html.nf-light .nfsearchw .hq-it small{color:#7a7670!important}
+html.nf-light .nfsearchw .hq-it:hover,html.nf-light .nfsearchw .hq-it.on{background:#ffffff!important}
+html.nf-light .nfsearchw .hq-foot,html.nf-light .nfsearchw .hq-none{color:#7a7670!important;border-color:#eeece6!important}
+html.nf-light .nfsearchw .hq-more{color:#5c5852!important}
+html.nf-light body.nfskin .dexp,html.nf-light body.nfskin .dexp.all{color:#141414!important;border-color:#eeece6!important}
+html.nf-light body.nfskin .dexp:hover{background:#ffffff!important}
+html.nf-light body.nfskin code.pw{background:#f5f4f1!important;color:#141414!important;border:1px solid #eeece6!important}
+html.nf-light body.nfskin .pwrow .ghost{color:#5c5852!important}
+html.nf-light body.nfskin .fsub{color:#7a7670!important}
+html.nf-light body.nfskin .upsteps span.on{background:#141414!important;color:#f5f4f1!important;border-color:#141414!important}
+html.nf-light body.nfskin input[type=checkbox],html.nf-light body.nfskin input[type=radio]{accent-color:#e50914!important}
+html.nf-light .nfsrchbtn{color:#141414!important}
+html.nf-light .nfsrchbtn:hover{background:rgba(20,20,20,0.10)!important}
+html.nf-light .nfsrch{background:rgba(245,244,241,0.97)!important}
+html.nf-light .nfsrch>.x{background:#ffffff!important;color:#141414!important}
+html.nf-light .nfsrch>.x:hover{background:#eeece6!important}
+html.nf-light .nfsrch .lb{color:#141414!important}
+html.nf-light .nfsrch .hint{color:#e6e3dc!important}
+html.nf-light .nfsrch .nfsearchw .hsearch input{background:#ffffff!important;border:1px solid #eeece6!important}
+html.nf-light .nfsrch .nfsearchw .hsearch input:focus{border-color:#141414!important}
+html.nf-light .nfsrch .nfsearchw .hq-sec{border-bottom:1px solid #ffffff!important}
+html.nf-light .nfres h3 .clr{border:1px solid #eeece6!important;color:#5c5852!important}
+html.nf-light .nfres h3 .clr:hover{color:#141414!important;border-color:#7a7670!important}
+html.nf-light .nfsrch{background:#f5f4f1!important}
+html.nf-light .nfsite:has(.nfres) .nfnav{background:#f5f4f1!important}
+html.nf-light .nfnav .nfsrchbtn:hover{background:rgba(20,20,20,0.12)!important}
+html.nf-light .nfmodal .nfpfed-b{background:#eeece6!important;color:#141414!important;border:1px solid #eeece6!important}
+html.nf-light .nfmodal .nfpfed-b:hover{background:#141414!important;color:#f5f4f1!important}
+html.nf-light .nfpfed .hd b{color:#141414!important}
+html.nf-light .nfpfed .jgpf{background:#ffffff!important;border:1px solid #eeece6!important;color:#141414!important}
+html.nf-light .nfpfed input,html.nf-light .nfpfed textarea{background:#f5f4f1!important;color:#141414!important;border:1px solid #eeece6!important}
+html.nf-light .nfpfed .eft{background:#f5f4f1!important}
+html.nf-light .nfpfed .pff span{color:#7a7670!important}
+html.nf-light .nfpfed .pi img,html.nf-light .nfpfed .pi .ph{background:#ffffff!important;color:#e6e3dc!important}
+html.nf-light .nfpfed .pi.cutbg img,html.nf-light .nfpfed .pi .ph.tall{background:repeating-conic-gradient(#ffffff 0 25%,#ffffff 0 50%) 0 0/12px 12px!important}
+html.nf-light .nfpfed .pi .ph{outline:1px dashed #eeece6!important}
+html.nf-light .nfpfed .pi:hover .ph{outline-color:#7a7670!important;color:#141414!important}
+html.nf-light .nfpfed .pi small{color:#7a7670!important}
+html.nf-light .nfpfed .pff span,html.nf-light .nfpfed .pfs .fh{color:#7a7670!important}
+html.nf-light .nfpfed .pfs .fh b{color:#141414!important}
+html.nf-light .nfpfed input,html.nf-light .nfpfed textarea{background:#eeece6!important;color:#141414!important}
+html.nf-light .nfpfed input:focus,html.nf-light .nfpfed textarea:focus{outline:2px solid #141414!important}
+html.nf-light .nfpfed .addf{background:#ffffff!important}
+html.nf-light .nfpfed .addf button{background:#141414!important;color:#f5f4f1!important}
+html.nf-light .nfpfed .eft .ghost{background:#eeece6!important;color:#141414!important}
+html.nf-light .nfpfed .eft .pri{background:#e50914!important;color:#141414!important}
+html.nf-light .nfpfed .mcol code{color:#5c5852!important}
+html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pimgs,html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pff,html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pfs{background:#ffffff!important}
+html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pff input,html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pfs textarea,html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .addf input{background:#eeece6!important;border:1px solid #e6e3dc!important;color:#141414!important}
+html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pff input:focus,html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pfs textarea:focus,html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .addf input:focus{border-color:#141414!important}
+html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pff input::placeholder,html.nf-light body[data-page] .nfmodal .nfpfed .jgpf textarea::placeholder{color:#7a7670!important}
+html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pff span,html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pfs .fh{color:#5c5852!important}
+html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pfs .fh b{color:#141414!important}
+html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .addf{border:1px dashed #e6e3dc!important}
+html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pi img,html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pi .ph{background:#eeece6!important}
+html.nf-light:has(body.nfskin){background:#f5f4f1!important}
+html.nf-light body.nfskin{background:#f5f4f1!important}
+html.nf-light:has(body.nfskin),html.nf-light body.nfskin .nfsrch,html.nf-light body.nfskin .nfmodal{scrollbar-color:#cfcac0 #f5f4f1!important}
+html.nf-light body.nfskin .lnk{color:#5c5852!important}
+html.nf-light body.nfskin .lnk:hover{color:#141414!important}
+html.nf-light body.nfskin .cc.mine .av::after,html.nf-light body.nfskin .lkc.mine .pl::after{background:#23943f!important;color:#f5f4f1!important}
+html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pff .pfchk input{accent-color:#e50914!important}
+html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pff .f3 input{background:#eeece6!important;border:1px solid #e6e3dc!important;color:#141414!important}
+html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pfchk{color:#141414!important}
+html.nf-light .nfmodal .cls{color:var(--c,#141414)!important}
+html.nf-light .nfgate .gcard{background:rgba(245,244,241,0.86)!important;border:1px solid #eeece6!important;color:#141414!important}
+html.nf-light .nfgate .k{color:#e50914!important}
+html.nf-light .nfgate h1{color:#141414!important}
+html.nf-light .nfgate p{color:#5c5852!important}
+html.nf-light .nfgate .fxpk button{background:#ffffff!important;color:#141414!important}
+html.nf-light .nfgate .fxpk button img,html.nf-light .nfgate .fxpk button i{background:var(--c,#eeece6)!important;box-shadow:0 0 0 2px var(--c,rgba(68,68,68,0.35))!important}
+html.nf-light .nfgate .fxpk button small{color:#7a7670!important}
+html.nf-light .nfgate .fxpk button.on{border-color:#141414!important;background:#eeece6!important}
+html.nf-light .nfgate .fxpk button.ext{border-color:#eeece6!important}
+html.nf-light .nfgate .fxpk button.ext.on{border-color:#141414!important}
+html.nf-light .nfgate .pwrow input{background:#eeece6!important;border:1px solid #e6e3dc!important;color:#141414!important}
+html.nf-light .nfgate .pri{background:#e50914!important;color:#141414!important}
+html.nf-light .nfgate .gext2{color:#5c5852!important}
+html.nf-light .nfmodal .info .etc{color:#141414!important}
+html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pfetc{background:#ffffff!important}
+html.nf-light body[data-theme] .nfgate .fxpk button{background:#ffffff!important;border:2px solid #eeece6!important;color:#141414!important}
+html.nf-light body[data-theme] .nfgate .fxpk button.on{border-color:#141414!important;background:#eeece6!important}
+html.nf-light body[data-theme] .nfgate .fxpk button.ext{border-color:#e6e3dc!important}
+html.nf-light body[data-theme] .nfgate .fxpk button.ext.on{border-color:#141414!important}
+html.nf-light body[data-theme] .nfgate .pwrow input{background:#eeece6!important;border:1px solid #e6e3dc!important;color:#141414!important}
+html.nf-light body[data-theme] .nfgate .pwrow input::placeholder{color:#7a7670!important}
+html.nf-light .nfmodal .nfpfed .wed{border:1px solid #e6e3dc!important;background:#eeece6!important}
+html.nf-light .nfmodal .nfpfed .wed:focus-within{border-color:#5c5852!important}
+html.nf-light .nfmodal .nfpfed .wtb{background:#ffffff!important;border-bottom:1px solid #eeece6!important}
+html.nf-light .nfmodal .nfpfed .wtb button{color:#141414!important}
+html.nf-light .nfmodal .nfpfed .wtb button:hover,html.nf-light .nfmodal .nfpfed .wtb button.on{background:rgba(20,20,20,0.10)!important;border-color:#e6e3dc!important}
+html.nf-light .nfmodal .nfpfed .wtb .sep{background:#eeece6!important}
+html.nf-light .nfmodal .nfpfed .wbody{color:#141414!important}
+html.nf-light .nfmodal .nfpfed .wbody:empty::before{color:#7a7670!important}
+html.nf-light .nfmodal .nfpfed .wbody blockquote,html.nf-light .nfmodal .info .etc blockquote{color:#5c5852!important}
+html.nf-light .nfmodal .nfpfed .wbody a,html.nf-light .nfmodal .info .etc a{color:#0049cc!important}
+html.nf-light .nfmodal .nfpfed .wcolor,html.nf-light .nfmodal .nfpfed .emopop{background:#eeece6!important;border-color:#eeece6!important;color:#141414!important}
+html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pfetc .fh b{color:#141414!important}
+html.nf-light .nfmodal .ptop .say{color:#141414!important}
+html.nf-light body .nfmodal .info>.nfpfed-b{background:rgba(245,244,241,0.60)!important;color:#141414!important}
+html.nf-light body .nfmodal .info>.nfpfed-b:hover{background:#141414!important;color:#f5f4f1!important}
+html.nf-light body .nfmodal .info .etc.rv-body{color:#141414!important}
+
+html.nf-light:has(body.nfskin),html.nf-light body.nfskin{background:#f5f4f1!important;color:#141414}
+html.nf-light body.nfskin{color-scheme:light}
+html.nf-light .nfcast i,html.nf-light .nfcastr i{color:#fff!important}
+html.nf-light .nfcast b,html.nf-light .nfcast button{text-shadow:0 0 6px rgba(255,255,255,.9)!important}
+html.nf-light .nfmodal .pic{background:radial-gradient(120% 90% at 50% 100%,color-mix(in srgb,var(--c) 40%,#f5f4f1),#f5f4f1 72%)!important}
+html.nf-light .nfmodal .x,html.nf-light .nfmodal .info>.nfpfed-b{background:rgba(255,255,255,.92)!important;color:#141414!important;box-shadow:0 0 0 1px #e6e3dc!important}
+html.nf-light .nfmodal .x:hover,html.nf-light .nfmodal .info>.nfpfed-b:hover{background:#141414!important;color:#fff!important}
+html.nf-light .nfmodal .shots button{background:rgba(255,255,255,.8)!important;color:#141414!important}
+html.nf-light .nfmodal .shots button.on{border-color:#141414!important}
+html.nf-light .nfmodal .pic::after{background:linear-gradient(90deg,transparent 70%,#f5f4f1)!important}
+@media(max-width:760px){html.nf-light .nfmodal .pic::after{background:linear-gradient(transparent 60%,#f5f4f1)!important}}
+
+/* 밝게/어둡게 버튼: 왼쪽 아래 끝에 반쯤 숨어 있다가 마우스를 대면 나와요 */
+.nflt{display:none}
+body.nfskin .nflt{display:grid;place-items:center;position:fixed;left:-22px;bottom:26px;z-index:70;width:44px;height:44px;padding:0 0 0 18px!important;border-radius:50%!important;border:1px solid rgba(255,255,255,.14)!important;background:rgba(30,30,30,.88)!important;color:#fff!important;font-size:17px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:left .2s ease,padding .2s ease,background .2s}
+body.nfskin .nflt:hover,body.nfskin .nflt:focus-visible{left:14px;padding:0!important}
+html.nf-light body.nfskin .nflt{background:#fff!important;color:#141414!important;border-color:#e6e3dc!important;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+body.nfskin.nfmodal-on .nflt{display:none}

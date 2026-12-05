@@ -66,7 +66,7 @@ document.body.classList.toggle("own",!!S.canAdmin);
     const home=!S.gid&&!S.cid&&!S.sid&&!S.revPage&&!S.postPage&&!S.admin&&!S.up;document.body.classList.toggle("hxhome",home);document.documentElement.classList.toggle("hxhome",home);
     document.body.dataset.page=S.postPage?"post":S.gid?"scen":S.revPage?"scen":S.cid?"scen":S.sid?"log":S.admin?"admin":S.up?"up":"home";return;}
   // 짭플릭스(사이트 테마): 리플레이북(종이)만 빼고 모두 어두운 nf 테마 · 페어·고정탁은 jg 위에 넷플릭스 화면
-  const nfOn=typeof isNF==="function"&&isNF()&&!S.book&&!S.mbook;document.body.classList.toggle("nfskin",nfOn);
+  const nfOn=typeof isNF==="function"&&isNF()&&!S.book&&!S.mbook;document.body.classList.toggle("nfskin",nfOn);if(nfOn&&typeof nfLightBtn==="function")nfLightBtn();
   if(nfOn&&!(S.fix&&!S.sid&&!S.cid&&!S.gid)){if(document.body.dataset.theme!=="nf")document.body.dataset.theme="nf";["--ja","--jb","--jbg","--jacc","--jtx","--jdk","--jdisp","--jhk"].forEach(k=>document.body.style.removeProperty(k));document.body.classList.remove("hxhome");document.documentElement.classList.remove("hxhome");
     document.body.dataset.page=S.postPage?"post":S.gid?"scen":S.revPage?"scen":S.cid?"scen":S.sid?"log":S.admin?"admin":S.up?"up":"home";return;}
   {const hx=!S.gid&&!S.cid&&!S.sid&&!S.revPage&&!S.postPage&&!S.admin&&!S.up&&!S.book&&!S.mbook&&!S.fix&&isHX();if(document.body.classList.contains("hxhome")!==hx){document.body.classList.toggle("hxhome",hx);document.documentElement.classList.toggle("hxhome",hx);}}
