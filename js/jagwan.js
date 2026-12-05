@@ -4,9 +4,13 @@
 const JG_F0=["외모","성격"];
 function jgDoc(f){const fk=fixKey(f);fixDocWatch(fk);return S.fixDocs[fk]||{};}
 // A·B: 저장된 오너 순서, 없으면 사람 목록 순서
+// 이명 사용(useNm): 끄면 본명이 메인 이름 · 예전 프로필(값 없음)은 이명이 있으면 이명 사용으로 봐요
+function pfUseNm(q){return !!(q&&q.nm)&&q.useNm!==false;}
+function pfMain(q,fb){q=q||{};return pfUseNm(q)?q.nm:(q.rn||q.nm||fb);}
+function pfMainEn(q,fb){q=q||{};return pfUseNm(q)?(q.en||q.nm||fb):(q.ren||q.rn||q.en||fb);}
 function jgSides(f){const P=fixPeopleList(f),pr=(jgDoc(f).prof)||{};
   const A=P.find(p=>p.n===(pr.a||{}).own)||P[0],B=P.find(p=>p!==A&&p.n===(pr.b||{}).own)||P.find(p=>p!==A);
-  const mk=(key,p)=>{const q=pr[key]||{},ch=p?[...p.ch][0]||p.n:"";return {key,p,pr:q,nm:q.nm||ch||(key==="a"?"A":"B"),en:q.en||q.nm||ch||"",own:p?p.n:""};};
+  const mk=(key,p)=>{const q=pr[key]||{},ch=p?[...p.ch][0]||p.n:"";return {key,p,pr:q,nm:pfMain(q,ch||(key==="a"?"A":"B")),en:pfMainEn(q,ch||""),own:p?p.n:""};};
   return [mk("a",A),mk("b",B)];}
 function jgFixData(f){
   // 세션 목록이 안 보이는 사람(비밀번호 안 넣음)은 시나리오에 적힌 플레이 날짜(pdays)로
@@ -95,7 +99,7 @@ function jgPageHTML(f){const d=jgDoc(f),[A,B]=jgSides(f),fields=d.fields&&d.fiel
     </div></div>`;}
 // ---------- 고정탁 페이지 (3~6명) — 페어와 같은 부품 · 같은 포스터 테마 ----------
 function fxMembers(f){const d=jgDoc(f),m=d.mems||{};// 캐릭터를 한 번도 안 맡은 사람(GM·DM만 본 사람)은 출연에서 빼요 · 프로필을 따로 만들어 둔 사람은 그대로
-  return fixPeopleList(f).filter(p=>!/^(GM|KP|DM|수호자|키퍼)$/i.test(p.n)&&((p.ch&&p.ch.size)||(m[p.n]&&m[p.n].nm))).map(p=>{const q=m[p.n]||{},ch=[...p.ch][0]||"";return {n:p.n,c:fixC(p.c),q,nm:q.nm||ch||p.n,en:q.en||q.nm||ch||p.n};});}
+  return fixPeopleList(f).filter(p=>!/^(GM|KP|DM|수호자|키퍼)$/i.test(p.n)&&((p.ch&&p.ch.size)||(m[p.n]&&m[p.n].nm))).map(p=>{const q=m[p.n]||{},ch=[...p.ch][0]||"";return {n:p.n,c:fixC(p.c),q,nm:pfMain(q,ch||p.n),en:pfMainEn(q,ch||p.n)};});}
 function fxPageHTML(f){const d=jgDoc(f),M=fxMembers(f),fields=d.fields&&d.fields.length?d.fields:JG_F0,data=jgFixData(f),ban=d.banner,open=S.fxMem;
   const srcs=jgSrcs(f),items=galAll(srcs,1),postsH=S.db?galHTML(srcs,{newest:1,title:"POSTS",en:"POSTS"}):"";
   const sys=(()=>{const c={};data.gs.forEach(g=>{const x=sysLabel(effSys(g.sc)||"");if(x)c[x]=(c[x]||0)+1;});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||"";})();
@@ -143,9 +147,10 @@ function jgPfHTML(f,D,key,s){const pair=jgPair(f),P=fixPeopleList(f),ppl=P.map(p
       <label class="pi cutbg">${q.cut?.u?`<img src="${esc(q.cut.u)}">`:`<span class="ph tall">＋</span>`}<small>전신 (투명 PNG)</small><input type="file" accept="image/*" hidden data-jgimg="${key}.cut"></label>
       ${(q.cuts||[]).map((x,j)=>`<span class="pi cutbg more"><img src="${esc(x.u)}"><small>전신 ${j+2}</small><button type="button" class="pix" data-jgcutx="${key}|${j}" title="빼기">✕</button></span>`).join("")}
       <label class="pi cutbg add"><span class="ph tall">＋</span><small>전신 더</small><input type="file" accept="image/*" hidden data-jgimg="${key}.cuts"></label></div>
-    <div class="pff"><div class="f2"><span>이명<input data-jgp="${key}.nm" value="${v("nm")}" placeholder="${esc(s.nm)}"></span><span>이명 영문<input data-jgp="${key}.en" value="${v("en")}"></span></div>
+    <div class="pff"><label class="pfchk"><input type="checkbox" data-jgnm="${esc(key)}"${pfUseNm(q)?" checked":""}> 이명 사용 <small>· 끄면 본명이 메인 이름으로 떠요</small></label><div class="f2"><span>이명<input data-jgp="${key}.nm" value="${v("nm")}" placeholder="${esc(s.nm)}"></span><span>이명 영문<input data-jgp="${key}.en" value="${v("en")}"></span></div>
       <div class="f2"><span>본명<input data-jgp="${key}.rn" value="${v("rn")}"></span><span>본명 영문<input data-jgp="${key}.ren" value="${v("ren")}"></span></div>
       ${pair?"":`<div class="f1"><span>멤버 색 <small>· 세션 로그·타임라인 색</small><label class="mcol"><input type="color" data-jgmc="${esc(key)}" value="${esc((D.colors||{})["m:"+key]||(pp?fixC(pp.c):"#888888"))}"><code>${esc(((D.colors||{})["m:"+key]||(pp?fixC(pp.c):"")).toUpperCase())}</code></label></span></div>`}<div class="f4"><span>나이<input data-jgp="${key}.age" value="${v("age")}"></span><span>키<input data-jgp="${key}.ht" value="${v("ht")}"></span><span>성별<input data-jgp="${key}.sex" value="${v("sex")}"></span><span>MBTI<input data-jgp="${key}.mbti" value="${v("mbti")}"></span></div>
+      <div class="f3">${[0,1,2].map(j=>`<span>클래스${j+1}<input data-jgcls="${esc(key)}|${j}" value="${esc((q.cls||[])[j]||"")}"></span>`).join("")}</div>
 </div></div>
     <div class="pfs">${D.fields.map((k,i)=>`<div><div class="fh"><b>${esc(k)}</b>${D.fields.length>1?`<button type="button" data-jgfdel="${i}" title="이 항목 지우기 (모두)">✕</button>`:""}</div><textarea rows="3" data-jgsec="${key}|${esc(k)}">${esc((q.sec||{})[k]||"")}</textarea></div>`).join("")}
       <div class="addf"><input id="jgfnew-${key}" placeholder="새 항목 이름 (예: 능력)"><button type="button" data-jgfadd="${key}">＋ 항목 더하기</button><small>${pair?"양쪽에":"모든 멤버에"} 같이 생겨요</small></div></div></div>`;}
@@ -168,6 +173,8 @@ async function jgUpImg(f,file){const fk=fixKey(f);if(!S.authUser)await S.auth.si
 function bindJgPf(f,box,D,rr){
   const setPath=(path,val)=>{const [k,fld]=path.split(".");D.prof[k]=D.prof[k]||{};if(val)D.prof[k][fld]=val;else delete D.prof[k][fld];};
   box.querySelectorAll("[data-jgp]").forEach(i=>i.oninput=i.onchange=()=>setPath(i.dataset.jgp,i.value.trim()));
+  box.querySelectorAll("[data-jgnm]").forEach(i=>i.onchange=()=>{const k=i.dataset.jgnm;D.prof[k]=D.prof[k]||{};D.prof[k].useNm=i.checked;});
+  box.querySelectorAll("[data-jgcls]").forEach(i=>i.oninput=()=>{const [k,j]=i.dataset.jgcls.split("|");D.prof[k]=D.prof[k]||{};const a=(D.prof[k].cls||["","",""]).slice();while(a.length<3)a.push("");a[+j]=i.value.trim();D.prof[k].cls=a;if(!a.some(Boolean))delete D.prof[k].cls;});
   box.querySelectorAll("[data-jgmc]").forEach(i=>i.oninput=()=>{D.colors={...(D.colors||{}),["m:"+i.dataset.jgmc]:i.value};const c=i.nextElementSibling;if(c)c.textContent=i.value.toUpperCase();i.closest(".jgpf")?.style.setProperty("--c",i.value);});
   box.querySelectorAll("[data-jgsec]").forEach(t=>t.oninput=()=>{const [k,fld]=t.dataset.jgsec.split("|");D.prof[k].sec=D.prof[k].sec||{};D.prof[k].sec[fld]=t.value;});
   box.querySelectorAll("[data-jgcutx]").forEach(b=>b.onclick=()=>{const [k,j]=b.dataset.jgcutx.split("|");const c=(D.prof[k].cuts||[]).slice();c.splice(+j,1);D.prof[k].cuts=c;rr();});
@@ -178,7 +185,7 @@ function bindJgPf(f,box,D,rr){
 }
 // 프로필 창에서 저장: 항목 목록 + 프로필만 (첫 화면 그림·색·폰트는 그대로)
 async function jgSaveProf(f,D){const clean=JSON.parse(JSON.stringify(D));
-  Object.keys(clean.prof).forEach(s=>{const q=clean.prof[s]||{};if(q.sec)Object.keys(q.sec).forEach(k=>{if(!clean.fields.includes(k)||!String(q.sec[k]).trim())delete q.sec[k];});if(q.tags&&!q.tags.some(Boolean))delete q.tags;});
+  Object.keys(clean.prof).forEach(s=>{const q=clean.prof[s]||{};if(q.sec)Object.keys(q.sec).forEach(k=>{if(!clean.fields.includes(k)||!String(q.sec[k]).trim())delete q.sec[k];});if(q.tags&&!q.tags.some(Boolean))delete q.tags;if(q.cls&&!q.cls.some(Boolean))delete q.cls;});
   await jgPut(f,jgPair(f)?{fields:clean.fields,prof:clean.prof}:{fields:clean.fields,mems:clean.prof,colors:clean.colors||{}});S.jgDraft=null;applyFixColors();}
 function bindJgEdit(f){const box=document.querySelector(".jgedit");if(!box)return;const D=jgDraft(f);
   bindJgPf(f,box,D,render);

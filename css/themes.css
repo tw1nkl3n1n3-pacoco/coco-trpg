@@ -1559,3 +1559,10 @@ body[data-theme] .schero-t h2.lt,body[data-theme] .sc-top h2.lt,.schero h2.lt,.s
 .nfcd .ph.g{background:linear-gradient(135deg,var(--g1),var(--g2))!important;color:#fff!important;font:inherit!important;padding:6px 8px;display:flex!important;align-items:center;justify-content:flex-start;overflow:hidden}
 .nfcd .ph.g i{display:block;font-style:normal;font-weight:900;font-size:40px;line-height:.92;letter-spacing:-.06em;text-align:left;word-break:keep-all;color:rgba(255,255,255,.3);max-width:100%}
 .nftop .pt i.g{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:15px;font-weight:900;text-shadow:0 1px 8px rgba(0,0,0,.25);word-break:keep-all}
+
+/* 프로필: 이명 사용 · 클래스 */
+.jgpf .pfchk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:0 0 10px;cursor:pointer}.jgpf .pfchk small{font-weight:500;opacity:.6}
+.jgpf .pff .f3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.jgpf .pff .f3 span{display:flex;flex-direction:column;gap:3px;font-size:12px}
+body[data-page] .nfmodal .nfpfed .jgpf .pff .f3 input{background:#333!important;border:1px solid #4d4d4d!important;color:#fff!important;border-radius:4px!important;padding:9px 11px!important;font-size:14px!important}
+body[data-page] .nfmodal .nfpfed .jgpf .pfchk{color:#e5e5e5}
+.nfmodal .cls{margin-top:6px;font-size:14px;font-weight:700;color:var(--c,#e5e5e5);letter-spacing:.01em}

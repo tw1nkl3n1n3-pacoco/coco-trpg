@@ -1,8 +1,8 @@
 // 연말 정산: #y-2026 · 한 해 동안 플레이한 날·세션·룰·함께한 사람·내 캐릭터를 한 장에
 // 페어·고정탁 세션이면 플레이어로 그 멤버를 찾아요 → AU마다 이름이 달라도 같은 캐릭터 (코드네임 = 프로필 이름)
 function fxCast(f){let d={};try{d=jgDoc(f)||{};}catch(e){}
-  if(d.prof&&!d.mems){let sides=[];try{sides=jgSides(f);}catch(e){}return sides.map(s=>({own:s.own||"",key:s.key,code:((d.prof||{})[s.key]||{}).nm||"",rn:((d.prof||{})[s.key]||{}).rn||""}));}
-  return Object.entries(d.mems||{}).map(([k,q])=>({own:k,key:k,code:(q&&q.nm)||"",rn:(q&&q.rn)||""}));}
+  if(d.prof&&!d.mems){let sides=[];try{sides=jgSides(f);}catch(e){}return sides.map(s=>({own:s.own||"",key:s.key,code:(()=>{const q=(d.prof||{})[s.key]||{};return pfUseNm(q)?q.nm:(q.rn||"");})(),rn:(()=>{const q=(d.prof||{})[s.key]||{};return pfUseNm(q)?(q.rn||""):"";})()}));}
+  return Object.entries(d.mems||{}).map(([k,q])=>({own:k,key:k,code:pfUseNm(q)?q.nm:((q&&q.rn)||""),rn:pfUseNm(q)?((q&&q.rn)||""):""}));}
 function charIdent(sc,p){const f=fixOfScen(sc);if(f){const pl=String(pcSplit(p.name||"").name).trim().toLowerCase();const m=fxCast(f).find(x=>x.own&&String(x.own).trim().toLowerCase()===pl);
     if(m)return {key:"fx:"+f+":"+m.key,code:m.code,rn:m.rn,fix:f};}
   return {key:"ch:"+String(p.ch).replace(/\s+/g,""),code:"",rn:"",fix:""};}
