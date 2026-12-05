@@ -239,3 +239,5 @@ html.nf-light,html.nf-light body.nfskin{background:#f5f5f2!important;color:#1414
 html.nf-light body.nfskin{color-scheme:light}
 .nflt{position:fixed;left:18px;bottom:18px;z-index:60;width:44px;height:44px;border-radius:50%!important;border:1px solid rgba(255,255,255,.15)!important;background:rgba(30,30,30,.85)!important;color:#fff!important;font-size:18px;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);padding:0!important}
 html.nf-light .nflt{background:#fff!important;color:#141414!important;border-color:#ddd!important;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+html.nf-light .nfcast i,html.nf-light .nfcastr i{color:#fff!important}
+html.nf-light .nfcast b,html.nf-light .nfcast button{text-shadow:0 0 6px rgba(255,255,255,.9)!important}
