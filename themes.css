@@ -1642,12 +1642,13 @@ body .nfmodal .info .etc.rv-body{border:0!important;padding:0!important;margin:0
 .nfmodal .info::after{content:"";display:block;clear:both}
 @media(max-width:760px){.nfmodal .info>.busts figure.face{width:92px!important}.nfmodal .info>.busts{margin-left:16px!important}}
 /* 한마디: 고정탁의 한글 강조 폰트, 얇게 */
-.nfmodal .ptop .say{font-family:var(--jhk,"Hahmlet"),serif!important;font-weight:var(--jhkw,400)!important;font-size:clamp(23px,2.3vw,31px)!important}
+.nfmodal .ptop .say{font-family:var(--jhk,"Hahmlet"),serif!important;font-weight:400!important;font-size:clamp(23px,2.3vw,31px)!important}
 /* 들어오는 문: 화면 꽉 */
 .nfgate{min-height:100vh!important;min-height:100dvh!important}
 /* 프로필 수정: 취소·저장 띠를 바닥에 */
 @media(min-width:761px){body .nfmodal .info .nfpfed .eft{bottom:-40px!important;margin-bottom:-40px!important;padding:12px 0 16px!important}}
 /* ===== 짭플릭스 밝은 모드 (세션 정산 "밝게" 색) · tools/nflight3.py로 만든 덮어쓰기 ===== */
+html.nf-light body[data-page=nf]{background:#f5f4f1!important}
 html.nf-light .nfhero{background:#f5f4f1!important}
 html.nf-light .nfhero .bg.empty{background:linear-gradient(110deg,color-mix(in srgb,var(--ja) 60%,#f5f4f1),#f5f4f1 50%,color-mix(in srgb,var(--jb) 60%,#f5f4f1))!important}
 html.nf-light .nfhero::before{background:linear-gradient(90deg,rgba(245,244,241,0.94) 0,rgba(245,244,241,0.60) 38%,rgba(245,244,241,0.10) 70%),linear-gradient(rgba(245,244,241,0.40),transparent 22%,transparent 62%,#f5f4f1)!important}
@@ -1880,20 +1881,46 @@ html.nf-light .nfmodal .nav{background:#f5f4f1!important;border-top:1px solid #f
 html.nf-light .nfin .btns button.b2{background:rgba(230,227,220,0.70)!important;color:#141414!important}
 html.nf-light .nfin .btns button.b2:hover{background:rgba(230,227,220,0.50)!important}
 html.nf-light .nfx .nfposts .galg .from{color:#141414!important;background:rgba(245,244,241,0.62)!important}
-html.nf-light body[data-theme=nf] .glb{--panel:#f5f4f1!important;--panel2:#f5f4f1!important;--line:#eeece6!important;--ink:#141414!important;--dim:#5c5852!important;--faint:#7a7670!important;--acc:#e50914!important;background:rgba(245,244,241,0.97)!important;color:#141414!important}
-html.nf-light body[data-theme=nf] .glb .top{background:#f5f4f1!important;border-color:#ffffff!important}
-html.nf-light body[data-theme=nf] .glb .top .ac{color:#e50914!important}
-html.nf-light body[data-theme=nf] .glb .top a{background:#ffffff!important;border-color:#eeece6!important;color:#141414!important}
-html.nf-light body[data-theme=nf] .glb .side{background:#f5f4f1!important;border-color:#ffffff!important}
-html.nf-light body[data-theme=nf] .glb .meta .k{color:#e50914!important}
-html.nf-light body[data-theme=nf] .glb .meta h3{color:#141414!important}
-html.nf-light body[data-theme=nf] .glb .ch{color:#7a7670!important}
-html.nf-light body[data-theme=nf] .glb .nv{background:rgba(245,244,241,0.60)!important;color:#141414!important}
-html.nf-light body[data-theme=nf] .glb .strip{background:rgba(245,244,241,0.95)!important;border-color:#ffffff!important}
-html.nf-light body[data-theme=nf] .glb .strip button.on{outline-color:#141414!important}
-html.nf-light body[data-theme=nf] .glb .pri{background:#e50914!important;border-color:#e50914!important;color:#fff!important}
-html.nf-light body[data-theme=nf] .glb input{background:#ffffff!important;border:1px solid #eeece6!important;color:#141414!important}
+html.nf-light body[data-page=nf]:not(.axskin) .glb,html.nf-light body[data-theme=nf] .glb{--panel:#f5f4f1!important;--panel2:#f5f4f1!important;--line:#eeece6!important;--ink:#141414!important;--dim:#5c5852!important;--faint:#7a7670!important;--acc:#e50914!important;background:rgba(245,244,241,0.97)!important;color:#141414!important}
+html.nf-light body[data-page=nf]:not(.axskin) .glb .top,html.nf-light body[data-theme=nf] .glb .top{background:#f5f4f1!important;border-color:#ffffff!important}
+html.nf-light body[data-page=nf]:not(.axskin) .glb .top .ac,html.nf-light body[data-theme=nf] .glb .top .ac{color:#e50914!important}
+html.nf-light body[data-page=nf]:not(.axskin) .glb .top a,html.nf-light body[data-theme=nf] .glb .top a{background:#ffffff!important;border-color:#eeece6!important;color:#141414!important}
+html.nf-light body[data-page=nf]:not(.axskin) .glb .side,html.nf-light body[data-theme=nf] .glb .side{background:#f5f4f1!important;border-color:#ffffff!important}
+html.nf-light body[data-page=nf]:not(.axskin) .glb .meta .k,html.nf-light body[data-theme=nf] .glb .meta .k{color:#e50914!important}
+html.nf-light body[data-page=nf]:not(.axskin) .glb .meta h3,html.nf-light body[data-theme=nf] .glb .meta h3{color:#141414!important}
+html.nf-light body[data-page=nf]:not(.axskin) .glb .ch,html.nf-light body[data-theme=nf] .glb .ch{color:#7a7670!important}
+html.nf-light body[data-page=nf]:not(.axskin) .glb .nv,html.nf-light body[data-theme=nf] .glb .nv{background:rgba(245,244,241,0.60)!important;color:#141414!important}
+html.nf-light body[data-page=nf]:not(.axskin) .glb .strip,html.nf-light body[data-theme=nf] .glb .strip{background:rgba(245,244,241,0.95)!important;border-color:#ffffff!important}
+html.nf-light body[data-page=nf]:not(.axskin) .glb .strip button.on,html.nf-light body[data-theme=nf] .glb .strip button.on{outline-color:#141414!important}
+html.nf-light body[data-page=nf]:not(.axskin) .glb .pri,html.nf-light body[data-theme=nf] .glb .pri{background:#e50914!important;border-color:#e50914!important;color:#fff!important}
+html.nf-light body[data-page=nf]:not(.axskin) .glb input,html.nf-light body[data-theme=nf] .glb input{background:#ffffff!important;border:1px solid #eeece6!important;color:#141414!important}
+html.nf-light body[data-page=nf]:not(.axskin) .nfend .jgbot a.ghost{color:#5c5852!important}
+html.nf-light body[data-page=nf]:not(.axskin) .nfend .jgbot a.ghost:hover{color:#141414!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jged{background:rgba(230,227,220,0.70)!important;color:#141414!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jged:hover{background:rgba(230,227,220,0.50)!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgedit{background:#f5f4f1!important;color:#141414!important;border:1px solid #eeece6!important;--ink:#141414!important;--dim:#5c5852!important;--faint:#7a7670!important;--line:#eeece6!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgedit .eh{color:#141414!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgedit .eh small{color:#7a7670!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgedit .erow,html.nf-light body[data-page=nf]:not(.axskin) .jgedit .eft,html.nf-light body[data-page=nf]:not(.axskin) .jgpfs{border-color:#eeece6!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgedit .erow>label span,html.nf-light body[data-page=nf]:not(.axskin) .jgedit .eft{color:#7a7670!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgedit .eup,html.nf-light body[data-page=nf]:not(.axskin) .jgedit .ein,html.nf-light body[data-page=nf]:not(.axskin) .jgsw,html.nf-light body[data-page=nf]:not(.axskin) .jgpf,html.nf-light body[data-page=nf]:not(.axskin) .jgpf .pff input,html.nf-light body[data-page=nf]:not(.axskin) .jgpf .pfs textarea,html.nf-light body[data-page=nf]:not(.axskin) .jgpf .addf input,html.nf-light body[data-page=nf]:not(.axskin) .jgfch button{background:#ffffff!important;border-color:#eeece6!important;color:#141414!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgfch button.on{border-color:#141414!important;box-shadow:inset 0 0 0 1px rgba(20,20,20,0.80)!important;background:#eeece6!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgpf .pi img,html.nf-light body[data-page=nf]:not(.axskin) .jgpf .pi .ph{border-color:#eeece6!important;background:#ffffff!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgpf .pi.cutbg img,html.nf-light body[data-page=nf]:not(.axskin) .jgpf .pi .ph.tall{background:repeating-conic-gradient(#eeece6 0 25%,#ffffff 0 50%) 0 0/12px 12px!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgpf .pff,html.nf-light body[data-page=nf]:not(.axskin) .jgpf .pi small,html.nf-light body[data-page=nf]:not(.axskin) .jgsw code{color:#7a7670!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgpf .addf{border-color:#eeece6!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgpf .addf button{background:#141414!important;color:#ffffff!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgedit .pri{background:#e50914!important;border-color:#e50914!important;color:#fff!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgedit .ghost{color:#5c5852!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgedit input[type=range]{accent-color:#e50914!important}
 html.nf-light .nfx .nfposts .galg figcaption .from{color:#cc0009!important}
+html.nf-light body[data-page=nf]:not(.axskin) .jgedit select{background:#ffffff!important;color:#141414!important;border:1px solid #eeece6!important}
+html.nf-light body[data-page=nf]:not(.axskin) .nfend .fxacc{background:#f5f4f1!important;border:1px solid #eeece6!important}
+html.nf-light body[data-page=nf]:not(.axskin) .nfend .fxacc h4{color:#141414!important}
+html.nf-light body[data-page=nf]:not(.axskin) .nfend .fxacc .pw{background:#ffffff!important;border:1px solid #eeece6!important;color:#141414!important}
+html.nf-light body[data-page=nf]:not(.axskin) .nfend .fxacc .pri{background:#141414!important;color:#ffffff!important}
+html.nf-light body[data-page=nf]:not(.axskin) .nfend .fxacc .ghost{color:#5c5852!important}
+html.nf-light body[data-page=nf]:not(.axskin) .nfend .fxacc input{background:#ffffff!important;border:1px solid #eeece6!important;color:#141414!important}
 html.nf-light .nfmodal .shots button{background:rgba(245,244,241,0.55)!important;color:#141414!important}
 html.nf-light .nfmodal .shots button.on{border-color:#141414!important}
 html.nf-light .nfmodal .busts figure{background:color-mix(in srgb,var(--c) 30%,#ffffff)!important}
@@ -1919,6 +1946,7 @@ html.nf-light body.nfskin .pwrow .ghost{color:#5c5852!important}
 html.nf-light body.nfskin .fsub{color:#7a7670!important}
 html.nf-light body.nfskin .upsteps span.on{background:#141414!important;color:#ffffff!important;border-color:#141414!important}
 html.nf-light body.nfskin input[type=checkbox],html.nf-light body.nfskin input[type=radio]{accent-color:#e50914!important}
+@media(max-width:760px){html.nf-light body:not(.axskin) .nfx .nfhero::before{background:linear-gradient(rgba(245,244,241,0.35),transparent 28%,transparent 130px,rgba(245,244,241,0.82) 220px,#f5f4f1 300px)!important}}
 html.nf-light .nfsrchbtn{color:#141414!important}
 html.nf-light .nfsrchbtn:hover{background:rgba(20,20,20,0.10)!important}
 html.nf-light .nfsrch{background:rgba(245,244,241,0.97)!important}
@@ -2040,3 +2068,8 @@ html.nf-light body.nfskin[data-theme] .fxacc .pwrow .ghost{color:#5c5852!importa
 /* 카드 아래 밝은 띠를 조금 더 길고 진하게 (사진 위 검은 글씨가 잘 읽히게) */
 html.nf-light .nfcd::after{background:linear-gradient(transparent 30%,rgba(245,244,241,.72) 62%,rgba(245,244,241,.96))!important}
 html.nf-light .nfgate .bg img{filter:blur(6px) brightness(1.08) opacity(.5)!important}
+/* 이름 그라데이션 썸네일(표지 없는 세션)·연말 정산 카드는 원래 색 그대로 */
+html.nf-light .nfcd .ph.g{background:linear-gradient(135deg,var(--g1),var(--g2))!important;color:#fff!important}
+html.nf-light .nfcd .ph.g i{color:rgba(255,255,255,.3)!important}
+html.nf-light .nfcd.nfyrcd{background:linear-gradient(135deg,var(--g1),var(--g2))!important}
+html.nf-light .nfcd.nfyrcd b{color:#fff!important}
