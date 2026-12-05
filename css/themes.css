@@ -1634,3 +1634,16 @@ body .nfmodal .info>.nfpfed-b{position:fixed!important;right:74px!important;top:
 body .nfmodal .info>.nfpfed-b:hover{background:#e5e5e5!important;color:#141414!important}
 .nfmodal .ptop{padding-right:0}
 body .nfmodal .info .etc.rv-body{border:0!important;padding:0!important;margin:0!important;background:none!important;min-height:0!important;font-size:inherit;color:#d2d2d2}
+/* 두상은 오른쪽에 띄우고 글이 옆으로 흘러요 */
+.nfmodal .phd{display:block!important}
+.nfmodal .info>.busts{float:right;margin:4px 0 12px 28px!important}
+.nfmodal .info>.busts figure.face{width:clamp(110px,11vw,170px)!important;aspect-ratio:3/4!important}
+.nfmodal .info>.busts img{object-position:50% 20%}
+.nfmodal .info::after{content:"";display:block;clear:both}
+@media(max-width:760px){.nfmodal .info>.busts figure.face{width:92px!important}.nfmodal .info>.busts{margin-left:16px!important}}
+/* 한마디: 고정탁의 한글 강조 폰트, 얇게 */
+.nfmodal .ptop .say{font-family:var(--jhk,"Hahmlet"),serif!important;font-weight:400!important;font-size:clamp(20px,2vw,27px)!important}
+/* 들어오는 문: 화면 꽉 */
+.nfgate{min-height:100vh!important;min-height:100dvh!important}
+/* 프로필 수정: 취소·저장 띠를 바닥에 */
+@media(min-width:761px){body .nfmodal .info .nfpfed .eft{bottom:-40px!important;margin-bottom:-40px!important;padding:12px 0 16px!important}}
