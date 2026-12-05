@@ -94,7 +94,8 @@ function jgPageHTML(f){const d=jgDoc(f),[A,B]=jgSides(f),fields=d.fields&&d.fiel
         <form class="pwrow" id="jgunlock"><input type="text" id="jgpw" placeholder="페어 비밀번호" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="pri">열기</button></form><div class="tip" id="jgmsg"></div></div>`:""}
     </div></div>`;}
 // ---------- 고정탁 페이지 (3~6명) — 페어와 같은 부품 · 같은 포스터 테마 ----------
-function fxMembers(f){const d=jgDoc(f),m=d.mems||{};return fixPeopleList(f).filter(p=>!/^(GM|KP|DM|수호자|키퍼)$/i.test(p.n)).map(p=>{const q=m[p.n]||{},ch=[...p.ch][0]||"";return {n:p.n,c:fixC(p.c),q,nm:q.nm||ch||p.n,en:q.en||q.nm||ch||p.n};});}
+function fxMembers(f){const d=jgDoc(f),m=d.mems||{};// 캐릭터를 한 번도 안 맡은 사람(GM·DM만 본 사람)은 출연에서 빼요 · 프로필을 따로 만들어 둔 사람은 그대로
+  return fixPeopleList(f).filter(p=>!/^(GM|KP|DM|수호자|키퍼)$/i.test(p.n)&&((p.ch&&p.ch.size)||(m[p.n]&&m[p.n].nm))).map(p=>{const q=m[p.n]||{},ch=[...p.ch][0]||"";return {n:p.n,c:fixC(p.c),q,nm:q.nm||ch||p.n,en:q.en||q.nm||ch||p.n};});}
 function fxPageHTML(f){const d=jgDoc(f),M=fxMembers(f),fields=d.fields&&d.fields.length?d.fields:JG_F0,data=jgFixData(f),ban=d.banner,open=S.fxMem;
   const srcs=jgSrcs(f),items=galAll(srcs,1),postsH=S.db?galHTML(srcs,{newest:1,title:"POSTS",en:"POSTS"}):"";
   const sys=(()=>{const c={};data.gs.forEach(g=>{const x=sysLabel(effSys(g.sc)||"");if(x)c[x]=(c[x]||0)+1;});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||"";})();
