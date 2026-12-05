@@ -2006,3 +2006,5 @@ body.nfskin .nflt{display:grid;place-items:center;position:fixed;left:-22px;bott
 body.nfskin .nflt:hover,body.nfskin .nflt:focus-visible{left:14px;padding:0!important}
 html.nf-light body.nfskin .nflt{background:#fff!important;color:#141414!important;border-color:#e6e3dc!important;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 body.nfskin.nfmodal-on .nflt{display:none}
+/* 사진 위에 얹힌 글은 어두운 띠 + 흰 글씨로 통일 (세션 카드 · TOP5 · 포스트 사진) · 큰 첫 화면만 밝게 풀려요 */
+html.nf-light .nfcd,html.nf-light .nfcd b,html.nf-light .nfcd small,html.nf-light .nfcd em,html.nf-light .nfcd i,html.nf-light .nftop,html.nf-light .nftop em,html.nf-light .nftop i,html.nf-light .nfx .nfposts .galg figcaption,html.nf-light .nfx .nfposts .galg figcaption *{color:#fff!important}
