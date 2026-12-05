@@ -1642,7 +1642,7 @@ body .nfmodal .info .etc.rv-body{border:0!important;padding:0!important;margin:0
 .nfmodal .info::after{content:"";display:block;clear:both}
 @media(max-width:760px){.nfmodal .info>.busts figure.face{width:92px!important}.nfmodal .info>.busts{margin-left:16px!important}}
 /* 한마디: 고정탁의 한글 강조 폰트, 얇게 */
-.nfmodal .ptop .say{font-family:var(--jhk,"Hahmlet"),serif!important;font-weight:400!important;font-size:clamp(20px,2vw,27px)!important}
+.nfmodal .ptop .say{font-family:var(--jhk,"Hahmlet"),serif!important;font-weight:400!important;font-size:clamp(23px,2.3vw,31px)!important}
 /* 들어오는 문: 화면 꽉 */
 .nfgate{min-height:100vh!important;min-height:100dvh!important}
 /* 프로필 수정: 취소·저장 띠를 바닥에 */
