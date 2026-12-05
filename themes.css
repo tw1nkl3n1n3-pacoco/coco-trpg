@@ -1600,3 +1600,39 @@ body[data-theme] .nfgate .fxpk button.ext{border-style:dashed!important;border-c
 body[data-theme] .nfgate .fxpk button.ext.on{border-style:solid!important;border-color:#fff!important}
 body[data-theme] .nfgate .pwrow input{background:#333!important;border:1px solid #4d4d4d!important;color:#fff!important;border-radius:6px!important}
 body[data-theme] .nfgate .pwrow input::placeholder{color:#8c8c8c}
+/* 한마디: 전신 그림 위에 */
+.nfmodal .pic .say{left:0!important;right:auto!important;width:78%;max-width:none!important;text-align:center!important;padding:0 14px;box-sizing:border-box}
+.nfmodal .pic:not(.hasbust) .say{width:100%}
+/* 프로필 수정: 보기 화면처럼 왼쪽 글 · 오른쪽 그림 세로줄 */
+body[data-page] .nfmodal .nfpfed .jgpf{display:grid!important;grid-template-columns:minmax(0,1fr) 150px;column-gap:28px;align-items:start}
+body[data-page] .nfmodal .nfpfed .jgpf .pfg{display:contents!important}
+body[data-page] .nfmodal .nfpfed .jgpf .pff{grid-column:1;grid-row:1;background:none!important;padding:0!important}
+body[data-page] .nfmodal .nfpfed .jgpf .pfs{grid-column:1;grid-row:2;background:none!important;padding:0!important;margin-top:22px!important;display:flex!important;flex-direction:column;gap:18px!important}
+body[data-page] .nfmodal .nfpfed .jgpf .pimgs{grid-column:2;grid-row:1/span 2;display:flex!important;flex-direction:column;gap:12px;background:none!important;padding:0!important;position:sticky;top:0}
+body[data-page] .nfmodal .nfpfed .jgpf .pi{display:flex!important;flex-direction:column;gap:5px;width:100%!important;margin:0!important;cursor:pointer}
+body[data-page] .nfmodal .nfpfed .jgpf .pi img,body[data-page] .nfmodal .nfpfed .jgpf .pi .ph{width:100%!important;height:auto!important;aspect-ratio:3/4;object-fit:contain;border-radius:8px!important;display:grid;place-items:center;font-size:22px}
+body[data-page] .nfmodal .nfpfed .jgpf .pi:first-child img{object-fit:cover;object-position:50% 20%;background:color-mix(in srgb,var(--c) 35%,#1c1c1c)!important}
+body[data-page] .nfmodal .nfpfed .jgpf .pi.bustbg img,body[data-page] .nfmodal .nfpfed .jgpf .pi.cutbg img,body[data-page] .nfmodal .nfpfed .jgpf .pi .ph.tall{aspect-ratio:3/4}
+body[data-page] .nfmodal .nfpfed .jgpf .pi small{font-size:12px!important;font-weight:700;color:#b3b3b3!important;text-align:left}
+body[data-page] .nfmodal .nfpfed .jgpf .pi:hover img{outline:2px solid #fff;outline-offset:-2px}
+body[data-page] .nfmodal .nfpfed .jgpf .pfs>div:not(.addf):not(.pfetc){display:flex;flex-direction:column;gap:6px}
+body[data-page] .nfmodal .nfpfed .jgpf .pfs .fh,body[data-page] .nfmodal .nfpfed .jgpf .pfetc .fh{margin:0 0 6px}
+body[data-page] .nfmodal .nfpfed .jgpf .pfs .fh b,body[data-page] .nfmodal .nfpfed .jgpf .pfetc .fh b{color:#b3b3b3!important;font-size:14px;font-weight:700}
+body[data-page] .nfmodal .nfpfed .jgpf .pfetc{background:none!important;padding:0!important;margin:0!important}
+/* 기타사항: 후기 쓰는 칸과 같은 편집기 (어두운 색) */
+.nfmodal .nfpfed .wed{border:1px solid #4d4d4d;border-radius:8px;background:#2a2a2a;overflow:visible}
+.nfmodal .nfpfed .wed:focus-within{border-color:#bbb}
+.nfmodal .nfpfed .wtb{background:#222!important;border-bottom:1px solid #3d3d3d!important;border-radius:8px 8px 0 0;top:0!important;position:relative!important}
+.nfmodal .nfpfed .wtb button{color:#e5e5e5!important}
+.nfmodal .nfpfed .wtb button:hover,.nfmodal .nfpfed .wtb button.on{background:rgba(255,255,255,.1)!important;border-color:#4d4d4d!important}
+.nfmodal .nfpfed .wtb .sep{background:#444}
+.nfmodal .nfpfed .wbody{min-height:180px;color:#f0f0f0;background:transparent}
+.nfmodal .nfpfed .wbody:empty::before{color:#8c8c8c}
+.nfmodal .nfpfed .wbody blockquote,.nfmodal .info .etc blockquote{border-left-color:#555;color:#bbb}
+.nfmodal .nfpfed .wbody a,.nfmodal .info .etc a{color:#8ab4ff}
+.nfmodal .nfpfed .wcolor,.nfmodal .nfpfed .emopop{background:#2a2a2a;border-color:#444;color:#eee}
+@media (max-width:760px){
+ body[data-page] .nfmodal .nfpfed .jgpf{grid-template-columns:1fr}
+ body[data-page] .nfmodal .nfpfed .jgpf .pimgs{grid-column:1;grid-row:1;flex-direction:row;position:static;overflow-x:auto}
+ body[data-page] .nfmodal .nfpfed .jgpf .pi{width:92px!important;flex:none}
+ body[data-page] .nfmodal .nfpfed .jgpf .pff{grid-row:2}body[data-page] .nfmodal .nfpfed .jgpf .pfs{grid-row:3}}

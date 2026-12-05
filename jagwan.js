@@ -161,8 +161,7 @@ function jgPfHTML(f,D,key,s){const pair=jgPair(f),P=fixPeopleList(f),ppl=P.map(p
       <div class="f1 say"><span>한마디<input data-jgp="${key}.say" value="${v("say")}" placeholder="프로필 그림 위에 크게 들어가요"></span></div>
 </div></div>
     <div class="pfs">${D.fields.map((k,i)=>`<div><div class="fh"><b>${esc(k)}</b>${D.fields.length>1?`<button type="button" data-jgfdel="${i}" title="이 항목 지우기 (모두)">✕</button>`:""}</div><textarea rows="3" data-jgsec="${key}|${esc(k)}">${esc((q.sec||{})[k]||"")}</textarea></div>`).join("")}
-      <div class="pfetc"><div class="fh"><b>기타사항</b><span class="etb"><button type="button" data-etc="bold" title="굵게"><b>B</b></button><button type="button" data-etc="italic" title="기울임"><i>I</i></button><label title="그림 넣기">🖼<input type="file" accept="image/*" hidden data-etcimg="${esc(key)}"></label></span></div>
-        <div class="etced" contenteditable="true" data-etced="${esc(key)}">${pfSafeHTML(q.etc||"")}</div></div>
+      <div class="pfetc"><div class="fh"><b>기타사항</b></div>${wedHTML("etc-"+[...String(key)].map(c=>c.charCodeAt(0).toString(36)).join(""),q.etc||"").replace('data-ph="후기를 적어 주세요. 저장하면 이 후기만 따로 볼 수 있는 링크가 생겨요."','data-ph="자유롭게 적어 주세요. 사진도 넣을 수 있어요." data-etced="'+esc(key)+'"')}</div>
       <div class="addf"><input id="jgfnew-${key}" placeholder="새 항목 이름 (예: 능력)"><button type="button" data-jgfadd="${key}">＋ 항목 더하기</button><small>${pair?"양쪽에":"모든 멤버에"} 같이 생겨요</small></div></div></div>`;}
 function jgEditHTML(f){const D=jgDraft(f),pair=jgPair(f),[A,B]=jgSides(f),c=D.colors||{},W=fixWord(f),P=fixPeopleList(f);
   const cv=(k,def,lb)=>`<label class="jgsw"><input type="color" data-jgc="${k}" value="${esc(c[k]||def)}"><b>${lb}</b><code>${esc((c[k]||def).toUpperCase())}</code></label>`;
@@ -183,10 +182,9 @@ async function jgUpImg(f,file){const fk=fixKey(f);if(!S.authUser)await S.auth.si
 function bindJgPf(f,box,D,rr){
   const setPath=(path,val)=>{const [k,fld]=path.split(".");D.prof[k]=D.prof[k]||{};if(val)D.prof[k][fld]=val;else delete D.prof[k][fld];};
   box.querySelectorAll("[data-jgp]").forEach(i=>i.oninput=i.onchange=()=>setPath(i.dataset.jgp,i.value.trim()));
-  box.querySelectorAll("[data-etced]").forEach(ed=>{const k=ed.dataset.etced;ed.oninput=()=>{D.prof[k]=D.prof[k]||{};const h=pfSafeHTML(ed.innerHTML);if(ed.textContent.trim()||/<img/i.test(h))D.prof[k].etc=h;else delete D.prof[k].etc;};
-    ed.onpaste=e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData("text/plain");document.execCommand("insertText",false,t);};});
-  box.querySelectorAll("[data-etc]").forEach(b=>b.onmousedown=e=>{e.preventDefault();document.execCommand(b.dataset.etc);b.closest(".pfetc").querySelector("[data-etced]").dispatchEvent(new Event("input"));});
-  box.querySelectorAll("[data-etcimg]").forEach(inp=>inp.onchange=async()=>{const file=inp.files[0];if(!file)return;const ed=inp.closest(".pfetc").querySelector("[data-etced]");try{toast("올리는 중…",1500);const r=await jgUpImg(f,file);ed.focus();document.execCommand("insertHTML",false,`<img src="${esc(r.o||r.u)}">`);ed.dispatchEvent(new Event("input"));}catch(e){writeFail(e);}inp.value="";});
+  box.querySelectorAll(".pfetc .wed").forEach(w=>{const ed=w.querySelector("[data-etced]"),k=ed.dataset.etced;bindWed(w,"fx_"+fixKey(f));
+    const sync=()=>{D.prof[k]=D.prof[k]||{};const h=cleanHTML(ed.innerHTML);if(ed.textContent.trim()||/<img/i.test(h))D.prof[k].etc=h;else delete D.prof[k].etc;};
+    ed.addEventListener("input",sync);new MutationObserver(sync).observe(ed,{childList:true,subtree:true,characterData:true});});
   box.querySelectorAll("[data-jgnm]").forEach(i=>i.onchange=()=>{const k=i.dataset.jgnm;D.prof[k]=D.prof[k]||{};D.prof[k].useNm=i.checked;});
   box.querySelectorAll("[data-jgcls]").forEach(i=>i.oninput=()=>{const [k,j]=i.dataset.jgcls.split("|");D.prof[k]=D.prof[k]||{};const a=(D.prof[k].cls||["","",""]).slice();while(a.length<3)a.push("");a[+j]=i.value.trim();D.prof[k].cls=a;if(!a.some(Boolean))delete D.prof[k].cls;});
   box.querySelectorAll("[data-jgmc]").forEach(i=>i.oninput=()=>{D.colors={...(D.colors||{}),["m:"+i.dataset.jgmc]:i.value};const c=i.nextElementSibling;if(c)c.textContent=i.value.toUpperCase();i.closest(".jgpf")?.style.setProperty("--c",i.value);});
