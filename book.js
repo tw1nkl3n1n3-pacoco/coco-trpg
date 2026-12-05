@@ -358,7 +358,7 @@ function bookPutRevs(sc,revs,newPage,first){
           const cont=()=>{np();el=document.createElement("div");el.className="brv cont";el.innerHTML=`<b>${esc(w.name)}</b><small>후기 이어서</small><div class="rb"></div>`;rb=el.lastChild;body.appendChild(el);};
           blocks.forEach(b=>{rb.appendChild(b);if(!over())return;rb.removeChild(b);
             if(rb.childNodes.length){cont();rb.appendChild(b);if(!over())return;rb.removeChild(b);}
-            else if(body.children.length>1){body.removeChild(el);np();body.appendChild(el);rb.appendChild(b);if(!over())return;rb.removeChild(b);}/* 이름만 쪽 끝에 남지 않게 */
+            else if(body.querySelectorAll(".brv").length>1){body.removeChild(el);np();body.appendChild(el);rb.appendChild(b);if(!over())return;rb.removeChild(b);}/* 이름만 쪽 끝에 남지 않게 */
             // 한 문단이 한 쪽보다 길어요: 글자를 잘라 쪽마다 채워요
             let txt=b.textContent;const tag=b.nodeType===1&&b.tagName!=="IMG"?b.tagName:"P";if(b.tagName==="IMG"){rb.appendChild(b);return;}
             while(txt.length){const q=document.createElement(tag);rb.appendChild(q);let lo=1,hi=txt.length,best=0;while(lo<=hi){const mid=(lo+hi)>>1;q.textContent=txt.slice(0,mid);if(over())hi=mid-1;else{best=mid;lo=mid+1;}}
