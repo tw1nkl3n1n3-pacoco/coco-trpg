@@ -232,8 +232,7 @@ function bookRender(){
     if(revs.length){
       const pgs=[];let page=null;const np=()=>{page=document.createElement("div");page.className="bpg";page.innerHTML=`<div class="bbody"></div><div class="bfolio"><span>${esc(sc.name)}</span><span>${revStart+pgs.length}</span></div>`;host.appendChild(page);pgs.push(page);return page.firstChild;};
       let body=np();body.innerHTML=`<h2 class="ph">AFTERWORD</h2><h3 class="pt">플레이어 후기</h3>`;
-      revs.forEach(r=>{const w=revWho(sc,r);const el=document.createElement("div");el.className="brv";el.innerHTML=`<b>${esc(w.name)}</b><small>${esc(w.gm?gmWord(sc):w.ch?w.ch+" 역":"")}</small><div class="rb">${r.html?richView(r.html):esc(r.text||"").replace(/\n/g,"<br>")}</div>`;
-        body.appendChild(el);if(body.scrollHeight>body.clientHeight+1&&body.children.length>1){body.removeChild(el);body=np();body.appendChild(el);}});}
+      bookPutRevs(sc,revs,()=>np(),body);}
     m.innerHTML="";bookSides(host);
   }else{
     const sh=$("#bksheet");const eb=bookBlocks(sc,true);let lastPg=0,html="",secIds=[];
@@ -346,3 +345,21 @@ document.addEventListener("keydown",e=>{
     if(e.shiftKey)bookRangeTo(order[i]);else{B.anchor=order[i];B.cur=order[i];B.sel=new Set([order[i]]);}
     bookPaint();const el=document.querySelector(`#bksheet [data-bid="${CSS.escape(order[i])}"]`);if(el)el.scrollIntoView({block:"nearest"});}
 });
+// 리플레이북 후기 쪽 채우기: 길면 문단 단위로 다음 쪽에 이어서 · 한 문단이 한 쪽보다 길면 글자 단위로 나눠요
+function bookPutRevs(sc,revs,newPage,first){
+        let body=first;const np=()=>{body=newPage();};const over=()=>body.scrollHeight>body.clientHeight+1;
+        revs.forEach(r=>{const w=revWho(sc,r);const head=`<b>${esc(w.name)}</b><small>${esc(w.gm?gmWord(sc):w.ch?w.ch+" 역":"")}</small>`;
+          const tmp=document.createElement("div");tmp.innerHTML=r.html?richView(r.html):esc(r.text||"").replace(/\n/g,"<br>");
+          // 낱개 글·<br>로 이어진 줄은 문단으로 묶어요
+          const blocks=[];let cur=null;[...tmp.childNodes].forEach(nd=>{const inl=nd.nodeType===3||(nd.nodeType===1&&/^(B|I|U|S|EM|STRONG|SPAN|A|BR|SMALL|MARK)$/.test(nd.tagName));
+            if(inl){if(nd.nodeName==="BR"&&cur&&cur.lastChild&&cur.lastChild.nodeName==="BR"){blocks.push(cur);cur=null;return;}if(!cur){if(nd.nodeName==="BR")return;cur=document.createElement("p");}cur.appendChild(nd);}else{if(cur){blocks.push(cur);cur=null;}blocks.push(nd);}});if(cur)blocks.push(cur);
+          let el=document.createElement("div");el.className="brv";el.innerHTML=head+`<div class="rb"></div>`;let rb=el.lastChild;body.appendChild(el);
+          if(over()&&body.children.length>1){body.removeChild(el);np();body.appendChild(el);}
+          const cont=()=>{np();el=document.createElement("div");el.className="brv cont";el.innerHTML=`<b>${esc(w.name)}</b><small>후기 이어서</small><div class="rb"></div>`;rb=el.lastChild;body.appendChild(el);};
+          blocks.forEach(b=>{rb.appendChild(b);if(!over())return;rb.removeChild(b);
+            if(rb.childNodes.length){cont();rb.appendChild(b);if(!over())return;rb.removeChild(b);}
+            else if(body.querySelectorAll(".brv").length>1){body.removeChild(el);np();body.appendChild(el);rb.appendChild(b);if(!over())return;rb.removeChild(b);}/* 이름만 쪽 끝에 남지 않게 */
+            // 한 문단이 한 쪽보다 길어요: 글자를 잘라 쪽마다 채워요
+            let txt=b.textContent;const tag=b.nodeType===1&&b.tagName!=="IMG"?b.tagName:"P";if(b.tagName==="IMG"){rb.appendChild(b);return;}
+            while(txt.length){const q=document.createElement(tag);rb.appendChild(q);let lo=1,hi=txt.length,best=0;while(lo<=hi){const mid=(lo+hi)>>1;q.textContent=txt.slice(0,mid);if(over())hi=mid-1;else{best=mid;lo=mid+1;}}
+              if(!best){rb.removeChild(q);cont();continue;}let cut=best;if(cut<txt.length){const sp=txt.lastIndexOf(" ",cut);if(sp>cut*0.6)cut=sp+1;}q.textContent=txt.slice(0,cut);txt=txt.slice(cut);if(txt.length)cont();}});});}

@@ -1494,3 +1494,15 @@ body[data-theme=nf] #log .row.wh .tx{color:#6b4fa8}
 .pchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line,#e6e3dc);border-radius:999px;padding:2px 4px 2px 10px;font-size:14px}.pchip button{background:none;border:0;opacity:.5;cursor:pointer;padding:0 4px}
 .pplrow .sm{margin-left:auto;font-size:12px}
 .pplnew{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}.pplnew input{flex:1;min-width:110px}
+/* 리플레이북 속표지: 시나리오 정보 */
+.bpg.mbpart .mbinfo{margin:1.6em 0 0;padding:1em 0 0;border-top:1px solid #d8d3c8;display:flex;flex-direction:column;gap:.45em;font:400 .82em/1.5 "Noto Sans KR",sans-serif}
+.bpg.mbpart .mbinfo>div{display:grid;grid-template-columns:4.2em 1fr;gap:.6em}
+.bpg.mbpart .mbinfo dt{font-weight:700;color:var(--acc,#b5172e);letter-spacing:.02em}
+.bpg.mbpart .mbinfo dd{margin:0;color:#2a2926;display:flex;flex-wrap:wrap;gap:.15em .9em}
+.bpg.mbpart .mbinfo dd small{color:#8a857c;font-size:.9em}
+.bpg.mbpart .mbsum{margin-top:1.2em;font:400 .8em/1.75 "Noto Sans KR",sans-serif;color:#55524c;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
+/* 플레이어 이름 크게: 등장인물 쪽 · 후기 */
+.bpc .pl{font:700 1.05em "Pretendard",sans-serif;color:#444;margin-top:.2em}
+.brv b{font-size:1.35em;font-weight:800}
+.brv small{font-size:.9em}
+.brv.cont small{color:#bbb}

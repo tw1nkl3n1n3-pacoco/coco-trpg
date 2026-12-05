@@ -110,16 +110,23 @@ function mbRender(){const M=S.mbook;if(!M||!M.data)return;const host=$("#bkpages
   const recto=()=>{if(p%2===0){const el=document.createElement("div");el.className="bpg bblank";host.appendChild(el);p++;}};
   const partPage=(cls,html,folio)=>{recto();const el=document.createElement("div");el.className="bpg mbpart "+cls;el.innerHTML=`<div class="bbody">${html}</div><div class="bfolio"><span>${esc(folio)}</span><span>${p}</span></div>`;host.appendChild(el);return p++;};
   const sysOf=sc=>effSys(sc)?sysLabel(effSys(sc)):"";
+  // 속표지 아래 시나리오 정보: 룰 · GM · 플레이어(캐릭터) · 회차 · 개요
+  const dRange=ds=>ds.length?ds[0].replace(/-/g,". ")+(ds.length>1&&ds.at(-1)!==ds[0]?" – "+ds.at(-1).slice(5).replace(/-/g,". "):""):"";
+  const infoHTML=(sc,it,withSum=true)=>{const gk=gmKey(sc),sp=sc.sp||[],gm=sp.find(x=>x.k===gk),tai=sp.some(x=>x.chr);
+    const pls=tai?gmFirst(sp.filter(x=>x.chr&&x.ch),gk).filter(x=>x.k!==gk):sp.filter(x=>x.k!==gk&&!x.chr);
+    const g=groups().find(x=>x.scen===sc.name),ds=(g?g.days.map(d=>d.day):it.parts.map(x=>x.day)).filter(Boolean).sort(),n=g?g.days.length:new Set(it.parts.map(x=>x.day)).size;/* 녹음 없이 한 날도 회차로 */
+    const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:"";
+    const sum=withSum&&sc.summary?sc.summary.trim():"";
+    return `<dl class="mbinfo">${row("룰",esc(sysOf(sc)))}${row(gmAb(sc),gm?esc(pcSplit(gm.name).name)+(gm.ch?` <small>${esc(gm.ch)}</small>`:""):"")}${row("플레이어",pls.map(x=>`<span>${esc(pcSplit(x.name).name)}${x.ch?` <small>${esc(x.ch)}</small>`:""}</span>`).join(""))}${row("회차",esc([n?n+"회차":"",dRange(ds)].filter(Boolean).join(" · ")))}</dl>${sum?`<div class="mbsum">${esc(sum).replace(/\n+/g,"<br>")}</div>`:""}`;};
   parts.forEach((P,pi)=>{const first=P.items[0].sc,ds=P.items.flatMap(it=>it.parts.map(x=>x.day)).filter(Boolean).sort();
-    pageOfKey["p"+pi]=partPage(P.c?"cp":"",`<div class="n">${String(pi+1).padStart(2,"0")}</div><h2>${esc(P.c?P.c.name:first.name)}</h2><p>${esc([P.c?"캠페인":"",sysOf(first),ds.length?ds[0].replace(/-/g,". ")+(ds.length>1&&ds.at(-1)!==ds[0]?" – "+ds.at(-1).slice(5).replace(/-/g,". "):""):"",P.c?`${P.items.length}편`:""].filter(Boolean).join(" · "))}</p>`,title);
+    pageOfKey["p"+pi]=partPage(P.c?"cp":"",`<div class="n">${String(pi+1).padStart(2,"0")}</div><h2>${esc(P.c?P.c.name:first.name)}</h2>${P.c?"":(first.orig?`<p>${esc(first.orig)}</p>`:"")}${!P.c?"":`<p>${esc([P.c?"캠페인":"",sysOf(first),ds.length?ds[0].replace(/-/g,". ")+(ds.length>1&&ds.at(-1)!==ds[0]?" – "+ds.at(-1).slice(5).replace(/-/g,". "):""):"",P.c?`${P.items.length}편`:""].filter(Boolean).join(" · "))}</p>`}${P.c?(P.c.intro?`<div class="mbsum">${esc(P.c.intro.trim()).replace(/\n+/g,"<br>")}</div>`:""):infoHTML(first,P.items[0])}`,title);
     P.items.forEach((it,ii)=>{const sc=it.sc,gk=gmKey(sc),gm=(sc.sp||[]).find(x=>x.k===gk);
-      if(P.c)pageOfKey[`e${pi}_${ii}`]=partPage("ep",`<div class="n s">${esc(sc.gaiden?"외전":epLabel(P.c,sc)||"")}</div><h2>${esc(sc.name)}</h2><p>${esc([it.parts[0]?it.parts[0].day.replace(/-/g,". "):"",gm?`${gmAb(sc)} ${pcSplit(gm.name).name}`:""].filter(Boolean).join(" · "))}</p>`,P.c.name);
+      if(P.c)pageOfKey[`e${pi}_${ii}`]=partPage("ep",`<div class="n s">${esc(sc.gaiden?"외전":epLabel(P.c,sc)||"")}</div><h2>${esc(sc.name)}</h2><p>${esc([].filter(Boolean).join(" · "))}</p>${infoHTML(sc,it)}`,P.c.name);
       if(M.opt.cast&&it.castP){const t=document.createElement("div");t.innerHTML=it.castP;const el=t.firstElementChild;const f=el.querySelector(".bfolio");if(f){f.firstElementChild.textContent=sc.name;f.lastElementChild.textContent=p;}host.appendChild(el);pageOfKey[`c${pi}_${ii}`]=p++;}
       const pages=bookPaginate(it.blocks,host,p);pages.forEach((pg,k)=>pg.ids.forEach(id=>{const key=sc.id+"|"+id;if(!pageOfId[key])pageOfId[key]=p+k;}));p+=pages.length;
       if(it.revs.length){pageOfKey[`r${pi}_${ii}`]=p;const pgs=[];let body=null;const np=()=>{const el=document.createElement("div");el.className="bpg";el.innerHTML=`<div class="bbody"></div><div class="bfolio"><span>${esc(sc.name)}</span><span>${p}</span></div>`;host.appendChild(el);pgs.push(el);p++;body=el.firstChild;};
         np();body.innerHTML=`<h2 class="ph">AFTERWORD</h2><h3 class="pt">플레이어 후기</h3>`;
-        it.revs.forEach(r=>{const w=revWho(sc,r);const el=document.createElement("div");el.className="brv";el.innerHTML=`<b>${esc(w.name)}</b><small>${esc(w.gm?gmWord(sc):w.ch?w.ch+" 역":"")}</small><div class="rb">${r.html?richView(r.html):esc(r.text||"").replace(/\n/g,"<br>")}</div>`;
-          body.appendChild(el);if(body.scrollHeight>body.clientHeight&&body.children.length>1){body.removeChild(el);np();body.appendChild(el);}});}});});
+        bookPutRevs(sc,it.revs,()=>{np();return body;},body);}});});
   // 6) 차례를 맨 앞(표지 다음)에 · 쪽 번호 채워서
   const tp=tocPages(t=>t.key?pageOfKey[t.key]:pageOfId[t.sid+"|"+t.id]);tp.forEach(el=>host.insertBefore(el,tocAnchor));tocAnchor.remove();meas.innerHTML="";bookSides(host);
   const cnt=$("#bkcnt");if(cnt)cnt.textContent=`${parts.length}부 · ${items.length}시나리오 · ${BOOK_SIZES[M.size].n} ${p-1+(T-tp.length)}쪽`;}
