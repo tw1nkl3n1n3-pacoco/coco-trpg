@@ -22,7 +22,7 @@ function yrData(y){
   D.forEach(x=>{const sc=x.sc,cm=campOf(sc);if(cm)camps.add(cm.id);const fx=fixOfScen(sc);if(fx)fixes[fx]=(fixes[fx]||0)+1;
     (sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||/&/.test(p.name||"")||isAnon(p))return;const n=pcSplit(p.name||"").name;if(!n)return;
       if(ns.has(n.toLowerCase())){// 페어·고정탁이면 캐릭터 이름을 안 적은 세션도 그 멤버 캐릭터로 세요 (GM이어도 캐릭터 이름이 적혀 있으면 셈)
-        if(p.ch||(fixOfScen(sc)&&p.k!==gmKey(sc))){const id=charIdent(sc,p),k=id.key;if(!p.ch&&!id.fix)return;const q=mine[k]=mine[k]||{code:id.code,rn:id.rn,names:new Set(),img:"",sc:new Set(),d:0,c:fixC(p.c)};if(p.ch)q.names.add(p.ch);if(safeU(p.img))q.img=p.img;/* 마지막 세션의 인장 (날짜 순으로 돌아서 나중 것이 덮어써요) */q.c=fixC(p.c);q.sc.add(id.fix?id.fix:campOf(sc)&&!isCamp(campOf(sc))?campOf(sc).name:sc.name);/* 캠프는 이름 대신 시나리오 */q.d++;}
+        if(p.ch||(fixOfScen(sc)&&p.k!==gmKey(sc))){const id=charIdent(sc,p),k=id.key;if(!p.ch&&!id.fix)return;const q=mine[k]=mine[k]||{code:id.code,rn:id.rn,names:new Set(),img:"",sc:new Set(),d:0,c:fixC(p.c)};if(p.ch)q.names.add(p.ch);if(safeU(p.img)&&(x.day||"")>=(q.ld||"")){q.img=p.img;q.ld=x.day||"";}/* 마지막 세션의 인장 (날짜 순으로 돌아서 나중 것이 덮어써요) */q.c=fixC(p.c);q.sc.add(id.fix?id.fix:campOf(sc)&&!isCamp(campOf(sc))?campOf(sc).name:sc.name);/* 캠프는 이름 대신 시나리오 */q.d++;}
         return;}
       if(/^(GM|KP|DM)$/i.test(n))return;const cn=pplCanon(n);const q=ppl[cn]=ppl[cn]||{n:cn,c:fixC(p.c),d:0,s:new Set(),dd:new Set()};if(q.dd.has(x))return;q.dd.add(x);q.d++;q.s.add(sc.id);});});
   // 온라인/오프라인: 그날 로그가 코코포리아·롤20이면 온라인, 녹음·대사면 오프라인, 로그 없는 날은 시나리오의 '온라인 탁' 표시로
@@ -33,6 +33,9 @@ function yrData(y){
   const chars=D.reduce((a,x)=>a+(+((x.sc.dc||{})[x.day])||0),0);
   // 가장 많이 말한 날: 그날 내 대사 글자수(dc) 기준
   D.forEach(x=>{x.me=+((x.sc.dc||{})[x.day])||0;});
+  // 같은 캐릭터가 고정탁에도, 단편 세션에도 나오면 한 명으로 합쳐요 (이름이 같으면) · 어디서 했는지는 "각밑쭉랭 · 석양의 죽음"처럼
+  {const nk=v=>String(v||"").replace(/\s+/g,"").toLowerCase();Object.entries(mine).filter(([k])=>k.startsWith("fx:")).forEach(([k,q])=>{const ids=new Set([q.code,q.rn,...q.names].map(nk).filter(Boolean));
+    Object.entries(mine).forEach(([k2,o])=>{if(!k2.startsWith("ch:")||!mine[k2]||!ids.has(nk(k2.slice(3))))return;o.names.forEach(n=>q.names.add(n));o.sc.forEach(n=>q.sc.add(n));q.d+=o.d;if(o.img&&(o.ld||"")>=(q.ld||"")){q.img=o.img;q.ld=o.ld;q.c=o.c;}delete mine[k2];});});}
   const longest=D.filter(x=>x.me).sort((a,b)=>b.me-a.me)[0];
   return {y,D,scs,month,sys:Object.values(sys),ppl:Object.values(ppl),
     mine:Object.values(mine).sort((a,b)=>b.d-a.d||b.sc.size-a.sc.size),camps:camps.size,fixes:Object.entries(fixes).sort((a,b)=>{const la=D.filter(x=>fixOfScen(x.sc)===a[0]).map(x=>x.day).sort().slice(-1)[0]||"",lb=D.filter(x=>fixOfScen(x.sc)===b[0]).map(x=>x.day).sort().slice(-1)[0]||"";return lb.localeCompare(la)||b[1]-a[1];}),lines,chars,on,off,longest,first:D[0],last:D.at(-1)};}
