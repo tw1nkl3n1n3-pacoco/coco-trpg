@@ -2117,3 +2117,8 @@ html.nf-light .jgpf .plist .pb{background:#e6e3dc!important;color:#141414!import
 html.nf-light .jgpf .plist .pb:hover{background:#141414!important;color:#fff!important}
 html.nf-light .jgpf .plist .pdl{color:#7a7670!important}
 html.nf-light .jgpf .plist .pdl:hover{color:#141414!important}
+/* 전신은 위아래를 채우게 (가로가 남으면 가운데) · 작은 그림은 너무 크게 늘리지 않아요(JS) */
+.nfmodal .pic.cut img.mainimg{inset:auto auto 0 50%!important;height:94%!important;width:auto!important;max-width:125%!important;transform:translateX(-50%);object-fit:contain!important;object-position:50% 100%!important;padding:0!important}
+.nfmodal .pic.cut.hasbust img.mainimg{left:40%!important}
+body[data-page] .nfmodal .nfpfed .jgpf .pimgs.plist{width:100%!important;align-items:stretch!important;box-sizing:border-box}
+body[data-page] .nfmodal .nfpfed .jgpf .pimgs.plist .pr{width:100%;box-sizing:border-box}
