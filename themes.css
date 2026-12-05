@@ -1625,3 +1625,7 @@ body[data-page] .nfmodal .nfpfed .jgpf .pfetc .fh b{color:#fff;font-size:14px}
 .nfmodal .phd .busts figure.face{width:clamp(110px,11vw,170px)!important;aspect-ratio:3/4!important}
 .nfmodal .phd .busts img{object-position:50% 20%}
 @media(max-width:760px){.nfmodal .phd .busts figure.face{width:92px!important}}
+/* 한마디: 프로필 오른쪽 맨 위 */
+.nfmodal .ptop{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:clamp(14px,3vh,28px)}
+.nfmodal .ptop .say{position:static!important;color:#fff;font:600 clamp(22px,2.4vw,34px)/1.35 "Noto Sans KR",sans-serif;word-break:keep-all;text-shadow:none;max-width:none;width:auto!important;padding:0!important;text-align:left!important}
+.nfmodal .ptop .nfpfed-b{margin:4px 0 0 auto!important;flex:none}
