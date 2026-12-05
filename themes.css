@@ -1594,3 +1594,9 @@ body[data-page] .nfmodal .nfpfed .jgpf .pfchk{color:#e5e5e5}
 .jgpf .etced:focus{border-color:#fff}.jgpf .etced img{max-width:100%;border-radius:4px;display:block;margin:6px 0}
 body[data-page] .nfmodal .nfpfed .jgpf .pfetc{background:#1f1f1f;border-radius:8px;padding:14px}
 .jgpf .pff .f1.say{margin-top:8px}.jgpf .pff .f1.say span{display:flex;flex-direction:column;gap:3px;font-size:12px}.jgpf .pff .f1.say input{width:100%}
+body[data-theme] .nfgate .fxpk button{background:#262626!important;border:2px solid #333!important;border-radius:8px!important;padding:8px 10px!important;color:#e5e5e5!important;box-shadow:none!important}
+body[data-theme] .nfgate .fxpk button.on{border-color:#fff!important;background:#333!important}
+body[data-theme] .nfgate .fxpk button.ext{border-style:dashed!important;border-color:#555!important}
+body[data-theme] .nfgate .fxpk button.ext.on{border-style:solid!important;border-color:#fff!important}
+body[data-theme] .nfgate .pwrow input{background:#333!important;border:1px solid #4d4d4d!important;color:#fff!important;border-radius:6px!important}
+body[data-theme] .nfgate .pwrow input::placeholder{color:#8c8c8c}
