@@ -2039,3 +2039,4 @@ html.nf-light body.nfskin[data-theme] .fxacc h4,html.nf-light body.nfskin[data-t
 html.nf-light body.nfskin[data-theme] .fxacc .pwrow .ghost{color:#5c5852!important;border-color:#cfcac0!important}
 /* 카드 아래 밝은 띠를 조금 더 길고 진하게 (사진 위 검은 글씨가 잘 읽히게) */
 html.nf-light .nfcd::after{background:linear-gradient(transparent 30%,rgba(245,244,241,.72) 62%,rgba(245,244,241,.96))!important}
+html.nf-light .nfgate .bg img{filter:blur(6px) brightness(1.08) opacity(.5)!important}
