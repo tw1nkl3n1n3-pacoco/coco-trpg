@@ -1618,3 +1618,19 @@ body[data-theme] .nfgate .pwrow input::placeholder{color:#8c8c8c}
 /* 기타사항 칸: 다른 항목처럼 */
 body[data-page] .nfmodal .nfpfed .jgpf .pfetc{background:none!important;padding:0!important;margin:4px 0 0!important}
 body[data-page] .nfmodal .nfpfed .jgpf .pfetc .fh b{color:#fff;font-size:14px}
+/* 프로필 창 머리: 왼쪽 이름·정보, 오른쪽 세로로 긴 두상 */
+.nfmodal .info .nfpfed-b{float:none!important;display:block;margin:0 0 14px auto}
+.nfmodal .phd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(16px,3vw,40px);align-items:start;margin-bottom:8px}
+.nfmodal .phd .busts{margin:0!important}
+.nfmodal .phd .busts figure.face{width:clamp(110px,11vw,170px)!important;aspect-ratio:3/4!important}
+.nfmodal .phd .busts img{object-position:50% 20%}
+@media(max-width:760px){.nfmodal .phd .busts figure.face{width:92px!important}}
+/* 한마디: 프로필 오른쪽 맨 위 */
+.nfmodal .ptop{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:clamp(14px,3vh,28px)}
+.nfmodal .ptop .say{position:static!important;color:#fff;font:600 clamp(22px,2.4vw,34px)/1.35 "Noto Sans KR",sans-serif;word-break:keep-all;text-shadow:none;max-width:none;width:auto!important;padding:0!important;text-align:left!important}
+.nfmodal .ptop .nfpfed-b{margin:4px 0 0 auto!important;flex:none}
+/* 프로필 수정: 닫기(✕) 옆 같은 크기 동그라미 연필 */
+body .nfmodal .info>.nfpfed-b{position:fixed!important;right:74px!important;top:18px!important;z-index:3;width:44px!important;height:44px!important;margin:0!important;padding:0!important;border-radius:50%!important;background:rgba(0,0,0,.6)!important;color:#fff!important;border:0!important;font-size:18px!important;display:grid;place-items:center;float:none!important;cursor:pointer}
+body .nfmodal .info>.nfpfed-b:hover{background:#e5e5e5!important;color:#141414!important}
+.nfmodal .ptop{padding-right:0}
+body .nfmodal .info .etc.rv-body{border:0!important;padding:0!important;margin:0!important;background:none!important;min-height:0!important;font-size:inherit;color:#d2d2d2}
