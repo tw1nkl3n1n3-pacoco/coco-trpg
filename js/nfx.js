@@ -64,17 +64,21 @@ function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fi
       ${fields.filter(k=>(q.sec||{})[k]).map(k=>`<h4>${esc(k)}</h4><p>${esc(q.sec[k]).replace(/\n/g,"<br>")}</p>`).join("")}${q.etc?`<h4>기타사항</h4><div class="etc rv-body rich">${richView(q.etc)}</div>`:""}</div>
     </div>`;
   document.body.appendChild(el);document.body.classList.add("nfmodal-on");
-  const close=()=>{el.remove();document.body.classList.remove("nfmodal-on");document.removeEventListener("keydown",esc_);};const esc_=e=>{if(e.key==="Escape")close();};
+  // 뒤로가기로 닫혀요: 열 때 기록을 하나 쌓고, ✕로 닫으면 그 기록을 되돌려요 (다시 여는 경우 keep)
+  if(!(history.state&&history.state.nfm))try{history.pushState(Object.assign({},history.state,{nfm:1}),"",location.href);}catch(e){}
+  const close=(keep,fromPop)=>{el.remove();document.body.classList.remove("nfmodal-on");document.removeEventListener("keydown",esc_);S.nfmClose=null;
+    if(!keep&&!fromPop&&history.state&&history.state.nfm)try{history.back();}catch(e){}};
+  S.nfmClose=close;if(!S.nfmPop){S.nfmPop=1;addEventListener("popstate",()=>{if(S.nfmClose&&!(history.state&&history.state.nfm))S.nfmClose(false,true);});}const esc_=e=>{if(e.key==="Escape")close();};
   // 프로필 수정: 오른쪽 칸이 이 사람 고치는 칸으로 바뀌어요 (아래 고정탁 수정과 같은 칸)
   const edit=()=>{const D=jgDraft(f),info=el.querySelector(".info");el.classList.add("editing");
     info.innerHTML=`<div class="nfpfed"><div class="hd"><b>${esc(m.nm)} 프로필 수정</b><span class="tip" id="jgupmsg"></span></div>${jgPfHTML(f,D,m.pk,{nm:m.nm})}
       <div class="eft"><button type="button" class="ghost" data-nfedx>취소</button><button type="button" class="pri" data-nfeds>저장</button></div></div>`;
     bindJgPf(f,info,D,edit);
-    info.querySelector("[data-nfedx]").onclick=()=>{S.jgDraft=null;close();nfModalOpen(f,n);};
-    info.querySelector("[data-nfeds]").onclick=async()=>{try{await jgSaveProf(f,D);toast("저장했어요");close();render();nfModalOpen(f,n);}catch(e){writeFail(e);}};};
+    info.querySelector("[data-nfedx]").onclick=()=>{S.jgDraft=null;close(true);nfModalOpen(f,n);};
+    info.querySelector("[data-nfeds]").onclick=async()=>{try{await jgSaveProf(f,D);toast("저장했어요");close(true);render();nfModalOpen(f,n);}catch(e){writeFail(e);}};};
   {const eb=el.querySelector("[data-nfed]");if(eb)eb.onclick=ev=>{ev.stopPropagation();edit();};}
   el.onclick=e=>{const sb=e.target.closest("[data-shot]");if(sb){const im=el.querySelector(".pic>img.mainimg");if(im)im.src=sb.dataset.u;el.querySelectorAll("[data-shot]").forEach(b=>b.classList.toggle("on",b===sb));return;}
-    if(e.target.closest(".x")||e.target===el&&!el.classList.contains("editing"))close();const b=e.target.closest("[data-nfp]");if(b){close();nfModalOpen(f,b.dataset.nfp);}};document.addEventListener("keydown",esc_);}
+    if(e.target.closest(".x")||e.target===el&&!el.classList.contains("editing"))close();const b=e.target.closest("[data-nfp]");if(b){close(true);nfModalOpen(f,b.dataset.nfp);}};document.addEventListener("keydown",esc_);}
 function bindNfPage(f){if(jgPair(f))bindJgPage(f);else bindFxPage(f);
   nfFromToCap();
   // 포스트: 6×2 격자를 가로로 넘기기 (양옆 화살표 · 폰은 밀기)
