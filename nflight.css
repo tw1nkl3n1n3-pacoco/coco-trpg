@@ -246,3 +246,5 @@ html.nf-light .nfmodal .x,html.nf-light .nfmodal .info>.nfpfed-b{background:rgba
 html.nf-light .nfmodal .x:hover,html.nf-light .nfmodal .info>.nfpfed-b:hover{background:#141414!important;color:#fff!important}
 html.nf-light .nfmodal .shots button{background:rgba(255,255,255,.8)!important;color:#141414!important}
 html.nf-light .nfmodal .shots button.on{border-color:#141414!important}
+html.nf-light .nfmodal .pic::after{background:linear-gradient(90deg,transparent 70%,#f3f3f3)!important}
+@media(max-width:760px){html.nf-light .nfmodal .pic::after{background:linear-gradient(transparent 60%,#f3f3f3)!important}}
