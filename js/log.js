@@ -39,10 +39,10 @@ function themeOf(sc){
 const JG_FONTS={ko:[["Black Han Sans","검은고딕",400],["Do Hyeon","도현",400],["Jua","주아",400],["Gugi","구기",400],["Song Myung","송명",400],["Gowun Batang","고운바탕",700],["Nanum Myeongjo","나눔명조",800],["Yeon Sung","연성",400],["Bagel Fat One","베이글",400],["Orbit","오르빗",400],["Hahmlet","함렛",800]],
   en:[["Anton","Anton",400],["Bebas Neue","Bebas Neue",400],["Oswald","Oswald",600],["Playfair Display","Playfair Display",800],["Cinzel","Cinzel",700],["Righteous","Righteous",400],["Orbitron","Orbitron",700]]};
 function jgFontLoad(name){const all=[...JG_FONTS.ko,...JG_FONTS.en],x=all.find(v=>v[0]===name);if(!x||x===JG_FONTS.ko[0]||x===JG_FONTS.en[0])return;const id="jgf-"+name.replace(/\W/g,"");if(document.getElementById(id))return;
-  document.head.appendChild(Object.assign(document.createElement("link"),{id,rel:"stylesheet",href:`https://fonts.googleapis.com/css2?family=${name.replace(/ /g,"+")}:wght@${x[2]===400?400:"400;"+x[2]}&display=swap`}));}
+  document.head.appendChild(Object.assign(document.createElement("link"),{id,rel:"stylesheet",href:`https://fonts.googleapis.com/css2?family=${name.replace(/ /g,"+")}:wght@${x[2]===400||!JG_FONTS.ko.includes(x)?x[2]:"400;"+x[2]}&display=swap`}));}
 function jgFonts(f,over){const fd=(S.fixDocs||{})[typeof fixKey==="function"?fixKey(f):""]||{},o=over||fd.font||{},st=document.body.style;
   const ok=(k,v)=>v&&JG_FONTS[k].some(x=>x[0]===v);
-  if(ok("ko",o.ko)&&o.ko!=="Black Han Sans"){jgFontLoad(o.ko);st.setProperty("--jhk",`"${o.ko}","Black Han Sans","Noto Sans KR",sans-serif`);}else st.removeProperty("--jhk");
+  if(ok("ko",o.ko)&&o.ko!=="Black Han Sans"){jgFontLoad(o.ko);st.setProperty("--jhk",`"${o.ko}","Black Han Sans","Noto Sans KR",sans-serif`);st.setProperty("--jhkw",String(JG_FONTS.ko.find(x=>x[0]===o.ko)[2]));}else{st.removeProperty("--jhk");st.removeProperty("--jhkw");}/* 굵기: 고른 폰트의 굵기 (한마디만 얇게 400) */
   if(ok("en",o.en)&&o.en!=="Anton"){jgFontLoad(o.en);st.setProperty("--jdisp",`"${o.en}",${ok("ko",o.ko)?`"${o.ko}",`:""}"Black Han Sans","Noto Sans KR",sans-serif`);}
   else if(ok("ko",o.ko)&&o.ko!=="Black Han Sans")st.setProperty("--jdisp",`"Anton","${o.ko}","Black Han Sans","Noto Sans KR",sans-serif`);else st.removeProperty("--jdisp");}
 function jgColors(f,over){jgFonts(f);const fd=(S.fixDocs||{})[typeof fixKey==="function"?fixKey(f):""]||{},c=over||fd.colors||{};

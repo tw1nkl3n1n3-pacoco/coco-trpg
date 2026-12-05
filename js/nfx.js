@@ -188,4 +188,8 @@ function bindNfHome(){nfScrollBind();setTimeout(()=>nfFitPh(),30);document.fonts
     window.addEventListener("hashchange",()=>{S.nfSrch=false;document.body.classList.remove("nfsrch-on");});}
   // 검색은 기본 테마와 같은 부품(.hsearch · 드롭다운 · Enter로 결과 · 사람 칩) · 결과만 넷플릭스 카드로
   document.querySelectorAll("[data-nfwho]").forEach(b=>b.onclick=()=>{S.homePerson=b.dataset.nfwho;S.homeQ="";S.homeQc="";render();window.scrollTo({top:0,behavior:"smooth"});});
-  document.querySelectorAll('.nfnav a[href^="#nfr-"]').forEach(a=>a.onclick=ev=>{ev.preventDefault();document.getElementById(a.getAttribute("href").slice(1))?.scrollIntoView({behavior:"smooth",block:"start"});});}
+  document.querySelectorAll('.nfnav a[href^="#nfr-"]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const id=a.getAttribute("href").slice(1);
+    // 검색·사람 결과를 보고 있으면 먼저 지우고 그 줄로 가요
+    if(S.homeQ||S.homeQc||S.homePerson){S.homeQ="";S.homeQc="";S.homePerson="";render();}
+    setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth",block:"start"}),30);});
+  {const lg=document.querySelector(".nfnav a.logo");if(lg)lg.onclick=ev=>{if(S.homeQ||S.homeQc||S.homePerson){ev.preventDefault();S.homeQ="";S.homeQc="";S.homePerson="";render();window.scrollTo(0,0);}};}}
