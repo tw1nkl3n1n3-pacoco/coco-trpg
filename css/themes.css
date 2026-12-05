@@ -2157,3 +2157,8 @@ html.nf-light body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc .ghost{colo
 body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc+.fxacc{margin-top:14px}
 /* 프로필 글: 낱말 중간에서 줄이 넘어가지 않게 (사람들/은 → 사람들은 통째로) */
 .nfmodal .info p,.nfmodal .info .etc,.nfmodal .info .rn,.nfmodal .info .cls,.nfmodal .info .tags{word-break:keep-all!important;overflow-wrap:break-word!important;line-break:strict}
+/* 프로필 글은 모두 같은 폭까지 (성격도 기타사항처럼) */
+.nfmodal p{max-width:none!important}
+/* 아래 비밀번호 칸: 위 '첫 화면' 줄과 같은 폭·같은 가운데 정렬 */
+body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc{max-width:1180px!important;margin:18px auto 0!important;box-sizing:border-box;width:auto}
+html.nf-light .nfx .nfend .jgbot{border-top-color:#e6e3dc!important}
