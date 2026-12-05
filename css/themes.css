@@ -1603,3 +1603,18 @@ body[data-theme] .nfgate .pwrow input::placeholder{color:#8c8c8c}
 /* 한마디: 전신 그림 위에 */
 .nfmodal .pic .say{left:0!important;right:auto!important;width:78%;max-width:none!important;text-align:center!important;padding:0 14px;box-sizing:border-box}
 .nfmodal .pic:not(.hasbust) .say{width:100%}
+/* 기타사항: 후기 쓰는 칸과 같은 편집기 (어두운 색) */
+.nfmodal .nfpfed .wed{border:1px solid #4d4d4d;border-radius:8px;background:#2a2a2a;overflow:visible}
+.nfmodal .nfpfed .wed:focus-within{border-color:#bbb}
+.nfmodal .nfpfed .wtb{background:#222!important;border-bottom:1px solid #3d3d3d!important;border-radius:8px 8px 0 0;top:0!important;position:relative!important}
+.nfmodal .nfpfed .wtb button{color:#e5e5e5!important}
+.nfmodal .nfpfed .wtb button:hover,.nfmodal .nfpfed .wtb button.on{background:rgba(255,255,255,.1)!important;border-color:#4d4d4d!important}
+.nfmodal .nfpfed .wtb .sep{background:#444}
+.nfmodal .nfpfed .wbody{min-height:180px;color:#f0f0f0;background:transparent}
+.nfmodal .nfpfed .wbody:empty::before{color:#8c8c8c}
+.nfmodal .nfpfed .wbody blockquote,.nfmodal .info .etc blockquote{border-left-color:#555;color:#bbb}
+.nfmodal .nfpfed .wbody a,.nfmodal .info .etc a{color:#8ab4ff}
+.nfmodal .nfpfed .wcolor,.nfmodal .nfpfed .emopop{background:#2a2a2a;border-color:#444;color:#eee}
+/* 기타사항 칸: 다른 항목처럼 */
+body[data-page] .nfmodal .nfpfed .jgpf .pfetc{background:none!important;padding:0!important;margin:4px 0 0!important}
+body[data-page] .nfmodal .nfpfed .jgpf .pfetc .fh b{color:#fff;font-size:14px}
