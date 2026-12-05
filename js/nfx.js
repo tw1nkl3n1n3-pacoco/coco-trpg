@@ -8,6 +8,16 @@ function nfStories(f,data){const out=[],seen=new Set();
       const fin=es.filter(e=>e.done||done).length;out.push({href:"#g-"+c.id,name:c.name,cv:(campCover(c,es)||{}).u||"",tag:cm?"캠프":`캠페인 · ${done?"완주":"진행 중"}`,sub:`${es.filter(e=>!e.gaiden).length}편${ds.length?" · "+jgDot(ds[0].slice(5))+(ds.length>1?" – "+jgDot(ds.at(-1).slice(5)):""):""}`,pg:es.length?Math.round(fin/es.length*100):0,k:ds[0]||""});}
     else{const d0=g.days[0]?.day||"",dl=g.last||d0;out.push({href:"#c-"+g.sc.id,name:g.sc.name,cv:(coverOf(g.sc)||{}).u||"",tag:"",sub:`${g.days.length}세션${d0?" · "+jgDot(d0.slice(5))+(dl&&dl!==d0?" – "+jgDot(dl.slice(5)):""):""}`,pg:g.sc.done||g.days.length?100:0,k:d0});}});
   return out;}
+// 들어오는 문: 비밀번호를 아직 안 넣은 사람 · 멤버는 누구인지 고르고 비밀번호, 외부인은 비밀번호 없이 둘러보기 (탭을 닫을 때까지 기억)
+function fxGuest(f){try{return (JSON.parse(sessionStorage.getItem("fxGuest")||"[]")).includes(fixKey(f));}catch(e){return !!(S.fxGuestMem||{})[fixKey(f)];}}
+function fxSetGuest(f){S.fxGuestMem=S.fxGuestMem||{};S.fxGuestMem[fixKey(f)]=1;try{const L=JSON.parse(sessionStorage.getItem("fxGuest")||"[]");if(!L.includes(fixKey(f)))L.push(fixKey(f));sessionStorage.setItem("fxGuest",JSON.stringify(L));}catch(e){}}
+function nfGateHTML(f,mem,pair,ban){const W=fixWord(f),ext=S.fxPick==="ext";
+  return `<div class="nfx nfgate">${ban?.u?`<div class="bg"><img src="${esc(ban.u)}" alt="" style="object-position:50% ${+ban.y>=0?ban.y:40}%"></div>`:""}
+    <div class="gcard"><div class="k">${esc(W)}${pair?"":` · ${mem.length}명`}</div><h1>${esc(f)}</h1>
+      ${pair?`<p>페어 비밀번호를 넣고 들어가요.</p>`:`<p>누구로 들어갈지 고르고 비밀번호를 넣어요.</p><div class="fxpk">${mem.map(m=>`<button type="button" class="${S.fxPick===m.n?"on":""}" data-fxpick="${esc(m.n)}" style="--c:${cssC(m.c)}">${m.q.icon?.u?`<img src="${esc(m.q.icon.u)}" alt="">`:"<i></i>"}<span><b>${esc(m.nm)}</b><small>${esc(m.n)}</small></span></button>`).join("")}<button type="button" class="ext${ext?" on":""}" data-fxpick="ext"><span><b>외부인</b><small>비밀번호 없이 둘러보기</small></span></button></div>`}
+      <form class="pwrow" id="jgunlock"${ext?" hidden":""}><input type="text" id="jgpw" placeholder="${esc(W)} 비밀번호" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="pri">들어가기</button></form>
+      ${ext?`<button type="button" class="pri gext" data-fxguest>둘러보기</button>`:pair?`<button type="button" class="ghost gext2" data-fxguest>외부인으로 둘러보기</button>`:""}
+      <div class="tip" id="jgmsg"></div></div></div>`;}
 function nfPageHTML(f){const pair=jgPair(f),d=jgDoc(f),fields=d.fields&&d.fields.length?d.fields:JG_F0,data=jgFixData(f),ban=d.banner,W=fixWord(f);
   const srcs=jgSrcs(f),items=galAll(srcs,1),postsH=S.db?galHTML(srcs,{newest:1,title:"포스트",en:"POSTS"}):"";
   const sys=(()=>{const c={};data.gs.forEach(g=>{const x=sysLabel(effSys(g.sc)||"");if(x)c[x]=(c[x]||0)+1;});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||"";})();
@@ -17,6 +27,7 @@ function nfPageHTML(f){const pair=jgPair(f),d=jgDoc(f),fields=d.fields&&d.fields
   const meta=[last?`<span class="new">최근 세션 ${esc(jgDot(last.slice(5)))}</span>`:"",data.days.length?`<span>${esc(jgDot(data.days[0]).slice(0,7))} –</span>`:"",sys?`<span class="bx">${esc(sys)}</span>`:"",`<span>이야기 ${data.stories}</span>`,`<span>세션 ${data.days.length}</span>`,data.days.length?`<span>함께한 날 ${jgDaysSince(data.days[0])}</span>`:""].join("");
   const line=pair?d.rel:d.tag;
   const right=`<div class="nfcast">${mem.map(m=>`<button type="button" data-nfprof="${esc(m.n)}" style="--c:${cssC(m.c)}">${m.q.icon?.u?`<img src="${esc(m.q.icon.u)}" alt="">`:`<i>${esc(m.nm.slice(0,1))}</i>`}<b>${esc(m.nm)}</b><small>${esc(m.n)}</small><em>프로필 ›</em></button>`).join("")}</div>`;
+  if(jgRO(f)&&!fxGuest(f))return nfGateHTML(f,mem,pair,ban);
   const st=nfStories(f,data);
   return `<div class="jgp nfx${pair?" pair":""}">
     <section class="nfhero">${ban?.u?`<img class="bg" src="${esc(ban.u)}" alt="" style="object-position:50% ${+ban.y>=0?+ban.y:40}%">`:`<div class="bg empty"></div>`}
@@ -43,15 +54,15 @@ function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fi
   document.querySelector(".nfmodal")?.remove();
   // 전신은 여러 장일 수 있어요 (cut + cuts) · 흉상·두상은 오른쪽에 같이
   const fulls=[q.cut,...(q.cuts||[])].filter(x=>x&&x.u),main=fulls[0]||q.bust||q.icon||null,dl=[q.age&&(/\D/.test(q.age)?q.age:q.age+"세"),q.ht&&(/\D/.test(q.ht)?q.ht:q.ht+"cm"),q.sex,q.mbti].filter(Boolean);
-  const side=[[q.bust,"흉상","bust"],[q.icon,"두상","face"]].filter(x=>x[0]&&x[0].u&&x[0]!==main);
+  const side=[[q.icon,"두상","face"]].filter(x=>x[0]&&x[0].u&&x[0]!==main);/* 흉상은 왼쪽 그림 아래에 크게 겹쳐요 */
   const el=document.createElement("div");el.className="nfmodal";el.style.setProperty("--c",m.c);
   el.innerHTML=`<div class="box" role="dialog" aria-label="${esc(m.nm)} 프로필"><button type="button" class="x" aria-label="닫기">✕</button>
-    <div class="pic${fulls.length?" cut":""}">${main?`<img src="${esc(main.u)}" alt="">`:`<i>${esc([...(m.nm||"?")][0])}</i>`}${fulls.length>1?`<div class="shots">${fulls.map((x,j)=>`<button type="button" class="${j?"":"on"}" data-shot="${j}" data-u="${esc(x.u)}" title="전신 ${j+1}"><img src="${esc(x.u)}" alt=""><span>전신 ${j+1}</span></button>`).join("")}</div>`:""}</div>
+    <div class="pic${fulls.length?" cut":""}${q.bust?.u&&main!==q.bust?" hasbust":""}">${main?`<img class="mainimg" src="${esc(main.u)}" alt="">`:`<i>${esc([...(m.nm||"?")][0])}</i>`}${q.say?`<div class="say">“ ${esc(q.say)} ”</div>`:""}${q.bust?.u&&main!==q.bust?`<img class="bustov" src="${esc(q.bust.u)}" alt="">`:""}${fulls.length>1?`<div class="shots">${fulls.map((x,j)=>`<button type="button" class="${j?"":"on"}" data-shot="${j}" data-u="${esc(x.u)}" title="전신 ${j+1}"><img src="${esc(x.u)}" alt=""><span>전신 ${j+1}</span></button>`).join("")}</div>`:""}</div>
     <div class="info">${side.length?`<div class="busts">${side.map(([x,lab,k])=>`<figure class="${k}"><img src="${esc(x.u)}" alt=""><figcaption>${lab}</figcaption></figure>`).join("")}</div>`:""}
       ${jgCanEdit(f)?`<button type="button" class="nfpfed-b" data-nfed>✎ 프로필 수정</button>`:""}<div class="tag">${esc(m.en||"")}</div><h2>${esc(m.nm)}</h2>${pfUseNm(q)&&(q.rn||q.ren)?`<div class="rn">${[q.rn,q.ren].filter(Boolean).map(esc).join(" · ")}</div>`:""}${(q.cls||[]).some(Boolean)?`<div class="cls">${q.cls.filter(Boolean).map(esc).join(" · ")}</div>`:""}
       <div class="meta">${dl.map(x=>`<span>${esc(x)}</span>`).join("")}${m.own?`<span class="own">플레이어 ${esc(m.own)}</span>`:""}</div>
       ${(q.tags||[]).length?`<div class="tags">${q.tags.slice(0,5).map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}
-      ${fields.filter(k=>(q.sec||{})[k]).map(k=>`<h4>${esc(k)}</h4><p>${esc(q.sec[k]).replace(/\n/g,"<br>")}</p>`).join("")}</div>
+      ${fields.filter(k=>(q.sec||{})[k]).map(k=>`<h4>${esc(k)}</h4><p>${esc(q.sec[k]).replace(/\n/g,"<br>")}</p>`).join("")}${q.etc?`<h4>기타사항</h4><div class="etc">${pfSafeHTML(q.etc)}</div>`:""}</div>
     </div>`;
   document.body.appendChild(el);document.body.classList.add("nfmodal-on");
   const close=()=>{el.remove();document.body.classList.remove("nfmodal-on");document.removeEventListener("keydown",esc_);};const esc_=e=>{if(e.key==="Escape")close();};
@@ -63,7 +74,7 @@ function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fi
     info.querySelector("[data-nfedx]").onclick=()=>{S.jgDraft=null;close();nfModalOpen(f,n);};
     info.querySelector("[data-nfeds]").onclick=async()=>{try{await jgSaveProf(f,D);toast("저장했어요");close();render();nfModalOpen(f,n);}catch(e){writeFail(e);}};};
   {const eb=el.querySelector("[data-nfed]");if(eb)eb.onclick=ev=>{ev.stopPropagation();edit();};}
-  el.onclick=e=>{const sb=e.target.closest("[data-shot]");if(sb){const im=el.querySelector(".pic>img");if(im)im.src=sb.dataset.u;el.querySelectorAll("[data-shot]").forEach(b=>b.classList.toggle("on",b===sb));return;}
+  el.onclick=e=>{const sb=e.target.closest("[data-shot]");if(sb){const im=el.querySelector(".pic>img.mainimg");if(im)im.src=sb.dataset.u;el.querySelectorAll("[data-shot]").forEach(b=>b.classList.toggle("on",b===sb));return;}
     if(e.target.closest(".x")||e.target===el&&!el.classList.contains("editing"))close();const b=e.target.closest("[data-nfp]");if(b){close();nfModalOpen(f,b.dataset.nfp);}};document.addEventListener("keydown",esc_);}
 function bindNfPage(f){if(jgPair(f))bindJgPage(f);else bindFxPage(f);
   nfFromToCap();
@@ -116,7 +127,7 @@ function nfHomeHTML(o){const all=o.all.filter(g=>g.sc),byLast=all.slice().sort((
   const topN=all.slice().sort((a,b)=>(b.days.length||b.sc.nDays||0)-(a.days.length||a.sc.nDays||0)).slice(0,5);
   const top5=topN.map((g,i)=>{const cv=coverOf(g.sc);return `<a class="nftop" href="#c-${esc(g.sc.id)}"><span class="n">${i+1}</span><span class="pt">${cv?`<img src="${esc(cv.u)}" alt="" loading="lazy">`:`<i class="g" style="${nfGrad(g.sc.name)}">${esc(g.sc.name)}</i>`}</span>${campOf(g.sc)?`<em>${esc(campOf(g.sc).name)}</em>`:""}</a>`;});
   const camps=S.camps.slice().sort((a,b)=>(campLast(b)||"").localeCompare(campLast(a)||"")).map(nfCCard);
-  const fixes=[...new Set(all.map(g=>fixOfScen(g.sc)).filter(Boolean))].map(f=>{const gs=all.filter(g=>fixOfScen(g.sc)===f),lg=gs.slice().sort((a,b)=>(b.last||"").localeCompare(a.last||""))[0],cv=lg&&coverOf(lg.sc),n=fixPeopleList(f).filter(p=>!/^(GM|KP|DM|수호자|키퍼)$/i.test(p.n)).length;
+  const fixes=[...new Set(all.map(g=>fixOfScen(g.sc)).filter(Boolean))].map(f=>{const gs=all.filter(g=>fixOfScen(g.sc)===f),lg=gs.slice().sort((a,b)=>(b.last||"").localeCompare(a.last||""))[0],cv=lg&&coverOf(lg.sc),n=nfMem(f).length;/* 캐릭터 없이 GM·DM만 본 사람은 빼고 세요 */
     return {k:lg?.last||"",h:`<a class="nfcd" href="${esc(fixHref(f))}">${cv?`<img src="${esc(cv.u)}" alt="" loading="lazy">`:`<span class="ph g" style="${nfGrad(f)}"><i>${esc(f)}</i></span>`}<span class="tp">${esc(fixWord(f))}${fixWord(f)==="페어"?"":` · ${n}명`}</span><b>${esc(f)}</b><small>이야기 ${gs.length}</small></a>`};}).sort((a,b)=>b.k.localeCompare(a.k)).map(x=>x.h);
   const sysm={};all.forEach(g=>{const s=effSys(g.sc)?sysLabel(effSys(g.sc)):"기타";(sysm[s]=sysm[s]||[]).push(g);});
   const sysRows=Object.entries(sysm).sort((a,b)=>b[1].length-a[1].length).map(([s,gs])=>nfRow(esc(s),gs.sort((a,b)=>(b.last||"").localeCompare(a.last||"")).map(g=>nfGCard(g)),{sub:`${gs.length}`})).join("");

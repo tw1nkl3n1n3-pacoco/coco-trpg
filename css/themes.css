@@ -1567,3 +1567,39 @@ body[data-theme] .schero-t h2.lt,body[data-theme] .sc-top h2.lt,.schero h2.lt,.s
 body[data-page] .nfmodal .nfpfed .jgpf .pff .f3 input{background:#333!important;border:1px solid #4d4d4d!important;color:#fff!important;border-radius:4px!important;padding:9px 11px!important;font-size:14px!important}
 body[data-page] .nfmodal .nfpfed .jgpf .pfchk{color:#e5e5e5}
 .nfmodal .cls{margin-top:6px;font-size:14px;font-weight:700;color:var(--c,#e5e5e5);letter-spacing:.01em}
+/* 페어·고정탁 들어오는 문 */
+.nfgate{position:relative;min-height:calc(100vh - 70px);display:grid;place-items:center;padding:40px 16px;overflow:hidden}
+.nfgate .bg{position:absolute;inset:0}.nfgate .bg img{width:100%;height:100%;object-fit:cover;filter:blur(6px) brightness(.45);transform:scale(1.06)}
+.nfgate .gcard{position:relative;width:min(520px,100%);background:rgba(20,20,20,.86);border:1px solid #2c2c2c;border-radius:12px;padding:30px 28px;color:#e5e5e5;backdrop-filter:blur(6px)}
+.nfgate .k{font-size:13px;font-weight:800;letter-spacing:.2em;color:#e50914}
+.nfgate h1{font-size:clamp(34px,7vw,52px);font-weight:900;margin:6px 0 4px;color:#fff;letter-spacing:-.02em}
+.nfgate p{color:#a3a3a3;margin:0 0 16px;font-size:14px}
+.nfgate .fxpk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.nfgate .fxpk button{display:flex;align-items:center;gap:10px;text-align:left;background:#232323;border:2px solid transparent;border-radius:8px;padding:8px 10px;color:#e5e5e5;cursor:pointer}
+.nfgate .fxpk button img,.nfgate .fxpk button i{width:36px;height:36px;border-radius:50%;flex:none;object-fit:cover;background:var(--c,#444);box-shadow:0 0 0 2px var(--c,#444)}
+.nfgate .fxpk button b{display:block;font-size:14px;line-height:1.2}.nfgate .fxpk button small{display:block;font-size:11.5px;color:#9a9a9a}
+.nfgate .fxpk button.on{border-color:#fff;background:#2e2e2e}.nfgate .fxpk button.ext{border-style:dashed;border-color:#444}.nfgate .fxpk button.ext.on{border-style:solid;border-color:#fff}
+.nfgate .pwrow{display:flex;gap:8px}.nfgate .pwrow input{flex:1;background:#333;border:1px solid #4d4d4d;color:#fff;border-radius:6px;padding:11px 12px;font-size:15px}
+.nfgate .pri{background:#e50914!important;color:#fff!important;border:0!important;border-radius:6px!important;padding:11px 20px;font-weight:800;cursor:pointer}
+.nfgate .gext{width:100%}.nfgate .gext2{margin-top:10px;background:none;border:0;color:#a3a3a3;text-decoration:underline;cursor:pointer}
+/* 프로필 창: 흉상은 왼쪽 그림 오른쪽 아래에 크게 겹치고, 한마디는 오른쪽 위에 */
+.nfmodal .pic.hasbust img.mainimg{object-position:30% 100%!important;width:78%!important}
+.nfmodal .pic img.bustov{position:absolute!important;inset:auto 0 0 auto!important;width:58%!important;height:auto!important;max-height:62%;object-fit:contain!important;object-position:100% 100%!important;padding:0!important;z-index:2;filter:drop-shadow(0 6px 18px rgba(0,0,0,.35))}
+.nfmodal .pic .say{position:absolute;z-index:3;top:clamp(20px,6%,48px);right:clamp(14px,5%,40px);max-width:70%;text-align:right;color:#fff;font:500 clamp(18px,2.2vw,30px)/1.35 "Noto Sans KR",sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.45);word-break:keep-all}
+.nfmodal .info .etc{font-size:14.5px;line-height:1.75;color:#d2d2d2}.nfmodal .info .etc img{max-width:100%;border-radius:6px;margin:6px 0;display:block}
+/* 기타사항 에디터 */
+.jgpf .pfetc{margin-top:14px}.jgpf .pfetc .fh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.jgpf .pfetc .etb{display:flex;gap:4px}.jgpf .pfetc .etb button,.jgpf .pfetc .etb label{min-width:30px;height:28px;display:grid;place-items:center;border:1px solid #4d4d4d;border-radius:4px;background:#2a2a2a;color:#e5e5e5;cursor:pointer;font-size:13px;padding:0 6px}
+.jgpf .etced{min-height:110px;background:#333;border:1px solid #4d4d4d;border-radius:4px;padding:10px 12px;color:#fff;font-size:14px;line-height:1.7;outline:none}
+.jgpf .etced:focus{border-color:#fff}.jgpf .etced img{max-width:100%;border-radius:4px;display:block;margin:6px 0}
+body[data-page] .nfmodal .nfpfed .jgpf .pfetc{background:#1f1f1f;border-radius:8px;padding:14px}
+.jgpf .pff .f1.say{margin-top:8px}.jgpf .pff .f1.say span{display:flex;flex-direction:column;gap:3px;font-size:12px}.jgpf .pff .f1.say input{width:100%}
+body[data-theme] .nfgate .fxpk button{background:#262626!important;border:2px solid #333!important;border-radius:8px!important;padding:8px 10px!important;color:#e5e5e5!important;box-shadow:none!important}
+body[data-theme] .nfgate .fxpk button.on{border-color:#fff!important;background:#333!important}
+body[data-theme] .nfgate .fxpk button.ext{border-style:dashed!important;border-color:#555!important}
+body[data-theme] .nfgate .fxpk button.ext.on{border-style:solid!important;border-color:#fff!important}
+body[data-theme] .nfgate .pwrow input{background:#333!important;border:1px solid #4d4d4d!important;color:#fff!important;border-radius:6px!important}
+body[data-theme] .nfgate .pwrow input::placeholder{color:#8c8c8c}
+/* 한마디: 전신 그림 위에 */
+.nfmodal .pic .say{left:0!important;right:auto!important;width:78%;max-width:none!important;text-align:center!important;padding:0 14px;box-sizing:border-box}
+.nfmodal .pic:not(.hasbust) .say{width:100%}

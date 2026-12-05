@@ -5,6 +5,12 @@ const JG_F0=["외모","성격"];
 function jgDoc(f){const fk=fixKey(f);fixDocWatch(fk);return S.fixDocs[fk]||{};}
 // A·B: 저장된 오너 순서, 없으면 사람 목록 순서
 // 이명 사용(useNm): 끄면 본명이 메인 이름 · 예전 프로필(값 없음)은 이명이 있으면 이명 사용으로 봐요
+// 기타사항(에디터) 글: 굵게·기울임·밑줄·줄바꿈·그림만 남겨요 (그림은 우리 저장소·data 그림만)
+function pfSafeHTML(h){const t=document.createElement("template");t.innerHTML=String(h||"");const ok=new Set(["B","STRONG","I","EM","U","BR","P","DIV","IMG","SPAN"]);
+  const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===1){if(!ok.has(c.tagName)){c.replaceWith(...c.childNodes);walk(n);return;}
+    [...c.attributes].forEach(a=>{if(!(c.tagName==="IMG"&&a.name==="src"))c.removeAttribute(a.name);});
+    if(c.tagName==="IMG"&&!/^(https:\/\/firebasestorage\.googleapis\.com\/|data:image\/(png|jpe?g|gif|webp);)/.test(c.getAttribute("src")||""))c.remove();else walk(c);}else if(c.nodeType!==3)c.remove();});};
+  walk(t.content);return t.innerHTML;}
 function pfUseNm(q){return !!(q&&q.nm)&&q.useNm!==false;}
 function pfMain(q,fb){q=q||{};return pfUseNm(q)?q.nm:(q.rn||q.nm||fb);}
 function pfMainEn(q,fb){q=q||{};return pfUseNm(q)?(q.en||q.nm||fb):(q.ren||q.rn||q.en||fb);}
@@ -129,8 +135,9 @@ function fxPageHTML(f){const d=jgDoc(f),M=fxMembers(f),fields=d.fields&&d.fields
 function bindFxPage(f){bindJgPage(f);
   document.querySelectorAll("[data-fxmem]").forEach(c=>c.onclick=()=>{S.fxMem=S.fxMem===c.dataset.fxmem?null:c.dataset.fxmem;render();});
   document.querySelectorAll("[data-fxgo]").forEach(b=>b.onclick=()=>{S.fxMem=b.dataset.fxgo;render();document.getElementById("fxm-"+b.dataset.fxgo)?.scrollIntoView({block:"center",behavior:"smooth"});});
-  document.querySelectorAll(".fxpk [data-fxpick]").forEach(b=>b.onclick=()=>{S.fxPick=b.dataset.fxpick;document.querySelectorAll(".fxpk button").forEach(x=>x.classList.toggle("on",x===b));});
-  {const u=$("#jgunlock");if(u)u.onsubmit=ev=>{ev.preventDefault();if(!S.fxPick){toast("누구로 들어갈지 먼저 골라 주세요");return;}fixUnlock(f,$("#jgpw").value.trim(),$("#jgmsg"));};}}
+  document.querySelectorAll(".fxpk [data-fxpick]").forEach(b=>b.onclick=()=>{const was=S.fxPick;S.fxPick=b.dataset.fxpick;if(document.querySelector(".nfgate")&&(was==="ext")!==(S.fxPick==="ext")){render();return;}document.querySelectorAll(".fxpk button").forEach(x=>x.classList.toggle("on",x===b));$("#jgpw")?.focus();});
+  document.querySelectorAll("[data-fxguest]").forEach(b=>b.onclick=()=>{fxSetGuest(f);S.fxPick=null;render();window.scrollTo(0,0);});
+  {const u=$("#jgunlock");if(u)u.onsubmit=ev=>{ev.preventDefault();if(S.fxPick==="ext"){fxSetGuest(f);S.fxPick=null;render();return;}if(!S.fxPick){toast("누구로 들어갈지 먼저 골라 주세요");return;}fixUnlock(f,$("#jgpw").value.trim(),$("#jgmsg"));};}}
 // fixes 문서에 합쳐 쓰고 화면 쪽 사본도 맞추기
 async function jgPut(f,upd){const fk=fixKey(f);if(!S.authUser)await S.auth.signInAnonymously();await S.db.doc("fixes/"+fk).set(upd,{merge:true});S.fixDocs[fk]={...(S.fixDocs[fk]||{}),...upd};}
 // ---------- 페어 수정 (주인) ----------
@@ -151,8 +158,11 @@ function jgPfHTML(f,D,key,s){const pair=jgPair(f),P=fixPeopleList(f),ppl=P.map(p
       <div class="f2"><span>본명<input data-jgp="${key}.rn" value="${v("rn")}"></span><span>본명 영문<input data-jgp="${key}.ren" value="${v("ren")}"></span></div>
       ${pair?"":`<div class="f1"><span>멤버 색 <small>· 세션 로그·타임라인 색</small><label class="mcol"><input type="color" data-jgmc="${esc(key)}" value="${esc((D.colors||{})["m:"+key]||(pp?fixC(pp.c):"#888888"))}"><code>${esc(((D.colors||{})["m:"+key]||(pp?fixC(pp.c):"")).toUpperCase())}</code></label></span></div>`}<div class="f4"><span>나이<input data-jgp="${key}.age" value="${v("age")}"></span><span>키<input data-jgp="${key}.ht" value="${v("ht")}"></span><span>성별<input data-jgp="${key}.sex" value="${v("sex")}"></span><span>MBTI<input data-jgp="${key}.mbti" value="${v("mbti")}"></span></div>
       <div class="f3">${[0,1,2].map(j=>`<span>클래스${j+1}<input data-jgcls="${esc(key)}|${j}" value="${esc((q.cls||[])[j]||"")}"></span>`).join("")}</div>
+      <div class="f1 say"><span>한마디<input data-jgp="${key}.say" value="${v("say")}" placeholder="프로필 그림 위에 크게 들어가요"></span></div>
 </div></div>
     <div class="pfs">${D.fields.map((k,i)=>`<div><div class="fh"><b>${esc(k)}</b>${D.fields.length>1?`<button type="button" data-jgfdel="${i}" title="이 항목 지우기 (모두)">✕</button>`:""}</div><textarea rows="3" data-jgsec="${key}|${esc(k)}">${esc((q.sec||{})[k]||"")}</textarea></div>`).join("")}
+      <div class="pfetc"><div class="fh"><b>기타사항</b><span class="etb"><button type="button" data-etc="bold" title="굵게"><b>B</b></button><button type="button" data-etc="italic" title="기울임"><i>I</i></button><label title="그림 넣기">🖼<input type="file" accept="image/*" hidden data-etcimg="${esc(key)}"></label></span></div>
+        <div class="etced" contenteditable="true" data-etced="${esc(key)}">${pfSafeHTML(q.etc||"")}</div></div>
       <div class="addf"><input id="jgfnew-${key}" placeholder="새 항목 이름 (예: 능력)"><button type="button" data-jgfadd="${key}">＋ 항목 더하기</button><small>${pair?"양쪽에":"모든 멤버에"} 같이 생겨요</small></div></div></div>`;}
 function jgEditHTML(f){const D=jgDraft(f),pair=jgPair(f),[A,B]=jgSides(f),c=D.colors||{},W=fixWord(f),P=fixPeopleList(f);
   const cv=(k,def,lb)=>`<label class="jgsw"><input type="color" data-jgc="${k}" value="${esc(c[k]||def)}"><b>${lb}</b><code>${esc((c[k]||def).toUpperCase())}</code></label>`;
@@ -173,6 +183,10 @@ async function jgUpImg(f,file){const fk=fixKey(f);if(!S.authUser)await S.auth.si
 function bindJgPf(f,box,D,rr){
   const setPath=(path,val)=>{const [k,fld]=path.split(".");D.prof[k]=D.prof[k]||{};if(val)D.prof[k][fld]=val;else delete D.prof[k][fld];};
   box.querySelectorAll("[data-jgp]").forEach(i=>i.oninput=i.onchange=()=>setPath(i.dataset.jgp,i.value.trim()));
+  box.querySelectorAll("[data-etced]").forEach(ed=>{const k=ed.dataset.etced;ed.oninput=()=>{D.prof[k]=D.prof[k]||{};const h=pfSafeHTML(ed.innerHTML);if(ed.textContent.trim()||/<img/i.test(h))D.prof[k].etc=h;else delete D.prof[k].etc;};
+    ed.onpaste=e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData("text/plain");document.execCommand("insertText",false,t);};});
+  box.querySelectorAll("[data-etc]").forEach(b=>b.onmousedown=e=>{e.preventDefault();document.execCommand(b.dataset.etc);b.closest(".pfetc").querySelector("[data-etced]").dispatchEvent(new Event("input"));});
+  box.querySelectorAll("[data-etcimg]").forEach(inp=>inp.onchange=async()=>{const file=inp.files[0];if(!file)return;const ed=inp.closest(".pfetc").querySelector("[data-etced]");try{toast("올리는 중…",1500);const r=await jgUpImg(f,file);ed.focus();document.execCommand("insertHTML",false,`<img src="${esc(r.o||r.u)}">`);ed.dispatchEvent(new Event("input"));}catch(e){writeFail(e);}inp.value="";});
   box.querySelectorAll("[data-jgnm]").forEach(i=>i.onchange=()=>{const k=i.dataset.jgnm;D.prof[k]=D.prof[k]||{};D.prof[k].useNm=i.checked;});
   box.querySelectorAll("[data-jgcls]").forEach(i=>i.oninput=()=>{const [k,j]=i.dataset.jgcls.split("|");D.prof[k]=D.prof[k]||{};const a=(D.prof[k].cls||["","",""]).slice();while(a.length<3)a.push("");a[+j]=i.value.trim();D.prof[k].cls=a;if(!a.some(Boolean))delete D.prof[k].cls;});
   box.querySelectorAll("[data-jgmc]").forEach(i=>i.oninput=()=>{D.colors={...(D.colors||{}),["m:"+i.dataset.jgmc]:i.value};const c=i.nextElementSibling;if(c)c.textContent=i.value.toUpperCase();i.closest(".jgpf")?.style.setProperty("--c",i.value);});
@@ -246,6 +260,7 @@ function bindJgPage(f){
   document.querySelectorAll(".jgtl [data-gal]").forEach(x=>x.onclick=ev=>{ev.preventDefault();galOpenAt(x.dataset.gal);});
   if(S.db)bindGal(jgSrcs(f));
   {const u=$("#jgunlock");if(u)u.onsubmit=ev=>{ev.preventDefault();fixUnlock(f,$("#jgpw").value.trim(),$("#jgmsg"));};}
+  document.querySelectorAll("[data-fxguest]").forEach(b=>b.onclick=()=>{fxSetGuest(f);render();window.scrollTo(0,0);});
   bindFixAcc(f);
 }
 // 바탕색 밝기에 맞춰 글자색
