@@ -1561,7 +1561,8 @@ body[data-theme] .schero-t h2.lt,body[data-theme] .sc-top h2.lt,.schero h2.lt,.s
 .nftop .pt i.g{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:15px;font-weight:900;text-shadow:0 1px 8px rgba(0,0,0,.25);word-break:keep-all}
 
 /* 프로필: 이명 사용 · 클래스 */
-.jgpf .pfchk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:0 0 10px;cursor:pointer}.jgpf .pfchk small{font-weight:500;opacity:.6}
+.jgpf .pfchk,body[data-page] .nfmodal .nfpfed .jgpf .pff .pfchk{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;font-weight:700;margin:0 0 12px;cursor:pointer;white-space:nowrap}
+.jgpf .pfchk input,body[data-page] .nfmodal .nfpfed .jgpf .pff .pfchk input{width:16px!important;height:16px;flex:none;margin:0;padding:0!important;accent-color:#e50914}.jgpf .pfchk small{font-weight:500;opacity:.6}
 .jgpf .pff .f3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.jgpf .pff .f3 span{display:flex;flex-direction:column;gap:3px;font-size:12px}
 body[data-page] .nfmodal .nfpfed .jgpf .pff .f3 input{background:#333!important;border:1px solid #4d4d4d!important;color:#fff!important;border-radius:4px!important;padding:9px 11px!important;font-size:14px!important}
 body[data-page] .nfmodal .nfpfed .jgpf .pfchk{color:#e5e5e5}
