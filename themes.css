@@ -1912,7 +1912,6 @@ html.nf-light .nfsearchw .hq-foot,html.nf-light .nfsearchw .hq-none{color:#7a767
 html.nf-light .nfsearchw .hq-more{color:#5c5852!important}
 html.nf-light .nfcd .cmn{color:#141414!important;background:rgba(245,244,241,0.70)!important}
 html.nf-light .nftop em{color:#7a7670!important}
-html.nf-light .nftop .pt i{background:linear-gradient(160deg,#f8d4d6,#ffffff 60%)!important}
 html.nf-light body.nfskin .dexp,html.nf-light body.nfskin .dexp.all{color:#141414!important;border-color:#eeece6!important}
 html.nf-light body.nfskin .dexp:hover{background:#ffffff!important}
 html.nf-light body.nfskin code.pw{background:#f5f4f1!important;color:#141414!important;border:1px solid #eeece6!important}
@@ -1971,7 +1970,6 @@ html.nf-light:has(body.nfskin),html.nf-light body.nfskin .nfsrch,html.nf-light b
 html.nf-light body.nfskin .lnk{color:#5c5852!important}
 html.nf-light body.nfskin .lnk:hover{color:#141414!important}
 html.nf-light body.nfskin .cc.mine .av::after,html.nf-light body.nfskin .lkc.mine .pl::after{background:#23943f!important;color:#7a7670!important}
-html.nf-light .nftop .pt i.g{color:#141414!important;text-shadow:0 1px 8px rgba(0,0,0,0.09)!important}
 html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pff .pfchk input{accent-color:#e50914!important}
 html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pff .f3 input{background:#eeece6!important;border:1px solid #e6e3dc!important;color:#141414!important}
 html.nf-light body[data-page] .nfmodal .nfpfed .jgpf .pfchk{color:#141414!important}
