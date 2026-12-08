@@ -2123,3 +2123,4 @@ body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc+.fxacc{margin-top:14px}
 /* 아래 비밀번호 칸: 위 '첫 화면' 줄과 같은 폭·같은 가운데 정렬 */
 body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc{max-width:1180px!important;margin:18px auto 0!important;box-sizing:border-box;width:auto}
 html.nf-light .nfx .nfend .jgbot{border-top-color:#e6e3dc!important}
+body[data-theme=jg] .cphero .k .fx{background:rgba(255,255,255,.14);color:#fff}
