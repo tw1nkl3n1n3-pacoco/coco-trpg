@@ -379,9 +379,17 @@ function bindWed(root,scid){
     p.innerHTML=`<b>누가 말했나요?</b>${cast.length?`<div class="row">${cast.map((x,i)=>`<button type="button" data-i="${i}" style="--c:${esc(x.c)}">${x.av?`<img src="${esc(x.av)}" alt="">`:`<i>${esc([...x.n][0]||"?")}</i>`}<span>${esc(x.n)}</span></button>`).join("")}</div>`:""}
       <form class="etc"><input placeholder="그 외 인물 이름 (예: 마담 프레오나)" maxlength="20"><button>넣기</button></form><button type="button" class="plain">그냥 인용</button>`;
     root.appendChild(p);p.onmousedown=ev=>{if(!ev.target.closest("input"))ev.preventDefault();};
-    const put=(lead,c)=>{const sel=saved&&!saved.collapsed?saved.toString():"";p.remove();
-      ins(`<blockquote class="say"${c?` data-c="${esc(c)}" style="--c:${esc(c)}"`:""}><span class="sl" contenteditable="false">${lead}</span><span class="sq">${sel?esc(sel):"&#8203;"}</span></blockquote><div><br></div>`);
-      const qs=body.querySelectorAll("blockquote.say .sq"),q=[...qs].find(x=>x.textContent==="\u200b")||qs[qs.length-1];if(q){const r=document.createRange();r.selectNodeContents(q);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r);keep();}};
+    const put=(lead,c)=>{const sel=saved&&!saved.collapsed?saved.toString():"";p.remove();back();
+      if(sel&&saved){saved.deleteContents();}
+      const t=document.createElement("template");t.innerHTML=`<blockquote class="say"${c?` data-c="${esc(c)}" style="--c:${esc(c)}"`:""}><span class="sl" contenteditable="false">${lead}</span><span class="sq"></span></blockquote>`;
+      const bq=t.content.firstChild,sq=bq.querySelector(".sq"),tx=document.createTextNode(sel||"\u200b");sq.appendChild(tx);
+      // 커서가 있는 줄 바로 다음에 넣어요 (빈 줄이면 그 자리에)
+      const g=getSelection();let n=g.rangeCount?g.getRangeAt(0).startContainer:null,top=null;
+      if(n===body)top=body.childNodes[Math.max(0,g.getRangeAt(0).startOffset-1)]||null;else{while(n&&n.parentNode!==body)n=n.parentNode;top=n;}
+      if(top&&top.nodeType===1&&!top.textContent.replace(/\u200b/g,"").trim()&&!top.querySelector("img"))top.replaceWith(bq);
+      else if(top)top.after(bq);else body.appendChild(bq);
+      if(!bq.nextSibling||bq.nextSibling.nodeName==="BLOCKQUOTE"){const d=document.createElement("div");d.innerHTML="<br>";bq.after(d);}
+      const r=document.createRange();r.setStart(tx,tx.length);r.collapse(true);g.removeAllRanges();g.addRange(r);keep();body.dispatchEvent(new Event("input"));};
     p.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const x=cast[+b.dataset.i];put(x.av?`<img class="sav" src="${esc(x.av)}" alt="">`:`<b class="snm">${esc(x.n)}</b>`,x.c);});
     p.querySelector(".etc").onsubmit=ev=>{ev.preventDefault();const v=p.querySelector(".etc input").value.trim().slice(0,20);if(v)put(`<b class="snm">${esc(v)}</b>`,"");};
     p.querySelector(".plain").onclick=()=>{p.remove();cmd("formatBlock","blockquote");};
