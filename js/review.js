@@ -358,7 +358,7 @@ function wedCast(scid){const sc=scenById(scid);if(!sc)return [];const gk=gmKey(s
 function bindWed(root,scid){
   const body=root.querySelector(".wbody"),file=root.querySelector(".wfile");
   let saved=null;const keep=()=>{const s=getSelection();if(s.rangeCount&&body.contains(s.anchorNode))saved=s.getRangeAt(0).cloneRange();};
-  const back=()=>{body.focus();if(saved){const s=getSelection();s.removeAllRanges();s.addRange(saved);}};
+  const back=()=>{const y=scrollY,t=body.scrollTop;body.focus({preventScroll:true});if(scrollY!==y)scrollTo(scrollX,y);body.scrollTop=t;if(saved){const s=getSelection();s.removeAllRanges();s.addRange(saved);}};
   body.addEventListener("keyup",keep);body.addEventListener("mouseup",keep);body.addEventListener("input",keep);
   const ins=html=>{back();document.execCommand("insertHTML",false,html);keep();};
   const cmd=(c,v)=>{back();document.execCommand(c,false,v);keep();sync();};
@@ -399,7 +399,7 @@ function bindWed(root,scid){
       if(top&&top.nodeType===1&&!top.textContent.replace(/\u200b/g,"").trim()&&!top.querySelector("img"))top.replaceWith(bq);
       else if(top)top.after(bq);else body.appendChild(bq);
       if(!bq.nextSibling||bq.nextSibling.nodeName==="BLOCKQUOTE"){const d=document.createElement("div");d.innerHTML="<br>";bq.after(d);}
-      const r=document.createRange();r.setStart(tx,tx.length);r.collapse(true);g.removeAllRanges();g.addRange(r);keep();body.dispatchEvent(new Event("input"));};
+      const y0=scrollY,t0=body.scrollTop;const r=document.createRange();r.setStart(tx,tx.length);r.collapse(true);g.removeAllRanges();g.addRange(r);keep();body.dispatchEvent(new Event("input"));scrollTo(scrollX,y0);body.scrollTop=t0;bq.scrollIntoView({block:"nearest"});};
     p.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const x=cast[+b.dataset.i];put(x.av?`<img class="sav" src="${esc(x.av)}" alt="">`:`<b class="snm">${esc(x.n)}</b>`,x.c);});
     p.querySelector(".etc").onsubmit=ev=>{ev.preventDefault();const v=p.querySelector(".etc input").value.trim().slice(0,20);if(v)put(`<b class="snm">${esc(v)}</b>`,"");};
     p.querySelector(".plain").onclick=()=>{p.remove();cmd("formatBlock","blockquote");};
@@ -416,7 +416,7 @@ function bindWed(root,scid){
     p.onmousedown=ev=>ev.preventDefault();
     p.onclick=async ev=>{const b=ev.target.closest("[data-z]");if(!b)return;const z=b.dataset.z;
       if(/^[sml]$/.test(z)){f.classList.remove("s","m","l");f.classList.add(z);}
-      else if(z==="cap"){let c=f.querySelector("figcaption");if(!c){c=document.createElement("figcaption");f.appendChild(c);}const r=document.createRange();r.selectNodeContents(c);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r);body.focus();}
+      else if(z==="cap"){let c=f.querySelector("figcaption");if(!c){c=document.createElement("figcaption");f.appendChild(c);}const r=document.createRange();r.selectNodeContents(c);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r);body.focus({preventScroll:true});}
       else if(z==="x"){if(two){img.remove();const left=f.querySelector("img.pic");f.classList.remove("two");f.classList.add("m");const pr=f.querySelector(".pr");if(pr&&left)pr.replaceWith(left);}else f.remove();}
       else if(z==="two"){if(two){const ims=[...f.querySelectorAll("img.pic")],cap=f.querySelector("figcaption");const a=document.createElement("figure");a.className="pf m";a.appendChild(ims[0]);a.appendChild(cap||document.createElement("figcaption"));const bb=document.createElement("figure");bb.className="pf m";if(ims[1]){bb.appendChild(ims[1]);bb.appendChild(document.createElement("figcaption"));}f.replaceWith(a);if(ims[1])a.after(bb);}
         else{// 바로 뒤 그림과 묶어요 · 없으면 새 그림을 골라요
