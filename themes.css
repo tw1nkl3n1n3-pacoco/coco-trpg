@@ -1690,9 +1690,6 @@ html.nf-light .nfx .nfposts .galg figcaption .t{color:#141414!important}
 html.nf-light .nfx .nfposts .galg figcaption .m{color:#141414!important}
 html.nf-light .nfx .nfposts .galg figcaption .c{color:#141414!important}
 html.nf-light .nfx .nfposts .galg .gk{color:color-mix(in srgb,var(--jacc) 8%,#7a7670)!important}
-html.nf-light .nfx .nfposts .galg .txtc{background:#eeece6!important;color:#141414!important}
-html.nf-light .nfx .nfposts .galg .txtc b{color:#141414!important}
-html.nf-light .nfx .nfposts .galg .txtc p{color:#5c5852!important}
 html.nf-light .nfx .nftl .jgsec>h4{color:#141414!important}
 html.nf-light .nfx .nfcards,html.nf-light .nfx .nfposts .galg{scrollbar-color:#cfcac0 transparent!important}
 html.nf-light .nfx .nfcards::-webkit-scrollbar-thumb,html.nf-light .nfx .nfposts .galg::-webkit-scrollbar-thumb{background:#cfcac0!important}
@@ -1709,8 +1706,6 @@ html.nf-light .nfx .nftl .t small{color:#7a7670!important}
 html.nf-light .nfx .nftl .t a:hover{color:#141414!important}
 html.nf-light .nfx .nftl .t .cp{color:#5c5852!important;border:1px solid #e6e3dc!important}
 html.nf-light .nfx .nftl .note{color:#5c5852!important}
-html.nf-light .nfx .nftl .tcard{background:#ffffff!important;color:#141414!important}
-html.nf-light .nfx .nftl .tcard b{color:#141414!important}
 html.nf-light .nfx .nftl .fold button{border:1px solid #eeece6!important;color:#5c5852!important;background:#ffffff!important}
 html.nf-light .nfx .nftl .jgtabs{border:1px solid #e6e3dc!important}
 html.nf-light .nfx .nftl .jgtabs button{background:#ffffff!important;color:#5c5852!important}
@@ -1808,40 +1803,6 @@ html.nf-light .nfsite .nfcd .tp{background:rgba(245,244,241,0.65)!important;colo
 html.nf-light .nfsite .nfcd .tp.r{background:#e50914!important;color:#fff!important}
 html.nf-light .nfsite .nfcd .pg i{background:#e50914!important}
 html.nf-light body[data-theme=nf] .sys[data-th]{color:#141414!important;border:1px solid #7a7670!important}
-html.nf-light body[data-theme=nf] #log{background:#141414!important;box-shadow:0 8px 30px rgba(0,0,0,0.14)!important;--bg:#141414!important;--panel:#141414!important;--panel2:#141414!important;--line:#141414!important;--ink:#ffffff!important;--dim:#e6e3dc!important;--faint:#7a7670!important;--sel:#141414!important;--play:#141414!important;color:#ffffff!important}
-html.nf-light body[data-theme=nf] #log .row:hover{background:#141414!important}
-html.nf-light body[data-theme=nf] #log .row.sel{background:#141414!important;border-color:#b3192b!important}
-html.nf-light body[data-theme=nf] #log .tx{color:#7a7670!important}
-html.nf-light body[data-theme=nf] #log .row.gm .tx{color:#7a7670!important}
-html.nf-light body[data-theme=nf] #log .who{color:color-mix(in srgb,var(--c) 78%,#7a7670)!important}
-html.nf-light body[data-theme=nf] #log .row.gm .who{color:#7a7670!important}
-html.nf-light body[data-theme=nf] #log .who small,html.nf-light body[data-theme=nf] #log .ts{color:#7a7670!important}
-html.nf-light body[data-theme=nf] #log .row.sec .tx{color:#7a7670!important}
-html.nf-light body[data-theme=nf] #log .row.sec.l1 .tx{border-bottom-color:#141414!important}
-html.nf-light body[data-theme=nf] #log .row.sec.l3 .tx{color:#7a7670!important}
-html.nf-light body[data-theme=nf] #log .row.note .tx{color:#7a7670!important}
-html.nf-light body[data-theme=nf] #log .row.dice .tx{background:#141414!important;color:#ffffff!important;border-color:#141414!important}
-html.nf-light body[data-theme=nf] #log .row.dice .dw{color:#7a7670!important}
-html.nf-light body[data-theme=nf] #log .row.dice .dl{color:#7a7670!important}
-html.nf-light body[data-theme=nf] #log .row.dice .dr{color:#128a3e!important}
-html.nf-light body[data-theme=nf] #log .dres.success{background:#128a3e!important;color:#fff!important}
-html.nf-light body[data-theme=nf] #log .dres.failure{background:#141414!important;color:#ffffff!important}
-html.nf-light body[data-theme=nf] #log .dres.fumble{background:#141414!important;color:#c40812!important;box-shadow:inset 0 0 0 1px rgba(196,8,18,0.35)!important}
-html.nf-light body[data-theme=nf] #log .row.hand .body{background:#141414!important;border-color:#141414!important}
-html.nf-light body[data-theme=nf] #log .row.hand .hlab{background:#f5f4f1!important;color:#141414!important}
-html.nf-light body[data-theme=nf] #log .row.hand .tx{color:#7a7670!important}
-html.nf-light body[data-theme=nf] #log .row.note.stat .tx{color:#0f6b31!important;background:#141414!important}
-html.nf-light body[data-theme=nf] #log input,html.nf-light body[data-theme=nf] #log textarea{background:#141414!important;color:#ffffff!important;border-color:#141414!important}
-html.nf-light body[data-theme=nf] .rvcard,html.nf-light body[data-theme=nf] .rvpage .rvcard{background:#141414!important;color:#ffffff!important;--ink:#ffffff!important;--dim:#e6e3dc!important;--faint:#7a7670!important;--line:#141414!important;--panel:#141414!important;--panel2:#141414!important}
-html.nf-light body[data-theme=nf] .rvcard h1,html.nf-light body[data-theme=nf] .rvcard h2,html.nf-light body[data-theme=nf] .rvcard h3,html.nf-light body[data-theme=nf] .rvcard b{color:#7a7670!important}
-html.nf-light body[data-theme=nf] .txtc,html.nf-light .nfx .galg .txtc,html.nf-light .nfx .nfposts .galg .txtc{background:#141414!important;color:#ffffff!important}
-html.nf-light body[data-theme=nf] .txtc b,html.nf-light .nfx .nfposts .galg .txtc b{color:#7a7670!important}
-html.nf-light body[data-theme=nf] .txtc p,html.nf-light .nfx .nfposts .galg .txtc p{color:#7a7670!important}
-html.nf-light body[data-theme=nf] .glpaper{background:#141414!important;color:#ffffff!important;box-shadow:0 10px 40px rgba(0,0,0,0.17)!important}
-html.nf-light .nfx .nftl .tcard{background:#141414!important;color:#ffffff!important}
-html.nf-light .nfx .nftl .tcard b{color:#7a7670!important}
-html.nf-light body[data-theme=nf] #log button{background:#141414!important;color:#ffffff!important;border-color:#141414!important}
-html.nf-light body[data-theme=nf] #log button.pri{background:#e50914!important;color:#fff!important;border-color:#e50914!important}
 html.nf-light body[data-theme=nf] .sc-sec h4 .tip,html.nf-light body[data-theme=nf] .gcnt,html.nf-light body.nfskin .nfrow>h3 small{color:#7a7670!important}
 html.nf-light body[data-theme=nf] .sc-text,html.nf-light body[data-theme=nf] .sc-sec>p{color:#141414!important}
 @media(max-width:760px){html.nf-light .nfsite .nfhome::before{background:linear-gradient(rgba(245,244,241,0.45),transparent 25%,transparent 160px,#f5f4f1 380px)!important}}
@@ -2155,3 +2116,75 @@ body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc .pwrow{flex-wrap:wrap;ali
 html.nf-light body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc .pw{background:#f5f4f1!important;color:#141414!important;border-color:#e6e3dc!important}
 html.nf-light body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc .ghost{color:#5c5852!important;border-color:#cfcac0!important}
 body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc+.fxacc{margin-top:14px}
+/* 프로필 글: 낱말 중간에서 줄이 넘어가지 않게 (사람들/은 → 사람들은 통째로) */
+.nfmodal .info p,.nfmodal .info .etc,.nfmodal .info .rn,.nfmodal .info .cls,.nfmodal .info .tags{word-break:keep-all!important;overflow-wrap:break-word!important;line-break:strict}
+/* 프로필 글은 모두 같은 폭까지 (성격도 기타사항처럼) */
+.nfmodal p{max-width:none!important}
+/* 아래 비밀번호 칸: 위 '첫 화면' 줄과 같은 폭·같은 가운데 정렬 */
+body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc{max-width:1180px!important;margin:18px auto 0!important;box-sizing:border-box;width:auto}
+html.nf-light .nfx .nfend .jgbot{border-top-color:#e6e3dc!important}
+body[data-theme=jg] .cphero .k .fx{background:rgba(255,255,255,.14);color:#fff}
+/* 후기 등 글 쓰는 칸은 어두운·밝은 모드 모두 흰 종이 (프로필 수정 칸은 제외) */
+body[data-theme=nf] .wed:not(.nfpfed .wed){--panel:#fff;--panel2:#f7f6f3;--ink:#1c1c1c;--dim:#555;--faint:#9a9a9a;--line:#e6e3dc;background:#fff!important;color:#1c1c1c!important;border:1px solid #e6e3dc!important;color-scheme:light}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wtb{background:#f7f6f3!important;border-bottom:1px solid #e6e3dc!important}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wtb button{background:transparent!important;color:#222!important;border-color:transparent!important}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wtb button:hover,body[data-theme=nf] .wed:not(.nfpfed .wed) .wtb button.on{background:#ebe8e1!important}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wtb .sep{background:#e0dcd3!important}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody{background:#fff!important;color:#1c1c1c!important}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody:empty::before{color:#9a9a9a!important}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .emopop{background:#fff!important;color:#1c1c1c!important;border-color:#e6e3dc!important}
+/* 밝은 모드: 세션 첫 화면 왼쪽 위 캠페인·고정탁 딱지는 흰 딱지 */
+html.nf-light body[data-theme=nf] .campline:has(+.schero){background:rgba(255,255,255,.9)!important;color:#5c5852!important;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+html.nf-light body[data-theme=nf] .campline:has(+.schero) a{color:#141414!important;filter:none}
+/* 흰 입력창 스크롤바도 밝게 */
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody{scrollbar-color:#cfcac0 #fff}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody::-webkit-scrollbar{width:10px;background:#fff}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody::-webkit-scrollbar-thumb{background:#cfcac0;border-radius:6px;border:2px solid #fff}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody::-webkit-scrollbar-track{background:#fff}
+/* 흰 종이 위 소제목·굵은 글은 검게 (테마의 흰 제목색이 새지 않게) */
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody :is(h1,h2,h3,h4),body[data-theme=nf] .rvcard .rv-body :is(h1,h2,h3,h4){color:#1c1c1c!important}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody blockquote:not(.say){color:#555!important;border-left-color:#e6e3dc!important}
+/* AU 프로필: ✦ 버튼(연필 옆) · 고르기 메뉴 · AU 딱지 · 이 AU의 세션 · 수정 칸 */
+body .nfmodal .info>.nfau-b{position:fixed!important;right:130px!important;top:18px!important;z-index:3;width:44px!important;height:44px!important;margin:0!important;padding:0!important;border-radius:50%!important;background:rgba(0,0,0,.6)!important;color:#fff!important;border:0!important;font-size:18px!important;display:grid;place-items:center;cursor:pointer}
+body .nfmodal .info>.nfau-b.solo{right:74px!important}
+body .nfmodal .info>.nfau-b:hover,body .nfmodal .info>.nfau-b.open,body .nfmodal .info>.nfau-b.on{background:#e5e5e5!important;color:#141414!important}
+body .nfmodal.editing .info>.nfau-b{display:none!important}
+.nfmodal .aumenu{position:fixed;right:20px;top:70px;z-index:6;background:#1f1f1f;border:1px solid #333;border-radius:12px;padding:8px;width:min(290px,calc(100vw - 40px));box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.nfmodal .aumenu .t{font:700 11.5px "Noto Sans KR",sans-serif;color:#888;padding:4px 8px 8px}
+.nfmodal .aumenu [data-aupick]{display:flex!important;align-items:center;gap:10px;width:100%;text-align:left;background:transparent!important;border:0!important;border-radius:8px!important;padding:8px!important;color:#e5e5e5!important;font:600 13.5px "Noto Sans KR",sans-serif!important;cursor:pointer;box-shadow:none!important}
+.nfmodal .aumenu [data-aupick]:hover,.nfmodal .aumenu [data-aupick].on{background:#2e2e2e!important}
+.nfmodal .aumenu [data-aupick].on::after{content:"✓";margin-left:auto;color:#e50914;font-weight:800}
+.nfmodal .aumenu [data-aupick] small{display:block;color:#999;font-size:11.5px;font-weight:500}
+.nfmodal .aumenu [data-aupick] img,.nfmodal .aumenu [data-aupick] i{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#333;flex:none;display:grid;place-items:center;font-style:normal;color:#fff;font-weight:800}
+.nfmodal .aumenu .auadd{display:flex;gap:6px;border-top:1px solid #2e2e2e;margin-top:6px;padding-top:8px}
+.nfmodal .aumenu .auadd input{flex:1;min-width:0;background:#2a2a2a!important;border:1px solid #3a3a3a!important;color:#fff!important;border-radius:6px!important;padding:7px 9px!important;font-size:12.5px}
+.nfmodal .aumenu .auadd button{background:#e50914!important;color:#fff!important;border:0!important;border-radius:6px!important;padding:7px 11px!important;font:700 12px "Noto Sans KR",sans-serif!important}
+.nfmodal .aubadge{display:inline-block;background:#e50914;color:#fff;font:800 11px "Noto Sans KR",sans-serif;padding:2px 7px;border-radius:3px;margin-left:10px;vertical-align:middle;letter-spacing:.04em}
+.nfmodal .auses{margin-top:30px;padding-top:18px;border-top:1px solid #2a2a2a;clear:both}
+.nfmodal .auses .l{display:flex;gap:10px;flex-wrap:wrap}
+.nfmodal .auses a{display:flex;gap:10px;align-items:center;background:#1f1f1f;border-radius:8px;padding:8px 12px 8px 8px;color:#e5e5e5;text-decoration:none;min-width:220px}
+.nfmodal .auses a:hover{background:#2a2a2a}
+.nfmodal .auses img,.nfmodal .auses .th{width:64px;height:40px;object-fit:cover;border-radius:4px;flex:none;background:linear-gradient(135deg,var(--g1,#444),var(--g2,#222))}
+.nfmodal .auses b{display:block;font-size:13.5px}.nfmodal .auses small{color:#999;font-size:11.5px}
+.nfmodal .auedit{background:#1f1f1f;border-radius:8px;padding:14px;margin-bottom:14px;display:flex;flex-direction:column;gap:12px}
+.nfmodal .auedit label>span,.nfmodal .auedit .ausl>span{display:block;font-size:12px;font-weight:700;color:#b3b3b3;margin-bottom:5px}
+.nfmodal .auedit small{color:#888;font-weight:500}
+.nfmodal .auedit #auname{width:100%;background:#333!important;border:1px solid #4d4d4d!important;color:#fff!important;border-radius:4px!important;padding:9px 10px!important;font-size:14px;box-sizing:border-box}
+.nfmodal .auedit .ausl>div{display:flex;flex-wrap:wrap;gap:6px 14px}
+.nfmodal .auedit .ausl label{display:flex;align-items:center;gap:6px;font-size:13px;color:#e5e5e5;cursor:pointer}
+.nfmodal .auedit .ausl input{accent-color:#e50914;width:15px;height:15px}
+.nfmodal .auedit .autip{font-size:12px;color:#8c8c8c}
+.nfmodal .auedit .audel{align-self:flex-start;background:transparent!important;color:#999!important;border:1px solid #444!important;border-radius:4px!important;padding:6px 10px!important;font-size:12px}
+html.nf-light .nfmodal .info>.nfau-b{background:rgba(255,255,255,.92)!important;color:#141414!important;box-shadow:0 0 0 1px #e6e3dc!important}
+html.nf-light .nfmodal .info>.nfau-b:hover,html.nf-light .nfmodal .info>.nfau-b.on,html.nf-light .nfmodal .info>.nfau-b.open{background:#141414!important;color:#fff!important}
+html.nf-light .nfmodal .aumenu{background:#fff;border-color:#e6e3dc;box-shadow:0 12px 30px rgba(0,0,0,.12)}
+html.nf-light .nfmodal .aumenu [data-aupick]{color:#141414!important}
+html.nf-light .nfmodal .aumenu [data-aupick]:hover,html.nf-light .nfmodal .aumenu [data-aupick].on{background:#f5f4f1!important}
+html.nf-light .nfmodal .aumenu .auadd{border-top-color:#e6e3dc}
+html.nf-light .nfmodal .aumenu .auadd input{background:#f5f4f1!important;border-color:#e6e3dc!important;color:#141414!important}
+html.nf-light .nfmodal .auses{border-top-color:#e6e3dc}
+html.nf-light .nfmodal .auses a{background:#fff;color:#141414;box-shadow:0 0 0 1px #e6e3dc}
+html.nf-light .nfmodal .auedit{background:#f5f4f1}
+html.nf-light .nfmodal .auedit #auname{background:#fff!important;border-color:#e6e3dc!important;color:#141414!important}
+html.nf-light .nfmodal .auedit .ausl label{color:#141414}
+@media(max-width:760px){body .nfmodal .info>.nfau-b{right:122px!important}body .nfmodal .info>.nfau-b.solo{right:70px!important}}
