@@ -1507,3 +1507,6 @@ body[data-theme=nf] #log .row.wh .tx{color:#6b4fa8}
 .brv small{font-size:.9em}
 .brv.cont small{color:#bbb}
 .bpg.mbpart .mbsum{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;margin-top:1.4em;padding-top:1.1em;border-top:1px solid #d8d3c8}
+/* 후기 본문: 낱말은 통째로 넘기되 줄 끝까지 꽉 차게 (양쪽 맞춤) */
+.rv-body,.rv-body p,.rv-body div,.brv .rb,.brv .rb p{text-align:justify;text-justify:inter-word}
+.rv-body h1,.rv-body h2,.rv-body h3,.rv-body h4{text-align:left}
