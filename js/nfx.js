@@ -68,7 +68,14 @@ function nfShotsBind(el,f,P,redraw){
   el.querySelectorAll("[data-shotnm]").forEach(sp=>sp.onclick=ev=>{if(!sp.closest(".shw.on"))return;ev.stopPropagation();if(sp.isContentEditable)return;const j=+sp.dataset.shotnm,old=sp.textContent;sp.contentEditable="true";sp.classList.add("edit");sp.focus();document.getSelection().selectAllChildren(sp);
     const done=ok=>{if(!sp.isContentEditable)return;sp.contentEditable="false";sp.classList.remove("edit");const v=sp.textContent.trim().slice(0,20);if(!ok||!v){sp.textContent=old;return;}sp.textContent=v;P.cuts[j]={...P.cuts[j],n:v};};
     sp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();done(true);}else if(e.key==="Escape"){e.stopPropagation();done(false);}};sp.onblur=()=>done(true);});}
-function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fields:JG_F0,M=nfMem(f),i=Math.max(0,M.findIndex(m=>m.n===n)),m=M[i],q=m.q||{};
+// AU 프로필: 고정탁·페어마다 AU 목록(aus) · 멤버 프로필 안 au[AU] 에 바뀐 칸만 · 비운 칸은 기본 프로필 그대로
+function auMerge(q,o){const r={...(q||{})};delete r.au;Object.keys(o||{}).forEach(k=>{const v=o[k];if(v==null)return;
+  if(k==="sec"){r.sec={...((q||{}).sec||{})};Object.keys(v).forEach(x=>{if(String(v[x]||"").trim())r.sec[x]=v[x];});return;}
+  if(typeof v==="string"&&!v.trim())return;if(Array.isArray(v)&&!v.some(Boolean))return;if(v&&typeof v==="object"&&!Array.isArray(v)&&!v.u)return;r[k]=v;});return r;}
+function nfAus(f){return (jgDoc(f).aus||[]).filter(a=>a&&a.id);}
+function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fields:JG_F0,M=nfMem(f),i=Math.max(0,M.findIndex(m=>m.n===n)),m0=M[i],AUS=nfAus(f);
+  if(S.nfAuFor!==f){S.nfAu="";S.nfAuFor=f;}const au=AUS.find(a=>a.id===S.nfAu)?S.nfAu:"";
+  const auq=au?auMerge(m0.q,((m0.q||{}).au||{})[au]):null,m=au?{...m0,q:auq,nm:pfMain(auq,m0.nm),en:pfMainEn(auq,m0.en)}:m0,q=m.q||{};
   document.querySelector(".nfmodal")?.remove();
   // 전신은 여러 장일 수 있어요 (cut + cuts) · 흉상·두상은 오른쪽에 같이
   const fulls=[q.cut,...(q.cuts||[])].filter(x=>x&&x.u);if(S.nfShotFor!==f+"|"+n){S.nfShot=0;S.nfShotFor=f+"|"+n;}const main=fulls[Math.min(S.nfShot||0,Math.max(0,fulls.length-1))]||q.bust||q.icon||null,dl=[q.age&&(/\D/.test(q.age)?q.age:q.age+"세"),q.ht&&(/\D/.test(q.ht)?q.ht:q.ht+"cm"),q.sex,q.mbti].filter(Boolean);
@@ -76,10 +83,10 @@ function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fi
   const el=document.createElement("div");el.className="nfmodal";el.style.setProperty("--c",m.c);
   el.innerHTML=`<div class="box" role="dialog" aria-label="${esc(m.nm)} 프로필"><button type="button" class="x" aria-label="닫기">✕</button>
     <div class="pic${fulls.length?" cut":""}${q.bust?.u&&main!==q.bust?" hasbust":""}">${main?`<img class="mainimg" src="${esc(main.u)}" alt="">`:`<i>${esc([...(m.nm||"?")][0])}</i>`}${q.bust?.u&&main!==q.bust?`<img class="bustov" src="${esc(q.bust.u)}" alt="">`:""}${nfShotsHTML(q,false)}</div>
-    <div class="info">${jgCanEdit(f)?`<button type="button" class="nfpfed-b" data-nfed title="프로필 수정" aria-label="프로필 수정">✎</button>`:""}${q.say?`<div class="ptop"><div class="say">“&nbsp;${esc(q.say)}&nbsp;”</div></div>`:""}${side.length?`<div class="busts">${side.map(([x,lab,k])=>`<figure class="${k}"><img src="${esc(x.u)}" alt=""><figcaption>${lab}</figcaption></figure>`).join("")}</div>`:""}<div class="phd"><div class="pht"><div class="tag">${esc(m.en||"")}</div><h2>${esc(m.nm)}</h2>${pfUseNm(q)?(q.rn||q.ren?`<div class="rn">${[q.rn,q.ren].filter(Boolean).map(esc).join(" · ")}</div>`:""):(q.nm||q.en)&&q.rn?`<div class="rn">${[q.nm,q.en].filter(Boolean).map(esc).join(" · ")}</div>`:""}${(q.cls||[]).some(Boolean)?`<div class="cls">${q.cls.filter(Boolean).map(esc).join(" · ")}</div>`:""}
+    <div class="info">${jgCanEdit(f)?`<button type="button" class="nfpfed-b" data-nfed title="프로필 수정" aria-label="프로필 수정">✎</button>`:""}${AUS.length||jgCanEdit(f)?`<button type="button" class="nfau-b${au?" on":""}${jgCanEdit(f)?"":" solo"}" data-nfau title="AU 프로필" aria-label="AU 프로필">✦</button>`:""}${q.say?`<div class="ptop"><div class="say">“&nbsp;${esc(q.say)}&nbsp;”</div></div>`:""}${side.length?`<div class="busts">${side.map(([x,lab,k])=>`<figure class="${k}"><img src="${esc(x.u)}" alt=""><figcaption>${lab}</figcaption></figure>`).join("")}</div>`:""}<div class="phd"><div class="pht"><div class="tag">${esc(m.en||"")}</div><h2>${esc(m.nm)}${au?`<span class="aubadge">AU</span>`:""}</h2>${pfUseNm(q)?(q.rn||q.ren?`<div class="rn">${[q.rn,q.ren].filter(Boolean).map(esc).join(" · ")}</div>`:""):(q.nm||q.en)&&q.rn?`<div class="rn">${[q.nm,q.en].filter(Boolean).map(esc).join(" · ")}</div>`:""}${(q.cls||[]).some(Boolean)?`<div class="cls">${q.cls.filter(Boolean).map(esc).join(" · ")}</div>`:""}
       <div class="meta">${dl.map(x=>`<span>${esc(x)}</span>`).join("")}${m.own?`<span class="own">플레이어 ${esc(m.own)}</span>`:""}</div>
       ${(q.tags||[]).length?`<div class="tags">${q.tags.slice(0,5).map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}</div></div>
-      ${fields.filter(k=>(q.sec||{})[k]).map(k=>`<h4>${esc(k)}</h4><p>${esc(q.sec[k]).replace(/\n/g,"<br>")}</p>`).join("")}${q.etc?`<h4>기타사항</h4><div class="etc rv-body rich">${richView(q.etc)}</div>`:""}</div>
+      ${fields.filter(k=>(q.sec||{})[k]).map(k=>`<h4>${esc(k)}</h4><p>${esc(q.sec[k]).replace(/\n/g,"<br>")}</p>`).join("")}${q.etc?`<h4>기타사항</h4><div class="etc rv-body rich">${richView(q.etc)}</div>`:""}${au?(()=>{const ids=((d.ausc||{})[au]||[]),L=ids.map(scenById).filter(Boolean);return L.length?`<div class="auses"><h4>이 AU의 세션</h4><div class="l">${L.map(sc=>{const cv=coverOf(sc),cu=cv&&(cv.u||(typeof cv==="string"?cv:""));return `<a href="#c-${esc(sc.id)}">${cu?`<img src="${esc(cu)}" alt="" style="object-position:50% ${cv&&+cv.y>=0?cv.y:40}%">`:`<span class="th" style="${nfGrad(sc.name)}"></span>`}<span><b>${esc(sc.name)}</b><small>${esc([effSys(sc)?sysLabel(effSys(sc)):"",(sc.pdays||[]).length?(sc.pdays||[]).length+"세션":""].filter(Boolean).join(" · "))}</small></span></a>`;}).join("")}</div></div>`:"";})():""}</div>
     </div>`;
   document.body.appendChild(el);document.body.classList.add("nfmodal-on");
   // 뒤로가기로 닫혀요: 열 때 기록을 하나 쌓고, ✕로 닫으면 그 기록을 되돌려요 (다시 여는 경우 keep)
@@ -88,15 +95,35 @@ function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fi
     if(!keep&&!fromPop&&history.state&&history.state.nfm)try{history.back();}catch(e){}};
   S.nfmClose=close;if(!S.nfmPop){S.nfmPop=1;addEventListener("popstate",()=>{if(S.nfmClose&&!(history.state&&history.state.nfm))S.nfmClose(false,true);});}const esc_=e=>{if(e.key==="Escape")close();};
   // 프로필 수정: 오른쪽 칸이 이 사람 고치는 칸으로 바뀌어요 (아래 고정탁 수정과 같은 칸)
-  const edit=()=>{const D=jgDraft(f),info=el.querySelector(".info");el.classList.add("editing");
-    info.innerHTML=`<div class="nfpfed"><div class="hd"><b>${esc(m.nm)} 프로필 수정</b><span class="tip" id="jgupmsg"></span></div>${jgPfHTML(f,D,m.pk,{nm:m.nm})}
+  const edit=()=>{const D0=jgDraft(f),info=el.querySelector(".info");el.classList.add("editing");
+    // AU를 보고 있으면 그 AU 프로필을 고쳐요 (같은 칸 · 저장은 같이)
+    const B=D0.prof[m.pk]=D0.prof[m.pk]||{};let PA=null;if(au){B.au=B.au||{};PA=B.au[au]=B.au[au]||{};}
+    const D=au?new Proxy(D0,{get:(t,k)=>k==="prof"?{...t.prof,[m.pk]:PA}:t[k],set:(t,k,v)=>{t[k]=v;return true;}}):D0;
+    if(au&&!S.nfAuD)S.nfAuD={aus:JSON.parse(JSON.stringify(AUS)),ausc:JSON.parse(JSON.stringify(d.ausc||{}))};const AD=S.nfAuD,A0=au&&AD.aus.find(a=>a.id===au);
+    const fsc=S.scens.filter(x=>fixOfScen(x)===f).sort((a,b)=>String(b.lastDay||"").localeCompare(String(a.lastDay||"")));
+    info.innerHTML=`<div class="nfpfed"><div class="hd"><b>${esc(m.nm)} ${au?"AU ":""}프로필 수정</b><span class="tip" id="jgupmsg"></span></div>
+      ${au?`<div class="auedit"><label><span>AU 이름</span><input id="auname" value="${esc(A0?A0.name:"")}" maxlength="30"></label><div class="ausl"><span>이 AU의 세션 <small>· 고른 세션이 프로필 아래에 떠요 (멤버 모두 같이)</small></span><div>${fsc.map(sc=>`<label><input type="checkbox" data-ausc="${esc(sc.id)}"${((AD.ausc[au]||[]).includes(sc.id))?" checked":""}>${esc(sc.name)}</label>`).join("")||`<small>아직 세션이 없어요</small>`}</div></div><div class="autip">비워 둔 칸은 기본 프로필 내용이 그대로 나와요.</div><button type="button" class="ghost audel" data-audel>이 AU 지우기</button></div>`:""}
+      ${jgPfHTML(f,D,m.pk,{nm:m.nm})}
       <div class="eft"><button type="button" class="ghost" data-nfedx>취소</button><button type="button" class="pri" data-nfeds>저장</button></div></div>`;
     bindJgPf(f,info,D,edit);
+    if(au){const nm=info.querySelector("#auname");nm.oninput=()=>{const a=AD.aus.find(x=>x.id===au);if(a)a.name=nm.value.trim().slice(0,30)||a.name;};
+      info.querySelectorAll("[data-ausc]").forEach(c=>c.onchange=()=>{const L=new Set(AD.ausc[au]||[]);c.checked?L.add(c.dataset.ausc):L.delete(c.dataset.ausc);AD.ausc[au]=[...L];});
+      info.querySelector("[data-audel]").onclick=async()=>{if(!confirm(`"${A0?A0.name:"AU"}" AU를 지울까요? 멤버들의 이 AU 프로필도 함께 안 보이게 돼요.`))return;
+        try{await jgPut(f,{aus:AD.aus.filter(a=>a.id!==au),ausc:Object.fromEntries(Object.entries(AD.ausc).filter(([k])=>k!==au))});S.nfAu="";S.nfAuD=null;S.jgDraft=null;close(true);render();nfModalOpen(f,n);}catch(e){writeFail(e);}};}
     // 수정 중에는 아래 전신 줄에 ＋·이름·✕가 생겨요 (저장을 눌러야 남아요)
-    const P=D.prof[m.pk]=D.prof[m.pk]||{};const drawShots=()=>{el.querySelector(".pic .shots")?.remove();const h=nfShotsHTML(P,true);if(h){el.querySelector(".pic").insertAdjacentHTML("beforeend",h);nfShotsBind(el.querySelector(".pic .shots"),f,P,drawShots);const fl=[P.cut,...(P.cuts||[])].filter(x=>x&&x.u),im=el.querySelector(".pic>img.mainimg"),x=fl[Math.min(S.nfShot||0,fl.length-1)];if(im&&x)im.src=x.u;}};drawShots();
-    info.querySelector("[data-nfedx]").onclick=()=>{S.jgDraft=null;close(true);nfModalOpen(f,n);};
-    info.querySelector("[data-nfeds]").onclick=async()=>{try{await jgSaveProf(f,D);toast("저장했어요");close(true);render();nfModalOpen(f,n);}catch(e){writeFail(e);}};};
+    const P=au?PA:B;const drawShots=()=>{el.querySelector(".pic .shots")?.remove();const h=nfShotsHTML(P,true);if(h){el.querySelector(".pic").insertAdjacentHTML("beforeend",h);nfShotsBind(el.querySelector(".pic .shots"),f,P,drawShots);const fl=[P.cut,...(P.cuts||[])].filter(x=>x&&x.u),im=el.querySelector(".pic>img.mainimg"),x=fl[Math.min(S.nfShot||0,fl.length-1)];if(im&&x)im.src=x.u;}};drawShots();
+    info.querySelector("[data-nfedx]").onclick=()=>{S.jgDraft=null;S.nfAuD=null;close(true);nfModalOpen(f,n);};
+    info.querySelector("[data-nfeds]").onclick=async()=>{try{await jgSaveProf(f,D0);if(au&&AD)await jgPut(f,{aus:AD.aus,ausc:AD.ausc});S.nfAuD=null;toast("저장했어요");close(true);render();nfModalOpen(f,n);}catch(e){writeFail(e);}};};
   {const eb=el.querySelector("[data-nfed]");if(eb)eb.onclick=ev=>{ev.stopPropagation();edit();};}
+  // ✦ AU: 누르면 프로필 고르기 메뉴 (기본 · AU들 · ＋ AU 만들기)
+  {const ab=el.querySelector("[data-nfau]");if(ab)ab.onclick=ev=>{ev.stopPropagation();const old=el.querySelector(".aumenu");if(old){old.remove();ab.classList.toggle("open",false);return;}
+    const ic=x=>{const qq=x?auMerge(m0.q,((m0.q||{}).au||{})[x.id]):m0.q||{};return qq.icon?.u||qq.bust?.u||"";};
+    const row=(x)=>{const qq=x?auMerge(m0.q,((m0.q||{}).au||{})[x.id]):m0.q||{},u=ic(x),on=(x?x.id:"")===au;return `<button type="button" data-aupick="${x?esc(x.id):""}" class="${on?"on":""}">${u?`<img src="${esc(u)}" alt="">`:`<i>${esc([...(pfMain(qq,m0.nm)||"?")][0])}</i>`}<span>${esc(pfMain(qq,m0.nm))}<small>${x?esc(x.name)+" AU":"기본"}</small></span></button>`;};
+    ab.classList.add("open");ab.insertAdjacentHTML("afterend",`<div class="aumenu"><div class="t">프로필 고르기</div>${row(null)}${AUS.map(row).join("")}${jgCanEdit(f)?`<form class="auadd"><input placeholder="＋ 새 AU 이름 (예: 학원 AU)" maxlength="30"><button>만들기</button></form>`:""}</div>`);
+    const mn=el.querySelector(".aumenu");mn.onclick=e=>e.stopPropagation();
+    mn.querySelectorAll("[data-aupick]").forEach(b=>b.onclick=()=>{S.nfAu=b.dataset.aupick;S.nfAuFor=f;S.nfAuD=null;S.nfShot=0;close(true);nfModalOpen(f,n);});
+    const fa=mn.querySelector(".auadd");if(fa)fa.onsubmit=async e=>{e.preventDefault();const v=fa.querySelector("input").value.trim().slice(0,30);if(!v)return;const id="au"+Date.now().toString(36);
+      try{await jgPut(f,{aus:[...AUS,{id,name:v}],ausc:d.ausc||{}});S.nfAu=id;S.nfAuFor=f;S.nfAuD=null;S.jgDraft=null;close(true);render();nfModalOpen(f,n);document.querySelector(".nfmodal [data-nfed]")?.click();toast(`"${v}" AU를 만들었어요 · 이 AU의 프로필을 채워 주세요`);}catch(err){writeFail(err);}};};}
   nfShotsBind(el,f,null);
   el.onclick=e=>{
     if(e.target.closest(".x")||e.target===el&&!el.classList.contains("editing"))close();const b=e.target.closest("[data-nfp]");if(b){close(true);nfModalOpen(f,b.dataset.nfp);}};document.addEventListener("keydown",esc_);}
