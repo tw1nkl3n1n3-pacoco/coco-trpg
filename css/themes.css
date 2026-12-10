@@ -2124,3 +2124,12 @@ body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc+.fxacc{margin-top:14px}
 body.nfskin[data-page]:not(.axskin) .nfx .nfend .fxacc{max-width:1180px!important;margin:18px auto 0!important;box-sizing:border-box;width:auto}
 html.nf-light .nfx .nfend .jgbot{border-top-color:#e6e3dc!important}
 body[data-theme=jg] .cphero .k .fx{background:rgba(255,255,255,.14);color:#fff}
+/* 후기 등 글 쓰는 칸은 어두운·밝은 모드 모두 흰 종이 (프로필 수정 칸은 제외) */
+body[data-theme=nf] .wed:not(.nfpfed .wed){--panel:#fff;--panel2:#f7f6f3;--ink:#1c1c1c;--dim:#555;--faint:#9a9a9a;--line:#e6e3dc;background:#fff!important;color:#1c1c1c!important;border:1px solid #e6e3dc!important;color-scheme:light}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wtb{background:#f7f6f3!important;border-bottom:1px solid #e6e3dc!important}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wtb button{background:transparent!important;color:#222!important;border-color:transparent!important}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wtb button:hover,body[data-theme=nf] .wed:not(.nfpfed .wed) .wtb button.on{background:#ebe8e1!important}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wtb .sep{background:#e0dcd3!important}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody{background:#fff!important;color:#1c1c1c!important}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody:empty::before{color:#9a9a9a!important}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .emopop{background:#fff!important;color:#1c1c1c!important;border-color:#e6e3dc!important}
