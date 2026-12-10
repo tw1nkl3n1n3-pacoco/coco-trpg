@@ -306,7 +306,11 @@ function cleanHTML(html){
     if(t==="figure"&&!n.classList.contains("pf")){walk(n,dst);return;}
     if(t==="figcaption"&&!n.textContent.replace(/\u200b/g,"").trim())return;
     const el=document.createElement(t);
-    if(t==="figure"){el.className="pf "+(["s","m","l","two"].find(k=>n.classList.contains(k))||"m");}
+    if(t==="figure"){el.className="pf "+(["s","m","l","two"].find(k=>n.classList.contains(k))||"m");
+      // 한 틀 안에 그림이 두 장 이상이면 두 장 한 줄로 묶어요
+      const ims=[...n.querySelectorAll("img")].filter(x=>!x.closest(".pr"));if(!n.classList.contains("two")&&ims.length>=2){el.className="pf two";const pr=document.createElement("div");pr.className="pr";
+        ims.slice(0,2).forEach(x=>{const src=x.getAttribute("src")||"";if(IMG_OK(src)){const im=document.createElement("img");im.src=src;im.className="pic";im.alt="";pr.appendChild(im);}});el.appendChild(pr);
+        const cap=n.querySelector("figcaption");if(cap&&cap.textContent.trim()){const c=document.createElement("figcaption");c.textContent=cap.textContent.trim();el.appendChild(c);}dst.appendChild(el);return;}}
     if(t==="div"&&n.classList.contains("pr"))el.className="pr";
     if(t==="blockquote"&&n.classList.contains("say")){el.className="say";const c=color(n.dataset.c);if(c){el.dataset.c=c;el.style.setProperty("--c",c);}}
     if(t==="span"&&/^(sl|sq)$/.test(n.className)){el.className=n.className;walk(n,el);dst.appendChild(el);return;}
@@ -421,7 +425,7 @@ function bindWed(root,scid){
       else if(z==="two"){if(two){const ims=[...f.querySelectorAll("img.pic")],cap=f.querySelector("figcaption");const a=document.createElement("figure");a.className="pf m";a.appendChild(ims[0]);a.appendChild(cap||document.createElement("figcaption"));const bb=document.createElement("figure");bb.className="pf m";if(ims[1]){bb.appendChild(ims[1]);bb.appendChild(document.createElement("figcaption"));}f.replaceWith(a);if(ims[1])a.after(bb);}
         else{// 바로 뒤 그림과 묶어요 · 없으면 새 그림을 골라요
           let nx=f.nextElementSibling;while(nx&&!nx.textContent.trim()&&!nx.querySelector("img.pic")&&nx.tagName!=="IMG")nx=nx.nextElementSibling;
-          let other=nx&&(nx.matches("img.pic")?nx:(nx.matches("figure.pf:not(.two)")?nx.querySelector("img.pic"):null));
+          let other=[...f.querySelectorAll("img.pic")].find(x=>x!==img)||(nx&&(nx.matches("img.pic")?nx:(nx.matches("figure.pf:not(.two)")?nx.querySelector("img.pic"):null)));
           const join=im2=>{const pr=document.createElement("div");pr.className="pr";pr.appendChild(img);pr.appendChild(im2);f.insertBefore(pr,f.firstChild);f.classList.remove("s","m","l");f.classList.add("two");};
           if(other){const holder=other.closest("figure.pf");join(other);if(holder&&holder!==f){const hc=holder.querySelector("figcaption");if(hc&&hc.textContent.trim()&&!f.querySelector("figcaption").textContent.trim())f.querySelector("figcaption").textContent=hc.textContent;holder.remove();}}
           else{const fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.onchange=async()=>{const fl=fi.files[0];if(!fl)return;toast("사진 올리는 중…",60000);try{const u=await uploadPic(fl,scid);document.querySelectorAll(".toast").forEach(x=>x.remove());const im2=document.createElement("img");im2.className="pic";im2.src=u;im2.alt="";join(im2);body.dispatchEvent(new Event("input"));}catch(e){document.querySelectorAll(".toast").forEach(x=>x.remove());toast("사진을 올리지 못했어요");}};fi.click();}}}
