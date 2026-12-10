@@ -1560,3 +1560,6 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 /* 두 장 한 줄: 자르지 않고 원래 비율대로 나란히 (높이를 맞춰요) */
 :is(.wbody,.rv-body.rich,.brv .rb) figure.pf.two .pr{display:flex!important;gap:8px;align-items:flex-start;max-width:640px}
 :is(.wbody,.rv-body.rich,.brv .rb) figure.pf.two img.pic{flex:1 1 0;min-width:0;width:auto!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important}
+/* NPC 이름을 대사 첫 줄 기준선에 맞춤 */
+:is(.wbody,.rv-body.rich,.brv .rb) blockquote.say .sl:has(.snm){display:block;text-align:right;font:400 1.07em/1.8 "Gowun Batang",serif;padding-top:4px}
+:is(.wbody,.rv-body.rich,.brv .rb) blockquote.say .sl .snm{display:inline;padding-top:0;font:700 12px/1 "Noto Sans KR",sans-serif;vertical-align:baseline}
