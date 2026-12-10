@@ -69,7 +69,7 @@ function nfShotsBind(el,f,P,redraw){
     const done=ok=>{if(!sp.isContentEditable)return;sp.contentEditable="false";sp.classList.remove("edit");const v=sp.textContent.trim().slice(0,20);if(!ok||!v){sp.textContent=old;return;}sp.textContent=v;P.cuts[j]={...P.cuts[j],n:v};};
     sp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();done(true);}else if(e.key==="Escape"){e.stopPropagation();done(false);}};sp.onblur=()=>done(true);});}
 // AU 프로필: 고정탁·페어마다 AU 목록(aus) · 멤버 프로필 안 au[AU] 에 바뀐 칸만 · 비운 칸은 기본 프로필 그대로
-function auMerge(q,o){const r={...(q||{})};delete r.au;Object.keys(o||{}).forEach(k=>{const v=o[k];if(v==null)return;
+function auMerge(q,o){const r={...(q||{})};delete r.au;["icon","bust","cut","cuts"].forEach(k=>delete r[k]);/* 그림은 AU 것만 (기본 전신이 섞여 나오지 않게) */Object.keys(o||{}).forEach(k=>{const v=o[k];if(v==null)return;
   if(k==="sec"){r.sec={...((q||{}).sec||{})};Object.keys(v).forEach(x=>{if(String(v[x]||"").trim())r.sec[x]=v[x];});return;}
   if(typeof v==="string"&&!v.trim())return;if(Array.isArray(v)&&!v.some(Boolean))return;if(v&&typeof v==="object"&&!Array.isArray(v)&&!v.u)return;r[k]=v;});return r;}
 function nfAus(f){return (jgDoc(f).aus||[]).filter(a=>a&&a.id);}
@@ -102,12 +102,19 @@ function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fi
     if(au&&!S.nfAuD)S.nfAuD={aus:JSON.parse(JSON.stringify(AUS)),ausc:JSON.parse(JSON.stringify(d.ausc||{}))};const AD=S.nfAuD,A0=au&&AD.aus.find(a=>a.id===au);
     const fsc=S.scens.filter(x=>fixOfScen(x)===f).sort((a,b)=>String(b.lastDay||"").localeCompare(String(a.lastDay||"")));
     info.innerHTML=`<div class="nfpfed"><div class="hd"><b>${esc(m.nm)} ${au?"AU ":""}프로필 수정</b><span class="tip" id="jgupmsg"></span></div>
-      ${au?`<div class="auedit"><label><span>AU 이름</span><input id="auname" value="${esc(A0?A0.name:"")}" maxlength="30"></label><div class="ausl"><span>이 AU의 세션 <small>· 고른 세션이 프로필 아래에 떠요 (멤버 모두 같이)</small></span><div>${fsc.map(sc=>`<label><input type="checkbox" data-ausc="${esc(sc.id)}"${((AD.ausc[au]||[]).includes(sc.id))?" checked":""}>${esc(sc.name)}</label>`).join("")||`<small>아직 세션이 없어요</small>`}</div></div><div class="autip">비워 둔 칸은 기본 프로필 내용이 그대로 나와요.</div><button type="button" class="ghost audel" data-audel>이 AU 지우기</button></div>`:""}
+      ${au?`<div class="auedit"><label><span>AU 이름</span><input id="auname" value="${esc(A0?A0.name:"")}" maxlength="30"></label><div class="ausl"><span>이 AU의 세션 <small>· 고른 세션이 프로필 아래에 떠요 (멤버 모두 같이)</small></span><div class="auchips"></div><div class="aufind"><input id="ausq" placeholder="세션 이름으로 찾아서 더하기" autocomplete="off"><div class="aures"></div></div></div><div class="autip">비워 둔 칸은 기본 프로필 내용이 그대로 나와요.</div><button type="button" class="ghost audel" data-audel>이 AU 지우기</button></div>`:""}
       ${jgPfHTML(f,D,m.pk,{nm:m.nm})}
       <div class="eft"><button type="button" class="ghost" data-nfedx>취소</button><button type="button" class="pri" data-nfeds>저장</button></div></div>`;
     bindJgPf(f,info,D,edit);
     if(au){const nm=info.querySelector("#auname");nm.oninput=()=>{const a=AD.aus.find(x=>x.id===au);if(a)a.name=nm.value.trim().slice(0,30)||a.name;};
-      info.querySelectorAll("[data-ausc]").forEach(c=>c.onchange=()=>{const L=new Set(AD.ausc[au]||[]);c.checked?L.add(c.dataset.ausc):L.delete(c.dataset.ausc);AD.ausc[au]=[...L];});
+      // 세션 고르기: 이름으로 찾아서 더하고, 고른 건 칩으로 (✕로 빼기)
+      const chips=info.querySelector(".auchips"),qi=info.querySelector("#ausq"),res=info.querySelector(".aures");
+      const drawChips=()=>{const L=(AD.ausc[au]||[]).map(scenById).filter(Boolean);chips.innerHTML=L.length?L.map(sc=>`<span>${esc(sc.name)}<button type="button" data-ausx="${esc(sc.id)}" aria-label="빼기">✕</button></span>`).join(""):`<small>아직 고른 세션이 없어요</small>`;
+        chips.querySelectorAll("[data-ausx]").forEach(b=>b.onclick=()=>{AD.ausc[au]=(AD.ausc[au]||[]).filter(x=>x!==b.dataset.ausx);drawChips();find();});};
+      const find=()=>{const v=qi.value.trim().toLowerCase(),have=new Set(AD.ausc[au]||[]);if(!v){res.innerHTML="";return;}const L=fsc.filter(sc=>!have.has(sc.id)&&(sc.name+" "+(campOf(sc)?.name||"")).toLowerCase().includes(v)).slice(0,8);
+        res.innerHTML=L.length?L.map(sc=>`<button type="button" data-ausa="${esc(sc.id)}"><b>${esc(sc.name)}</b><small>${esc([campOf(sc)?.name,sc.lastDay].filter(Boolean).join(" · "))}</small></button>`).join(""):`<small>맞는 세션이 없어요</small>`;
+        res.querySelectorAll("[data-ausa]").forEach(b=>b.onclick=()=>{AD.ausc[au]=[...(AD.ausc[au]||[]),b.dataset.ausa];qi.value="";drawChips();find();qi.focus();});};
+      qi.oninput=find;qi.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();res.querySelector("[data-ausa]")?.click();}};drawChips();
       info.querySelector("[data-audel]").onclick=async()=>{if(!confirm(`"${A0?A0.name:"AU"}" AU를 지울까요? 멤버들의 이 AU 프로필도 함께 안 보이게 돼요.`))return;
         try{await jgPut(f,{aus:AD.aus.filter(a=>a.id!==au),ausc:Object.fromEntries(Object.entries(AD.ausc).filter(([k])=>k!==au))});S.nfAu="";S.nfAuD=null;S.jgDraft=null;close(true);render();nfModalOpen(f,n);}catch(e){writeFail(e);}};}
     // 수정 중에는 아래 전신 줄에 ＋·이름·✕가 생겨요 (저장을 눌러야 남아요)
@@ -117,7 +124,7 @@ function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fi
   {const eb=el.querySelector("[data-nfed]");if(eb)eb.onclick=ev=>{ev.stopPropagation();edit();};}
   // ✦ AU: 누르면 프로필 고르기 메뉴 (기본 · AU들 · ＋ AU 만들기)
   {const ab=el.querySelector("[data-nfau]");if(ab)ab.onclick=ev=>{ev.stopPropagation();const old=el.querySelector(".aumenu");if(old){old.remove();ab.classList.toggle("open",false);return;}
-    const ic=x=>{const qq=x?auMerge(m0.q,((m0.q||{}).au||{})[x.id]):m0.q||{};return qq.icon?.u||qq.bust?.u||"";};
+    const ic=x=>{const qq=x?auMerge(m0.q,((m0.q||{}).au||{})[x.id]):m0.q||{};return qq.icon?.u||qq.bust?.u||(m0.q||{}).icon?.u||"";};
     const row=(x)=>{const qq=x?auMerge(m0.q,((m0.q||{}).au||{})[x.id]):m0.q||{},u=ic(x),on=(x?x.id:"")===au;return `<button type="button" data-aupick="${x?esc(x.id):""}" class="${on?"on":""}">${u?`<img src="${esc(u)}" alt="">`:`<i>${esc([...(pfMain(qq,m0.nm)||"?")][0])}</i>`}<span>${esc(pfMain(qq,m0.nm))}<small>${x?esc(x.name)+" AU":"기본"}</small></span></button>`;};
     ab.classList.add("open");ab.insertAdjacentHTML("afterend",`<div class="aumenu"><div class="t">프로필 고르기</div>${row(null)}${AUS.map(row).join("")}${jgCanEdit(f)?`<form class="auadd"><input placeholder="＋ 새 AU 이름 (예: 학원 AU)" maxlength="30"><button>만들기</button></form>`:""}</div>`);
     const mn=el.querySelector(".aumenu");mn.onclick=e=>e.stopPropagation();

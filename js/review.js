@@ -444,3 +444,7 @@ function bindWed(root,scid){
     const r=document.createRange();r.setStart(n,s.anchorOffset-m[0].length);r.setEnd(n,s.anchorOffset);s.removeAllRanges();s.addRange(r);
     document.execCommand("insertHTML",false,emoImg(m[1],u)+"&#8203;");keep();});
 }
+// 두 장 한 줄: 두 그림의 원래 비율대로 폭을 나눠 높이를 맞춰요 (자르지 않게)
+function pf2Fit(im){if(!im||!im.naturalWidth)return;const f=im.closest("figure.pf.two");if(!f)return;im.style.flex=`${(im.naturalWidth/im.naturalHeight).toFixed(4)} 1 0`;}
+document.addEventListener("load",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.classList.contains("pic"))pf2Fit(t);},true);
+new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;(n.matches&&n.matches("figure.pf.two img.pic")?[n]:[...n.querySelectorAll?n.querySelectorAll("figure.pf.two img.pic"):[]]).forEach(im=>{if(im.complete)pf2Fit(im);});}));}).observe(document.documentElement,{childList:true,subtree:true});

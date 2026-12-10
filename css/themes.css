@@ -2188,3 +2188,16 @@ html.nf-light .nfmodal .auedit{background:#f5f4f1}
 html.nf-light .nfmodal .auedit #auname{background:#fff!important;border-color:#e6e3dc!important;color:#141414!important}
 html.nf-light .nfmodal .auedit .ausl label{color:#141414}
 @media(max-width:760px){body .nfmodal .info>.nfau-b{right:122px!important}body .nfmodal .info>.nfau-b.solo{right:70px!important}}
+.nfmodal .auchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.nfmodal .auchips span{display:inline-flex;align-items:center;gap:4px;background:#333;color:#eee;border-radius:999px;padding:4px 6px 4px 11px;font-size:12.5px}
+.nfmodal .auchips button{background:transparent!important;border:0!important;color:#aaa!important;font-size:11px;padding:2px 5px!important;cursor:pointer}
+.nfmodal .auchips small{color:#888;font-size:12px}
+.nfmodal .aufind{position:relative}
+.nfmodal .aufind input{width:100%;box-sizing:border-box;background:#333!important;border:1px solid #4d4d4d!important;color:#fff!important;border-radius:4px!important;padding:8px 10px!important;font-size:13px}
+.nfmodal .aures{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.nfmodal .aures button{display:flex;align-items:baseline;gap:8px;text-align:left;background:#262626!important;border:0!important;border-radius:4px!important;padding:7px 10px!important;color:#eee!important;cursor:pointer}
+.nfmodal .aures button:hover{background:#333!important}.nfmodal .aures b{font-size:13px}.nfmodal .aures small{font-size:11.5px;color:#999}
+.nfmodal .aures>small{color:#888;font-size:12px;padding:4px 2px}
+html.nf-light .nfmodal .auchips span{background:#e6e3dc;color:#141414}
+html.nf-light .nfmodal .aufind input{background:#fff!important;border-color:#e6e3dc!important;color:#141414!important}
+html.nf-light .nfmodal .aures button{background:#fff!important;color:#141414!important;box-shadow:0 0 0 1px #e6e3dc}
