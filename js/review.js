@@ -277,7 +277,7 @@ function emoImg(n,u){return `<img class="emo" src="${esc(u)}" alt=":${esc(n)}:" 
 function emoize(html){const m=emoMap();if(!Object.keys(m).length)return html;
   return html.replace(/(<[^>]*>)|:([^:\s<>"'&]{1,20}):/g,(all,tag,n)=>tag?tag:(m[n]?emoImg(n,m[n]):all));}
 // 후기 HTML 정리: 허용한 서식만 남겨요 (다른 사람 글에 이상한 코드가 섞이지 않게)
-const RICH_TAGS={B:"b",STRONG:"b",I:"i",EM:"i",U:"u",S:"s",STRIKE:"s",DEL:"s",BR:"br",P:"p",DIV:"div",H1:"h3",H2:"h3",H3:"h3",H4:"h3",BLOCKQUOTE:"blockquote",HR:"hr",SPAN:"span",FONT:"span",A:"a",IMG:"img",UL:"ul",OL:"ol",LI:"li"};
+const RICH_TAGS={B:"b",STRONG:"b",I:"i",EM:"i",U:"u",S:"s",STRIKE:"s",DEL:"s",BR:"br",P:"p",DIV:"div",H1:"h3",H2:"h3",H3:"h3",H4:"h3",BLOCKQUOTE:"blockquote",HR:"hr",SPAN:"span",FONT:"span",A:"a",IMG:"img",UL:"ul",OL:"ol",LI:"li",FIGURE:"figure",FIGCAPTION:"figcaption"};
 const IMG_OK=u=>/^https:\/\/firebasestorage\.googleapis\.com\//.test(u)||/^https:\/\/[a-z0-9.-]+\.firebasestorage\.app\//.test(u);
 function cleanHTML(html){
   const doc=new DOMParser().parseFromString(`<div>${html||""}</div>`,"text/html");
@@ -291,8 +291,16 @@ function cleanHTML(html){
     if(t==="img"){
       if(n.dataset&&n.dataset.emo){dst.appendChild(document.createTextNode(`:${n.dataset.emo}:`));return;}
       const src=n.getAttribute("src")||"";if(!IMG_OK(src))return;
-      const im=document.createElement("img");im.src=src;im.className="pic";im.alt="";dst.appendChild(im);return;}
+      const im=document.createElement("img");im.src=src;im.className=n.classList.contains("sav")?"sav":"pic";im.alt="";dst.appendChild(im);return;}
+    // 그림 틀(크기·두 장·설명)과 누가 말했는지 붙은 인용
+    if(t==="figure"&&!n.classList.contains("pf")){walk(n,dst);return;}
+    if(t==="figcaption"&&!n.textContent.replace(/\u200b/g,"").trim())return;
     const el=document.createElement(t);
+    if(t==="figure"){el.className="pf "+(["s","m","l","two"].find(k=>n.classList.contains(k))||"m");}
+    if(t==="div"&&n.classList.contains("pr"))el.className="pr";
+    if(t==="blockquote"&&n.classList.contains("say")){el.className="say";const c=color(n.dataset.c);if(c){el.dataset.c=c;el.style.setProperty("--c",c);}}
+    if(t==="span"&&/^(sl|sq)$/.test(n.className)){el.className=n.className;walk(n,el);dst.appendChild(el);return;}
+    if(t==="b"&&n.className==="snm")el.className="snm";
     if(t==="a"){const h=n.getAttribute("href")||"";if(!/^https?:\/\//i.test(h)){walk(n,dst);return;}el.href=h;el.target="_blank";el.rel="noopener noreferrer";}
     if(t==="span"){const c=color(n.style&&n.style.color||n.getAttribute("color"));if(c)el.style.color=c;}
     if(t==="p"||t==="div"||t==="h3"){const a=n.style&&n.style.textAlign||n.getAttribute("align")||"";if(/^(center|right)$/.test(a))el.style.textAlign=a;}
@@ -334,6 +342,9 @@ function emoPop(anchor,onPick){
   p.onclick=e=>{const b=e.target.closest("[data-n]");if(b){onPick(b.dataset.n);p.remove();}};
   setTimeout(()=>document.addEventListener("mousedown",function f(e){if(!p.contains(e.target)){p.remove();document.removeEventListener("mousedown",f);}}),0);
 }
+// 후기 인용에 쓸 이 세션 등장인물: 고정탁 프로필 두상이 있으면 그걸, 없으면 세션 초상화
+function wedCast(scid){const sc=scenById(scid);if(!sc)return [];const gk=gmKey(sc),f=fixOfScen(sc),mem=f&&typeof nfMem==="function"?nfMem(f):[];const tai=(sc.sp||[]).some(x=>x.chr);
+  return (sc.sp||[]).filter(p=>p.k!==gk&&p.ch&&(!tai||p.chr)).map(p=>{const pl=pcSplit(p.name||"").name,m=mem.find(x=>x.n===pl);return {n:m?m.nm:p.ch,av:(m&&m.q.icon?.u)||(IMG_OK(p.img||"")?p.img:""),c:(m&&m.c)||p.c||"#888"};});}
 function bindWed(root,scid){
   const body=root.querySelector(".wbody"),file=root.querySelector(".wfile");
   let saved=null;const keep=()=>{const s=getSelection();if(s.rangeCount&&body.contains(s.anchorNode))saved=s.getRangeAt(0).cloneRange();};
@@ -351,7 +362,7 @@ function bindWed(root,scid){
   root.querySelector(".wtb").onclick=async e=>{const b=e.target.closest("[data-w]");if(!b)return;const w=b.dataset.w;
     if(/^(bold|italic|underline|strikeThrough)$/.test(w))cmd(w);
     else if(w==="h3")cmd("formatBlock",block()==="H3"?"div":"h3");
-    else if(w==="quote")cmd("formatBlock",block()==="BLOCKQUOTE"?"div":"blockquote");
+    else if(w==="quote"){if(block()==="BLOCKQUOTE"){const q=getSelection().anchorNode&&(getSelection().anchorNode.nodeType===1?getSelection().anchorNode:getSelection().anchorNode.parentElement).closest("blockquote");if(q&&q.classList.contains("say")){const d=document.createElement("div");d.textContent=q.querySelector(".sq")?.textContent||"";q.replaceWith(d);}else cmd("formatBlock","div");}else sayPop();}
     else if(w==="hr")cmd("insertHorizontalRule");
     else if(w==="center")cmd(document.queryCommandState("justifyCenter")?"justifyLeft":"justifyCenter");
     else if(w==="link"){const u=prompt("링크 주소 (https://…)");if(u&&/^https?:\/\/\S+/.test(u.trim())){const s=getSelection();if(saved&&!saved.collapsed)cmd("createLink",u.trim());else ins(`<a href="${esc(u.trim())}">${esc(u.trim())}</a>&nbsp;`);}}
@@ -363,6 +374,50 @@ function bindWed(root,scid){
       p.onclick=ev=>{const x=ev.target.closest("[data-c]");if(!x)return;cmd("foreColor",x.dataset.c||getComputedStyle(body).color);p.remove();};
       setTimeout(()=>document.addEventListener("mousedown",function f(ev){if(!p.contains(ev.target)){p.remove();document.removeEventListener("mousedown",f);}}),0);}
   };
+  // ❝ 인용: 이 세션 등장인물 인장(PC) · 그 외 인물은 이름 · 그냥 인용
+  const sayPop=()=>{document.querySelectorAll(".wsay").forEach(x=>x.remove());const cast=wedCast(scid);const p=document.createElement("div");p.className="wsay";
+    p.innerHTML=`<b>누가 말했나요?</b>${cast.length?`<div class="row">${cast.map((x,i)=>`<button type="button" data-i="${i}" style="--c:${esc(x.c)}">${x.av?`<img src="${esc(x.av)}" alt="">`:`<i>${esc([...x.n][0]||"?")}</i>`}<span>${esc(x.n)}</span></button>`).join("")}</div>`:""}
+      <form class="etc"><input placeholder="그 외 인물 이름 (예: 마담 프레오나)" maxlength="20"><button>넣기</button></form><button type="button" class="plain">그냥 인용</button>`;
+    root.appendChild(p);p.onmousedown=ev=>{if(!ev.target.closest("input"))ev.preventDefault();};
+    const put=(lead,c)=>{const sel=saved&&!saved.collapsed?saved.toString():"";p.remove();back();
+      if(sel&&saved){saved.deleteContents();}
+      const t=document.createElement("template");t.innerHTML=`<blockquote class="say"${c?` data-c="${esc(c)}" style="--c:${esc(c)}"`:""}><span class="sl" contenteditable="false">${lead}</span><span class="sq"></span></blockquote>`;
+      const bq=t.content.firstChild,sq=bq.querySelector(".sq"),tx=document.createTextNode(sel||"\u200b");sq.appendChild(tx);
+      // 커서가 있는 줄 바로 다음에 넣어요 (빈 줄이면 그 자리에)
+      const g=getSelection();let n=g.rangeCount?g.getRangeAt(0).startContainer:null,top=null;
+      if(n===body)top=body.childNodes[Math.max(0,g.getRangeAt(0).startOffset-1)]||null;else{while(n&&n.parentNode!==body)n=n.parentNode;top=n;}
+      if(top&&top.nodeType===1&&!top.textContent.replace(/\u200b/g,"").trim()&&!top.querySelector("img"))top.replaceWith(bq);
+      else if(top)top.after(bq);else body.appendChild(bq);
+      if(!bq.nextSibling||bq.nextSibling.nodeName==="BLOCKQUOTE"){const d=document.createElement("div");d.innerHTML="<br>";bq.after(d);}
+      const r=document.createRange();r.setStart(tx,tx.length);r.collapse(true);g.removeAllRanges();g.addRange(r);keep();body.dispatchEvent(new Event("input"));};
+    p.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const x=cast[+b.dataset.i];put(x.av?`<img class="sav" src="${esc(x.av)}" alt="">`:`<b class="snm">${esc(x.n)}</b>`,x.c);});
+    p.querySelector(".etc").onsubmit=ev=>{ev.preventDefault();const v=p.querySelector(".etc input").value.trim().slice(0,20);if(v)put(`<b class="snm">${esc(v)}</b>`,"");};
+    p.querySelector(".plain").onclick=()=>{p.remove();cmd("formatBlock","blockquote");};
+    setTimeout(()=>document.addEventListener("mousedown",function f(ev){if(!p.contains(ev.target)){p.remove();document.removeEventListener("mousedown",f);}}),0);};
+  // 인용 안에서 Enter: 인용을 빠져나와 다음 줄로 (Shift+Enter는 인용 안 줄바꿈)
+  body.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.shiftKey||e.isComposing)return;const g=getSelection();if(!g.rangeCount)return;let n=g.anchorNode;n=n&&(n.nodeType===1?n:n.parentElement);const bq=n&&n.closest("blockquote.say");if(!bq||!body.contains(bq))return;
+    e.preventDefault();let nx=bq.nextSibling;if(!nx||nx.nodeType!==1||nx.nodeName==="BLOCKQUOTE"){nx=document.createElement("div");nx.innerHTML="<br>";bq.after(nx);}const r=document.createRange();r.setStart(nx,0);r.collapse(true);g.removeAllRanges();g.addRange(r);keep();});
+  const lockSay=()=>body.querySelectorAll("blockquote.say .sl").forEach(x=>x.contentEditable="false");lockSay();
+  // 그림: 누르면 위에 [작게·중간·꽉·2장 한 줄로·✕] · 아래에 설명
+  const figOf=img=>{let f=img.closest("figure.pf");if(f)return f;f=document.createElement("figure");f.className="pf m";img.replaceWith(f);f.appendChild(img);const c=document.createElement("figcaption");f.appendChild(c);return f;};
+  const figBar=img=>{document.querySelectorAll(".wfig").forEach(x=>x.remove());const f=figOf(img),two=f.classList.contains("two");const p=document.createElement("div");p.className="wfig";
+    p.innerHTML=`${two?"":["s:작게","m:중간","l:꽉"].map(x=>{const [k,t]=x.split(":");return `<button type="button" data-z="${k}" class="${f.classList.contains(k)?"on":""}">${t}</button>`;}).join("")}<button type="button" data-z="two" class="${two?"on":""}">${two?"한 장씩":"2장 한 줄로"}</button><button type="button" data-z="cap">설명</button><button type="button" data-z="x" title="이 그림 빼기">✕</button>`;
+    root.appendChild(p);const rr=img.getBoundingClientRect(),rb=root.getBoundingClientRect();p.style.top=Math.max(44,rr.top-rb.top-40)+"px";p.style.left=Math.max(6,rr.left-rb.left)+"px";
+    p.onmousedown=ev=>ev.preventDefault();
+    p.onclick=async ev=>{const b=ev.target.closest("[data-z]");if(!b)return;const z=b.dataset.z;
+      if(/^[sml]$/.test(z)){f.classList.remove("s","m","l");f.classList.add(z);}
+      else if(z==="cap"){let c=f.querySelector("figcaption");if(!c){c=document.createElement("figcaption");f.appendChild(c);}const r=document.createRange();r.selectNodeContents(c);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r);body.focus();}
+      else if(z==="x"){if(two){img.remove();const left=f.querySelector("img.pic");f.classList.remove("two");f.classList.add("m");const pr=f.querySelector(".pr");if(pr&&left)pr.replaceWith(left);}else f.remove();}
+      else if(z==="two"){if(two){const ims=[...f.querySelectorAll("img.pic")],cap=f.querySelector("figcaption");const a=document.createElement("figure");a.className="pf m";a.appendChild(ims[0]);a.appendChild(cap||document.createElement("figcaption"));const bb=document.createElement("figure");bb.className="pf m";if(ims[1]){bb.appendChild(ims[1]);bb.appendChild(document.createElement("figcaption"));}f.replaceWith(a);if(ims[1])a.after(bb);}
+        else{// 바로 뒤 그림과 묶어요 · 없으면 새 그림을 골라요
+          let nx=f.nextElementSibling;while(nx&&!nx.textContent.trim()&&!nx.querySelector("img.pic")&&nx.tagName!=="IMG")nx=nx.nextElementSibling;
+          let other=nx&&(nx.matches("img.pic")?nx:(nx.matches("figure.pf:not(.two)")?nx.querySelector("img.pic"):null));
+          const join=im2=>{const pr=document.createElement("div");pr.className="pr";pr.appendChild(img);pr.appendChild(im2);f.insertBefore(pr,f.firstChild);f.classList.remove("s","m","l");f.classList.add("two");};
+          if(other){const holder=other.closest("figure.pf");join(other);if(holder&&holder!==f){const hc=holder.querySelector("figcaption");if(hc&&hc.textContent.trim()&&!f.querySelector("figcaption").textContent.trim())f.querySelector("figcaption").textContent=hc.textContent;holder.remove();}}
+          else{const fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.onchange=async()=>{const fl=fi.files[0];if(!fl)return;toast("사진 올리는 중…",60000);try{const u=await uploadPic(fl,scid);document.querySelectorAll(".toast").forEach(x=>x.remove());const im2=document.createElement("img");im2.className="pic";im2.src=u;im2.alt="";join(im2);body.dispatchEvent(new Event("input"));}catch(e){document.querySelectorAll(".toast").forEach(x=>x.remove());toast("사진을 올리지 못했어요");}};fi.click();}}}
+      p.remove();body.dispatchEvent(new Event("input"));};
+    setTimeout(()=>document.addEventListener("mousedown",function g(ev){if(!p.contains(ev.target)&&ev.target!==img){p.remove();document.removeEventListener("mousedown",g);}}),0);};
+  body.addEventListener("click",e=>{const im=e.target.closest("img.pic");if(im&&body.contains(im))figBar(im);});
   const addPic=async f=>{if(!f||!/^image\//.test(f.type))return;const t=toast("사진 올리는 중…",60000);
     try{const u=await uploadPic(f,scid);document.querySelectorAll(".toast").forEach(x=>x.remove());ins(`<img class="pic" src="${esc(u)}" alt=""><br>`);}
     catch(err){document.querySelectorAll(".toast").forEach(x=>x.remove());toast("사진을 올리지 못했어요"+(err&&err.code?` (${err.code})`:""));}};
