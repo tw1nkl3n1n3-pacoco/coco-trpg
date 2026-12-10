@@ -2133,3 +2133,11 @@ body[data-theme=nf] .wed:not(.nfpfed .wed) .wtb .sep{background:#e0dcd3!importan
 body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody{background:#fff!important;color:#1c1c1c!important}
 body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody:empty::before{color:#9a9a9a!important}
 body[data-theme=nf] .wed:not(.nfpfed .wed) .emopop{background:#fff!important;color:#1c1c1c!important;border-color:#e6e3dc!important}
+/* 밝은 모드: 세션 첫 화면 왼쪽 위 캠페인·고정탁 딱지는 흰 딱지 */
+html.nf-light body[data-theme=nf] .campline:has(+.schero){background:rgba(255,255,255,.9)!important;color:#5c5852!important;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+html.nf-light body[data-theme=nf] .campline:has(+.schero) a{color:#141414!important;filter:none}
+/* 흰 입력창 스크롤바도 밝게 */
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody{scrollbar-color:#cfcac0 #fff}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody::-webkit-scrollbar{width:10px;background:#fff}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody::-webkit-scrollbar-thumb{background:#cfcac0;border-radius:6px;border:2px solid #fff}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody::-webkit-scrollbar-track{background:#fff}
