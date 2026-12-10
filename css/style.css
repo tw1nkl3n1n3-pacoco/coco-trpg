@@ -1510,3 +1510,6 @@ body[data-theme=nf] #log .row.wh .tx{color:#6b4fa8}
 /* 후기 본문: 낱말은 통째로 넘기되 줄 끝까지 꽉 차게 (양쪽 맞춤) */
 .rv-body,.rv-body p,.rv-body div,.brv .rb,.brv .rb p{text-align:justify;text-justify:inter-word}
 .rv-body h1,.rv-body h2,.rv-body h3,.rv-body h4{text-align:left}
+/* 글자색 고르는 동그라미: 테마(밝은 모드 포함) 버튼 색에 덮이지 않게 */
+html body .wcolor button[data-c]:not(.none){background:var(--sw)!important}
+html body .wcolor{background:#fff!important;border-color:#e6e3dc!important}

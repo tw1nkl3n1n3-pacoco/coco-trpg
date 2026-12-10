@@ -358,7 +358,7 @@ function bindWed(root,scid){
     else if(w==="img")file.click();
     else if(w==="emo")emoPop(root,n=>{const u=emoMap()[n];if(u)ins(emoImg(n,u)+"&#8203;");});
     else if(w==="color"){document.querySelectorAll(".wcolor").forEach(x=>x.remove());const p=document.createElement("div");p.className="wcolor";
-      p.innerHTML=WED_COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}"></button>`).join("")+`<button type="button" data-c="" class="none" title="기본색">✕</button>`;
+      p.innerHTML=WED_COLORS.map(c=>`<button type="button" data-c="${c}" style="--sw:${c};background:${c}"></button>`).join("")+`<button type="button" data-c="" class="none" title="기본색">✕</button>`;
       root.appendChild(p);p.onmousedown=ev=>ev.preventDefault();
       p.onclick=ev=>{const x=ev.target.closest("[data-c]");if(!x)return;cmd("foreColor",x.dataset.c||getComputedStyle(body).color);p.remove();};
       setTimeout(()=>document.addEventListener("mousedown",function f(ev){if(!p.contains(ev.target)){p.remove();document.removeEventListener("mousedown",f);}}),0);}
