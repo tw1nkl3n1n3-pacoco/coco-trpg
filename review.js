@@ -394,6 +394,9 @@ function bindWed(root,scid){
     p.querySelector(".etc").onsubmit=ev=>{ev.preventDefault();const v=p.querySelector(".etc input").value.trim().slice(0,20);if(v)put(`<b class="snm">${esc(v)}</b>`,"");};
     p.querySelector(".plain").onclick=()=>{p.remove();cmd("formatBlock","blockquote");};
     setTimeout(()=>document.addEventListener("mousedown",function f(ev){if(!p.contains(ev.target)){p.remove();document.removeEventListener("mousedown",f);}}),0);};
+  // 인용 안에서 Enter: 인용을 빠져나와 다음 줄로 (Shift+Enter는 인용 안 줄바꿈)
+  body.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.shiftKey||e.isComposing)return;const g=getSelection();if(!g.rangeCount)return;let n=g.anchorNode;n=n&&(n.nodeType===1?n:n.parentElement);const bq=n&&n.closest("blockquote.say");if(!bq||!body.contains(bq))return;
+    e.preventDefault();let nx=bq.nextSibling;if(!nx||nx.nodeType!==1||nx.nodeName==="BLOCKQUOTE"){nx=document.createElement("div");nx.innerHTML="<br>";bq.after(nx);}const r=document.createRange();r.setStart(nx,0);r.collapse(true);g.removeAllRanges();g.addRange(r);keep();});
   const lockSay=()=>body.querySelectorAll("blockquote.say .sl").forEach(x=>x.contentEditable="false");lockSay();
   // 그림: 누르면 위에 [작게·중간·꽉·2장 한 줄로·✕] · 아래에 설명
   const figOf=img=>{let f=img.closest("figure.pf");if(f)return f;f=document.createElement("figure");f.className="pf m";img.replaceWith(f);f.appendChild(img);const c=document.createElement("figcaption");f.appendChild(c);return f;};
