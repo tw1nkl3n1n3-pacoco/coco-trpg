@@ -1568,3 +1568,9 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 .brv .rb b,.brv .rb strong{font-size:inherit;font-weight:700}
 .brv .rb :is(h1,h2,h3,h4){font-size:1.15em;line-height:1.5;margin:.9em 0 .35em;font-weight:700}
 .brv .rb :is(h1,h2,h3,h4) b{font-size:inherit}
+/* 좁은 화면의 후기: 두 장 한 줄 사진은 위아래로 붙여요 */
+.rv-body.rich{container-type:inline-size}
+@container (max-width:560px){
+  .rv-body.rich figure.pf.two .pr{flex-direction:column!important;align-items:stretch;gap:6px}
+  .rv-body.rich figure.pf.two .pr img.pic{flex:none!important;width:100%!important;height:auto!important}
+}
