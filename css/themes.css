@@ -2142,5 +2142,5 @@ body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody::-webkit-scrollbar{width:10px;
 body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody::-webkit-scrollbar-thumb{background:#cfcac0;border-radius:6px;border:2px solid #fff}
 body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody::-webkit-scrollbar-track{background:#fff}
 /* 흰 종이 위 소제목·굵은 글은 검게 (테마의 흰 제목색이 새지 않게) */
-body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody :is(h1,h2,h3,h4,b,strong),body[data-theme=nf] .rvcard .rv-body :is(h1,h2,h3,h4){color:#1c1c1c!important}
+body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody :is(h1,h2,h3,h4),body[data-theme=nf] .rvcard .rv-body :is(h1,h2,h3,h4){color:#1c1c1c!important}
 body[data-theme=nf] .wed:not(.nfpfed .wed) .wbody blockquote:not(.say){color:#555!important;border-left-color:#e6e3dc!important}
