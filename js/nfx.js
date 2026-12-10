@@ -69,7 +69,9 @@ function nfShotsBind(el,f,P,redraw){
     const done=ok=>{if(!sp.isContentEditable)return;sp.contentEditable="false";sp.classList.remove("edit");const v=sp.textContent.trim().slice(0,20);if(!ok||!v){sp.textContent=old;return;}sp.textContent=v;P.cuts[j]={...P.cuts[j],n:v};};
     sp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();done(true);}else if(e.key==="Escape"){e.stopPropagation();done(false);}};sp.onblur=()=>done(true);});}
 // AU 프로필: 고정탁·페어마다 AU 목록(aus) · 멤버 프로필 안 au[AU] 에 바뀐 칸만 · 비운 칸은 기본 프로필 그대로
-function auMerge(q,o){const r={...(q||{})};delete r.au;["icon","bust","cut","cuts"].forEach(k=>delete r[k]);/* 그림은 AU 것만 (기본 전신이 섞여 나오지 않게) */Object.keys(o||{}).forEach(k=>{const v=o[k];if(v==null)return;
+function auMerge(q,o){const r={...(q||{})};delete r.au;["icon","bust","cut","cuts"].forEach(k=>delete r[k]);/* 그림은 AU 것만 (기본 전신이 섞여 나오지 않게) */
+  // 이름은 한 묶음: AU에 이명이나 본명을 하나라도 적었으면 이름 칸은 AU 것만 써요 (비운 이명에 기본 이명이 섞이지 않게)
+  {const oo=o||{};if(String(oo.nm||"").trim()||String(oo.rn||"").trim()){["nm","en","rn","ren"].forEach(k=>{r[k]=String(oo[k]||"").trim();});r.useNm=String(oo.nm||"").trim()?!!oo.useNm||!String(oo.rn||"").trim():false;}}Object.keys(o||{}).forEach(k=>{const v=o[k];if(v==null)return;
   if(k==="sec"){r.sec={...((q||{}).sec||{})};Object.keys(v).forEach(x=>{if(String(v[x]||"").trim())r.sec[x]=v[x];});return;}
   if(typeof v==="string"&&!v.trim())return;if(Array.isArray(v)&&!v.some(Boolean))return;if(v&&typeof v==="object"&&!Array.isArray(v)&&!v.u)return;r[k]=v;});return r;}
 function nfAus(f){return (jgDoc(f).aus||[]).filter(a=>a&&a.id);}
