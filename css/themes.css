@@ -2201,3 +2201,65 @@ html.nf-light .nfmodal .auedit .ausl label{color:#141414}
 html.nf-light .nfmodal .auchips span{background:#e6e3dc;color:#141414}
 html.nf-light .nfmodal .aufind input{background:#fff!important;border-color:#e6e3dc!important;color:#141414!important}
 html.nf-light .nfmodal .aures button{background:#fff!important;color:#141414!important;box-shadow:0 0 0 1px #e6e3dc}
+/* 관계도 (왼쪽) | 세로 타임라인 (오른쪽) */
+.nfx .nfrelrow{align-items:start}
+.nfx .nfrel>h3{display:flex;align-items:center;gap:10px;font:700 19px "Noto Sans KR",sans-serif;margin:0 0 6px;min-height:30px;color:#f2f2f2}
+.nfx .nfrel .nfreledb{margin-left:auto;background:none;border:0;color:#a3a3a3;font:400 13px "Noto Sans KR",sans-serif;cursor:pointer;padding:0}
+.nfx .nfrel .nfreledb:hover{color:#fff}
+.nfx .nfrel .tip2{color:#6d6d6d;font-size:12px;margin-bottom:6px}
+.nfx .nfrelw{position:relative;max-width:460px;margin:0 auto}
+.nfx .nfrelw svg{display:block;width:100%;height:auto;overflow:visible}
+.nfx .nfrelw .ed line{stroke:#5a5a5a;stroke-width:1.3}
+.nfx .nfrelw marker path{fill:#7a7a7a}
+.nfx .nfrelw .rl{cursor:pointer;outline:none}
+.nfx .nfrelw .rl rect{fill:#1c1c1c;stroke-width:1.2;transition:fill .12s}
+.nfx .nfrelw .rl text{fill:#e5e5e5;font:500 11px "Noto Sans KR",sans-serif;text-anchor:middle}
+.nfx .nfrelw .rl:hover rect,.nfx .nfrelw .rl:focus rect{fill:#2a2a2a}
+.nfx .nfrelw .nd{cursor:pointer}
+.nfx .nfrelw .nd .bg{fill:#2a2a2a}
+.nfx .nfrelw .nd .ring{fill:none;stroke:var(--c);stroke-width:3}
+.nfx .nfrelw .nd .ini{fill:#e5e5e5;font:700 17px "Noto Sans KR",sans-serif;text-anchor:middle}
+.nfx .nfrelw .nd .nm{fill:#e5e5e5;font:700 12.5px "Noto Sans KR",sans-serif;text-anchor:middle}
+.nfx .nfrelw .nd:hover .ring{stroke-width:4.5}
+.nfx .nfreltip{position:absolute;z-index:5;pointer-events:none;opacity:0;transform:translateY(-3px);transition:opacity .12s,transform .12s;background:#262626;border:1px solid #3a3a3a;border-radius:6px;padding:9px 11px;font:400 12.5px/1.6 "Noto Sans KR",sans-serif;color:#cfcfcf;box-shadow:0 6px 18px rgba(0,0,0,.35);word-break:keep-all}
+.nfx .nfreltip.on{opacity:1;transform:none}
+.nfx .nfreltip b{display:block;color:#fff;font-weight:700;margin-bottom:2px}.nfx .nfreltip p{margin:0;max-width:none}
+.nfx .nfreled{margin-top:14px;border-top:1px solid #262626;padding-top:14px;font:400 13px "Noto Sans KR",sans-serif}
+.nfx .nfreled .ord>b{font-weight:700;color:#e5e5e5;margin-right:6px}.nfx .nfreled .ord>small{color:#7a7a7a;font-size:12px}
+.nfx .nfreled ol{list-style:none;margin:8px 0 14px;padding:0;display:flex;flex-direction:column;gap:5px}
+.nfx .nfreled li{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #333;border-radius:6px;background:#1c1c1c;cursor:grab;color:#e5e5e5}
+.nfx .nfreled li.drag{opacity:.45}.nfx .nfreled li.over{border-color:#8a8a8a}
+.nfx .nfreled li .gr{color:#666;letter-spacing:-2px;font-size:12px}
+.nfx .nfreled li img,.nfx .nfreled li>i{width:26px;height:26px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--c);flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;background:#2a2a2a}
+.nfx .nfreled li b{flex:1;font-weight:700}
+.nfx .nfreled .mv button{background:none;border:1px solid #3a3a3a;color:#bbb;border-radius:4px;width:26px;height:24px;cursor:pointer;margin-left:3px}
+.nfx .nfreled .mv button:disabled{opacity:.3;cursor:default}
+.nfx .nfreled .grp{border-left:3px solid var(--c);padding:2px 0 2px 10px;margin-bottom:14px}
+.nfx .nfreled .grp h5{margin:0 0 6px;font:700 13px "Noto Sans KR",sans-serif;color:#e5e5e5}
+.nfx .nfreled .rw{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 8px;margin-bottom:8px}
+.nfx .nfreled .rw .to{grid-row:1/span 2;color:#a3a3a3;font-weight:700;padding-top:7px;word-break:keep-all}
+.nfx .nfreled input,.nfx .nfreled textarea{width:100%;box-sizing:border-box;background:#1c1c1c;border:1px solid #333;color:#e5e5e5;border-radius:5px;padding:6px 8px;font:400 13px "Noto Sans KR",sans-serif;resize:vertical}
+.nfx .nfreled .bt{display:flex;align-items:center;gap:8px;position:sticky;bottom:0;padding:8px 0;background:inherit}
+.nfx .nfreled .bt button{border:1px solid #444;background:#1c1c1c;color:#e5e5e5;border-radius:5px;padding:6px 16px;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer}
+.nfx .nfreled .bt .pri{background:#e5e5e5;color:#141414;border-color:#e5e5e5}
+.nfx .nfreled .msg{color:#8a8a8a;font-size:12px}
+html.nf-light .nfx .nfrel>h3{color:#141414}
+html.nf-light .nfx .nfrel .nfreledb{color:#7a7670}html.nf-light .nfx .nfrel .nfreledb:hover{color:#141414}
+html.nf-light .nfx .nfrel .tip2{color:#9a958c}
+html.nf-light .nfx .nfrelw .ed line{stroke:#c9c4ba}
+html.nf-light .nfx .nfrelw marker path{fill:#a8a298}
+html.nf-light .nfx .nfrelw .rl rect{fill:#fff}
+html.nf-light .nfx .nfrelw .rl:hover rect,html.nf-light .nfx .nfrelw .rl:focus rect{fill:#f1eee8}
+html.nf-light .nfx .nfrelw .rl text,html.nf-light .nfx .nfrelw .nd .nm,html.nf-light .nfx .nfrelw .nd .ini{fill:#2a2926}
+html.nf-light .nfx .nfrelw .nd .bg{fill:#ebe8e1}
+html.nf-light .nfx .nfreltip{background:#fff;border-color:#e2ded6;color:#5c5852;box-shadow:0 6px 18px rgba(0,0,0,.1)}
+html.nf-light .nfx .nfreltip b{color:#141414}
+html.nf-light .nfx .nfreled{border-top-color:#e6e3dc}
+html.nf-light .nfx .nfreled .ord>b,html.nf-light .nfx .nfreled .grp h5,html.nf-light .nfx .nfreled li{color:#141414}
+html.nf-light .nfx .nfreled li{background:#fff;border-color:#e2ded6}
+html.nf-light .nfx .nfreled li img,html.nf-light .nfx .nfreled li>i{background:#ebe8e1}
+html.nf-light .nfx .nfreled .mv button{border-color:#d8d4cc;color:#5c5852}
+html.nf-light .nfx .nfreled .rw .to{color:#7a7670}
+html.nf-light .nfx .nfreled input,html.nf-light .nfx .nfreled textarea{background:#fff;border-color:#d8d4cc;color:#141414}
+html.nf-light .nfx .nfreled .bt button{background:#fff;border-color:#d8d4cc;color:#141414}
+html.nf-light .nfx .nfreled .bt .pri{background:#141414;color:#fff;border-color:#141414}

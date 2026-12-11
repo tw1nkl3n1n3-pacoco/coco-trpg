@@ -45,7 +45,7 @@ function nfPageHTML(f){const pair=jgPair(f),d=jgDoc(f),fields=d.fields&&d.fields
     <div class="nfrow nfcastrow"><h3>출연</h3><div class="nfcastr">${mem.map(m=>`<button type="button" data-nfprof="${esc(m.n)}" style="--c:${cssC(m.c)}">${m.q.icon?.u?`<img src="${esc(m.q.icon.u)}" alt="">`:`<i>${esc([...m.nm][0])}</i>`}<span><b>${esc(m.nm)}</b><small>${esc([m.en&&m.en!==m.nm?m.en:"",m.own].filter(Boolean).join(" · "))}</small></span><em>›</em></button>`).join("")}</div></div>
     <div class="nfrow"><h3>${pair?"함께한 이야기":"이야기"} <small>${st.length} · 최신순</small><span class="nfh">${st.length>4?`<button type="button" data-nfall="st">${(S.nfAll||{}).st?"접기 ▴":"모두 보기 ›"}</button>`:""}${st.length?`<a href="#mb-f-${esc(code)}">📖 리플레이북 합본</a>`:""}${S.canWrite?`<a href="#up-f-${esc(code)}">＋ 세션 올리기</a>`:""}</span></h3>
       ${st.length?`<div class="nfscr${(S.nfAll||{}).st?" all":""}"><button type="button" class="nfarw l" data-nfarw="-1" aria-label="이전">‹</button><div class="nfcards">${st.map(s=>`<a class="nfcd" href="${esc(s.href)}">${s.cv?`<img src="${esc(s.cv)}" alt="" loading="lazy">`:""}${s.tag?`<span class="tp">${esc(s.tag)}</span>`:""}<b>${esc(s.name)}</b><small>${esc(s.sub)}</small><span class="pg"><i style="width:${s.pg}%"></i></span></a>`).join("")}</div><button type="button" class="nfarw r" data-nfarw="1" aria-label="다음">›</button></div>`:`<div class="empty">아직 세션이 없어요</div>`}</div>
-    <div class="nfrow nftl wide">${jgTimelineHTML(f,data,items).replace("<h4>TIMELINE","<h4>타임라인")}</div>
+    <div class="nfrow nfsplit nfrelrow">${nfRelHTML(f)}<div class="nftl">${jgTimelineHTML(f,data,items).replace("<h4>TIMELINE","<h4>타임라인")}</div></div>
     <div class="nfrow nfposts${(S.nfAll||{}).po?" all":""}">${postsH}</div>
     <div class="nfrow nfend">
       ${jgCanEdit(f)?`<div class="jgtop jgbot"><a class="ghost ownonly" href="#">← 첫 화면</a>${isNF()||isAX()?"":`<a class="ghost" href="#f-${esc(code)}">지금 디자인으로 보기</a>`}<span style="flex:1"></span><button type="button" class="jged" id="jgedit">${S.jgEdit?"✕ 수정 닫기":`✎ ${W} 수정`}</button></div>`:""}
@@ -136,7 +136,7 @@ function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fi
   nfShotsBind(el,f,null);
   el.onclick=e=>{
     if(e.target.closest(".x")||e.target===el&&!el.classList.contains("editing"))close();const b=e.target.closest("[data-nfp]");if(b){close(true);nfModalOpen(f,b.dataset.nfp);}};document.addEventListener("keydown",esc_);}
-function bindNfPage(f){if(jgPair(f))bindJgPage(f);else bindFxPage(f);
+function bindNfPage(f){if(jgPair(f))bindJgPage(f);else bindFxPage(f);nfRelBind(f);
   nfFromToCap();
   // 포스트: 6×2 격자를 가로로 넘기기 (양옆 화살표 · 폰은 밀기)
   {const gg=document.querySelector(".nfposts .galsec .galg");if(gg&&!gg.parentElement.classList.contains("nfscr")){const w=document.createElement("div");w.className="nfscr nfpscr";gg.before(w);
@@ -243,3 +243,56 @@ function bindNfHome(){nfScrollBind();setTimeout(()=>nfFitPh(),30);document.fonts
     if(S.homeQ||S.homeQc||S.homePerson){S.homeQ="";S.homeQc="";S.homePerson="";render();}
     setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth",block:"start"}),30);});
   {const lg=document.querySelector(".nfnav a.logo");if(lg)lg.onclick=ev=>{if(S.homeQ||S.homeQc||S.homePerson){ev.preventDefault();S.homeQ="";S.homeQc="";S.homePerson="";render();window.scrollTo(0,0);}};}}
+
+// 관계도: 멤버만 · 방향별 관계(A→B, B→A 따로) · 라벨에 마우스(폰은 누르기)로 자세히 · 편집에서 순서만 바꿔요
+// fixes/{f}.rel = {ord:[pk...], e:[{f,t,l,d}]}
+function nfRelData(f){const M=nfMem(f),r=jgDoc(f).rel||{},pks=M.map(m=>m.pk);
+  const ord=[...(r.ord||[]).filter(k=>pks.includes(k)),...pks.filter(k=>!(r.ord||[]).includes(k))];
+  return {M,ord,e:(r.e||[]).filter(x=>pks.includes(x.f)&&pks.includes(x.t)&&(x.l||x.d))};}
+function nfRelSVG(f,ord,E){const M=nfMem(f),by=k=>M.find(m=>m.pk===k),n=ord.length,C=160,R=n<=2?108:n<=4?110:118,NR=n<=2?36:n<=4?31:26,P={};
+  ord.forEach((k,i)=>{const a=n===2?(i?0:Math.PI):-Math.PI/2+i*2*Math.PI/n;P[k]={x:C+R*Math.cos(a),y:C+R*Math.sin(a)};});
+  let ed="",lb="";E.forEach((x,i)=>{const A=P[x.f],B=P[x.t];if(!A||!B)return;const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,px=-uy,py=ux,o=7,rr=NR+5;
+    const cA=cssC(by(x.f).c);
+    ed+=`<line x1="${(A.x+ux*rr+px*o).toFixed(1)}" y1="${(A.y+uy*rr+py*o).toFixed(1)}" x2="${(B.x-ux*rr+px*o).toFixed(1)}" y2="${(B.y-uy*rr+py*o).toFixed(1)}" marker-end="url(#nfrah)"/>`;
+    const l=[...(x.l||"·")].slice(0,10).join(""),w=Math.max(28,[...l].length*11+16),lx=A.x+dx*.38+px*19,ly=A.y+dy*.38+py*19;
+    lb+=`<g class="rl" data-rel="${i}" tabindex="0"><rect x="${(lx-w/2).toFixed(1)}" y="${(ly-10).toFixed(1)}" width="${w}" height="20" rx="10" style="stroke:${cA}"/><text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}">${esc(l)}</text></g>`;});
+  const nd=ord.map(k=>{const m=by(k),p=P[k],u=m.q?.icon?.u;return `<g class="nd" data-relprof="${esc(m.n)}" style="--c:${cssC(m.c)}"><clipPath id="nfrc-${esc(k).replace(/[^\w가-힣-]/g,"_")}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${NR}"/></clipPath><circle class="bg" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${NR}"/>${u?`<image href="${esc(u)}" x="${(p.x-NR).toFixed(1)}" y="${(p.y-NR).toFixed(1)}" width="${NR*2}" height="${NR*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#nfrc-${esc(k).replace(/[^\w가-힣-]/g,"_")})"/>`:`<text class="ini" x="${p.x.toFixed(1)}" y="${(p.y+6).toFixed(1)}">${esc([...m.nm][0]||"")}</text>`}<circle class="ring" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${NR}"/><title>${esc(m.nm)}</title></g>`;}).join("");
+  const h=n===2?250:320,vy=n===2?35:0;
+  return `<svg viewBox="0 ${vy} 320 ${h}" role="img" aria-label="캐릭터 관계도"><defs><marker id="nfrah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z"/></marker></defs><g class="ed">${ed}</g><g class="lb">${lb}</g>${nd}</svg>`;}
+function nfRelHTML(f){const {M,ord,e}=nfRelData(f),can=jgCanEdit(f),ed=S.nfRelEd===f&&can;
+  const D=ed?(S.nfRelDraft||(S.nfRelDraft={ord:[...ord],e:e.map(x=>({...x}))})):null,O=ed?D.ord:ord,E=ed?D.e:e;
+  const by=k=>M.find(m=>m.pk===k);
+  let edH="";if(ed){const get=(a,b)=>D.e.find(x=>x.f===a&&x.t===b)||{};
+    edH=`<div class="nfreled"><div class="ord"><b>순서</b><small>끌어서 바꿔요</small><ol>${O.map((k,i)=>{const m=by(k);return `<li draggable="true" data-relpk="${esc(k)}" style="--c:${cssC(m.c)}"><span class="gr">⋮⋮</span>${m.q?.icon?.u?`<img src="${esc(m.q.icon.u)}" alt="">`:`<i>${esc([...m.nm][0]||"")}</i>`}<b>${esc(m.nm)}</b><span class="mv"><button type="button" data-relmv="${i}|-1" aria-label="위로"${i?"":" disabled"}>↑</button><button type="button" data-relmv="${i}|1" aria-label="아래로"${i<O.length-1?"":" disabled"}>↓</button></span></li>`;}).join("")}</ol></div>
+      <div class="rels">${O.map(a=>{const A=by(a);return `<div class="grp" style="--c:${cssC(A.c)}"><h5>${esc(A.nm)} →</h5>${O.filter(b=>b!==a).map(b=>{const x=get(a,b);return `<div class="rw"><span class="to">${esc(by(b).nm)}</span><input type="text" maxlength="10" data-relf="${esc(a)}" data-relt="${esc(b)}" data-relk="l" value="${esc(x.l||"")}" placeholder="관계 (예: 견제)"><textarea rows="2" maxlength="300" data-relf="${esc(a)}" data-relt="${esc(b)}" data-relk="d" placeholder="자세히 · 라벨에 마우스를 올리면 보여요">${esc(x.d||"")}</textarea></div>`;}).join("")}</div>`;}).join("")}</div>
+      <div class="bt"><button type="button" class="pri" id="nfrelsave">저장</button><button type="button" id="nfrelx">취소</button><span class="msg" id="nfrelmsg"></span></div></div>`;}
+  return `<div class="nfrel"><h3>관계도${can&&!ed?`<button type="button" class="nfreledb" id="nfreledb">✎ 편집</button>`:""}</h3>${E.length||ed?`<div class="tip2">관계에 마우스를 올리면 자세히 나와요</div>`:can?`<div class="tip2">✎ 편집에서 서로에 대한 관계를 적어요</div>`:""}
+    <div class="nfrelw">${nfRelSVG(f,O,E)}<div class="nfreltip" id="nfreltip"></div></div>${edH}</div>`;}
+function nfRelBind(f){const w=document.querySelector(".nfrelw");if(!w)return;const tip=w.querySelector("#nfreltip");
+  const ed=S.nfRelEd===f,src=ed?S.nfRelDraft.e:nfRelData(f).e,M=nfMem(f),nm=k=>(M.find(m=>m.pk===k)||{}).nm||"";
+  let pin=null;const show=g=>{const x=src[+g.dataset.rel];if(!x)return;tip.innerHTML=`<b>${esc(nm(x.f))} → ${esc(nm(x.t))}${x.l?` · ${esc(x.l)}`:""}</b>${x.d?`<p>${esc(x.d).replace(/\n/g,"<br>")}</p>`:""}`;
+    const r=g.getBoundingClientRect(),wr=w.getBoundingClientRect(),tw=Math.min(240,wr.width);let left=r.left-wr.left+r.width/2-tw/2;left=Math.max(0,Math.min(wr.width-tw,left));
+    tip.style.width=tw+"px";tip.style.left=left+"px";tip.style.top=(r.bottom-wr.top+6)+"px";tip.classList.add("on");};
+  const hide=()=>{tip.classList.remove("on");pin=null;};
+  w.querySelectorAll("g.rl").forEach(g=>{g.addEventListener("mouseenter",()=>{if(!pin)show(g);});g.addEventListener("mouseleave",()=>{if(!pin)tip.classList.remove("on");});
+    g.addEventListener("click",ev=>{ev.stopPropagation();if(pin===g){hide();return;}pin=g;show(g);});g.addEventListener("focus",()=>show(g));g.addEventListener("blur",()=>{if(!pin)tip.classList.remove("on");});});
+  w.addEventListener("click",ev=>{if(!ev.target.closest("g.rl"))hide();});
+  w.querySelectorAll("g.nd").forEach(g=>g.onclick=()=>{if(!S.nfRelEd)nfModalOpen(f,g.dataset.relprof);});
+  const eb=document.getElementById("nfreledb");if(eb)eb.onclick=()=>{S.nfRelEd=f;S.nfRelDraft=null;render();};
+  if(!ed)return;const D=S.nfRelDraft;
+  // 입력은 초안에만 담고, 그림은 저장 전에도 바로 바뀌게
+  const redraw=()=>{const sv=w.querySelector("svg");if(sv){const t=document.createElement("div");t.innerHTML=nfRelSVG(f,D.ord,D.e);sv.replaceWith(t.firstChild);nfRelBindLite(f);}};
+  document.querySelectorAll(".nfreled [data-relf]").forEach(inp=>inp.addEventListener("input",()=>{const a=inp.dataset.relf,b=inp.dataset.relt,k=inp.dataset.relk;let x=D.e.find(y=>y.f===a&&y.t===b);
+    if(!x){x={f:a,t:b,l:"",d:""};D.e.push(x);}x[k]=inp.value;if(k==="l")redraw();}));
+  const mv=(i,j)=>{if(j<0||j>=D.ord.length||i===j)return;const [k]=D.ord.splice(i,1);D.ord.splice(j,0,k);render();};
+  document.querySelectorAll("[data-relmv]").forEach(b=>b.onclick=()=>{const [i,d]=b.dataset.relmv.split("|").map(Number);mv(i,i+d);});
+  let dragI=-1;document.querySelectorAll(".nfreled li[data-relpk]").forEach((li,i)=>{li.addEventListener("dragstart",ev=>{dragI=i;li.classList.add("drag");ev.dataTransfer.effectAllowed="move";try{ev.dataTransfer.setData("text/plain",String(i));}catch(e){}});
+    li.addEventListener("dragend",()=>li.classList.remove("drag"));li.addEventListener("dragover",ev=>{ev.preventDefault();li.classList.add("over");});li.addEventListener("dragleave",()=>li.classList.remove("over"));
+    li.addEventListener("drop",ev=>{ev.preventDefault();li.classList.remove("over");if(dragI>=0)mv(dragI,i);dragI=-1;});});
+  document.getElementById("nfrelx").onclick=()=>{S.nfRelEd=null;S.nfRelDraft=null;render();};
+  document.getElementById("nfrelsave").onclick=async()=>{const msg=document.getElementById("nfrelmsg"),b=document.getElementById("nfrelsave");b.disabled=true;msg.textContent="저장하는 중…";
+    const e=D.e.map(x=>({f:x.f,t:x.t,l:String(x.l||"").trim().slice(0,10),d:String(x.d||"").trim().slice(0,300)})).filter(x=>x.l||x.d);
+    try{await jgPut(f,{rel:{ord:[...D.ord],e}});S.nfRelEd=null;S.nfRelDraft=null;render();}catch(err){b.disabled=false;msg.textContent="";writeFail(err);}};}
+// 편집 중 그림만 다시 그렸을 때: 라벨 마우스만 다시 묶어요
+function nfRelBindLite(f){const ed=S.nfRelEd;S.nfRelEd=null;try{const w=document.querySelector(".nfrelw");if(!w)return;const tip=w.querySelector("#nfreltip"),src=S.nfRelDraft.e,M=nfMem(f),nm=k=>(M.find(m=>m.pk===k)||{}).nm||"";
+  w.querySelectorAll("g.rl").forEach(g=>{g.onmouseenter=()=>{const x=src[+g.dataset.rel];if(!x)return;tip.innerHTML=`<b>${esc(nm(x.f))} → ${esc(nm(x.t))}${x.l?` · ${esc(x.l)}`:""}</b>${x.d?`<p>${esc(x.d)}</p>`:""}`;const r=g.getBoundingClientRect(),wr=w.getBoundingClientRect(),tw=Math.min(240,wr.width);tip.style.width=tw+"px";tip.style.left=Math.max(0,Math.min(wr.width-tw,r.left-wr.left+r.width/2-tw/2))+"px";tip.style.top=(r.bottom-wr.top+6)+"px";tip.classList.add("on");};g.onmouseleave=()=>tip.classList.remove("on");});}finally{S.nfRelEd=ed;}}
