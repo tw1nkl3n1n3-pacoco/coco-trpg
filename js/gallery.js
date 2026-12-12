@@ -212,7 +212,7 @@ function galEditClose(){if(S.gEdit)S.gEdit.imgs.forEach(q=>q.file&&URL.revokeObj
 function galEditRender(){const E=S.gEdit;if(!E)return;const {p}=galCur();if(!p||p.id!==E.pid){galEditClose();return;}
   let w=document.querySelector(".gedit");if(!w){w=document.createElement("div");w.className="gedit";document.body.appendChild(w);}
   const sc=p.kind==="sc"?scenById(p.src):S.scens.find(x=>fixOfScen(x)===S.fix);
-  const ppl=[...new Set((p.kind==="sc"?[sc]:S.scens.filter(x=>fixOfScen(x)===S.fix)).flatMap(x=>(x?.sp||[]).filter(q=>!isAnon(q)&&!/&/.test(q.name||"")).map(q=>pcSplit(q.name).name)))];
+  const ppl=S.fix&&typeof nfMem==="function"?[...new Set(nfMem(S.fix).map(m=>m.own||m.n).filter(Boolean))]/* 고정탁·페어는 멤버만 (로그의 NPC·GM 이름은 빼요) */:[...new Set((p.kind==="sc"?[sc]:S.scens.filter(x=>fixOfScen(x)===S.fix)).flatMap(x=>(x?.sp||[]).filter(q=>!isAnon(q)&&!/&/.test(q.name||"")).map(q=>pcSplit(q.name).name)))];
   w.innerHTML=`<div class="gebox"><div class="geh"><b>게시물 수정</b><button type="button" class="x" data-ge="x">✕</button></div>
     <div class="gelab">사진 <span class="tip">· ← → 로 순서 · 🔄 바꾸기 · ✕ 빼기</span></div>
     <div class="geimgs">${E.imgs.map((q,k)=>`<div class="gei"><img src="${esc(q.prev||q.u||q.o)}" alt=""><span class="n">${k+1}</span>${q.file?`<span class="new">새 사진</span>`:""}
