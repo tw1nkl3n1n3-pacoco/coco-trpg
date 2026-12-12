@@ -304,7 +304,7 @@ async function nfCutBox(src){if(NF_BB.has(src))return NF_BB.get(src);const pr=(a
   if(x1<0)return null;return {x0:x0/w,y0:y0/h,x1:(x1+1)/w,y1:(y1+1)/h,r:W/H};}catch(e){return null;}})();NF_BB.set(src,pr);return pr;}
 async function nfFitCut(img){const pic=img.closest(".pic.cut");if(!pic||!img.src)return;const bb=await nfCutBox(img.src);if(!bb||!img.isConnected)return;
   const fit=()=>{const W=pic.clientWidth,H=pic.clientHeight;if(!W||!H)return;const bust=pic.classList.contains("hasbust"),aw=W*(bust?.78:.92),cx=W*(bust?.4:.5);
-    const bw=(bb.x1-bb.x0)*bb.r,bh=bb.y1-bb.y0,s=Math.min(H*.94/bh,aw/bw);/* s = 그림 높이 1당 픽셀 */const ih=s,iw=s*bb.r;
+    const bw=(bb.x1-bb.x0)*bb.r,bh=bb.y1-bb.y0,s=H*.94/bh;/* 위아래는 늘 꽉 · 창이 좁아지면 양옆이 잘려요 *//* s = 그림 높이 1당 픽셀 */const ih=s,iw=s*bb.r;
     const left=cx-((bb.x0+bb.x1)/2)*iw,top=H*.985-bb.y1*ih;
     img.style.cssText=`position:absolute!important;inset:auto!important;left:${left}px!important;top:${top}px!important;width:${iw}px!important;height:${ih}px!important;max-width:none!important;max-height:none!important;transform:none!important;object-fit:fill!important;padding:0!important`;};
   pic._nffit=fit;fit();if(!pic._nfro){pic._nfro=new ResizeObserver(()=>{if(pic._nffit)pic._nffit();});pic._nfro.observe(pic);}}
