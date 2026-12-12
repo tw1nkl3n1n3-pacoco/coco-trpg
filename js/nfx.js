@@ -296,3 +296,18 @@ function nfRelBind(f){const w=document.querySelector(".nfrelw");if(!w)return;con
 // 편집 중 그림만 다시 그렸을 때: 라벨 마우스만 다시 묶어요
 function nfRelBindLite(f){const ed=S.nfRelEd;S.nfRelEd=null;try{const w=document.querySelector(".nfrelw");if(!w)return;const tip=w.querySelector("#nfreltip"),src=S.nfRelDraft.e,M=nfMem(f),nm=k=>(M.find(m=>m.pk===k)||{}).nm||"";
   w.querySelectorAll("g.rl").forEach(g=>{g.onmouseenter=()=>{const x=src[+g.dataset.rel];if(!x)return;tip.innerHTML=`<b>${esc(nm(x.f))} → ${esc(nm(x.t))}${x.l?` · ${esc(x.l)}`:""}</b>${x.d?`<p>${esc(x.d)}</p>`:""}`;const r=g.getBoundingClientRect(),wr=w.getBoundingClientRect(),tw=Math.min(240,wr.width);tip.style.width=tw+"px";tip.style.left=Math.max(0,Math.min(wr.width-tw,r.left-wr.left+r.width/2-tw/2))+"px";tip.style.top=(r.bottom-wr.top+6)+"px";tip.classList.add("on");};g.onmouseleave=()=>tip.classList.remove("on");});}finally{S.nfRelEd=ed;}}
+// 프로필 전신: 그림 파일의 투명한 여백을 빼고 실제 그림이 칸 위아래를 채우게 (여백이 큰 정사각 PNG도)
+const NF_BB=new Map();
+async function nfCutBox(src){if(NF_BB.has(src))return NF_BB.get(src);const pr=(async()=>{try{const b=await (await fetch(src,{mode:"cors"})).blob(),bm=await createImageBitmap(b),W=bm.width,H=bm.height,k=Math.min(1,400/Math.max(W,H)),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(bm,0,0,w,h);const d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let i=0;i<w;i++)if(d[(y*w+i)*4+3]>10){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(x1<0)return null;return {x0:x0/w,y0:y0/h,x1:(x1+1)/w,y1:(y1+1)/h,r:W/H};}catch(e){return null;}})();NF_BB.set(src,pr);return pr;}
+async function nfFitCut(img){const pic=img.closest(".pic.cut");if(!pic||!img.src)return;const bb=await nfCutBox(img.src);if(!bb||!img.isConnected)return;
+  const fit=()=>{const W=pic.clientWidth,H=pic.clientHeight;if(!W||!H)return;const bust=pic.classList.contains("hasbust"),aw=W*(bust?.78:.92),cx=W*(bust?.4:.5);
+    const bw=(bb.x1-bb.x0)*bb.r,bh=bb.y1-bb.y0,s=Math.min(H*.94/bh,aw/bw);/* s = 그림 높이 1당 픽셀 */const ih=s,iw=s*bb.r;
+    const left=cx-((bb.x0+bb.x1)/2)*iw,top=H*.985-bb.y1*ih;
+    img.style.cssText=`position:absolute!important;inset:auto!important;left:${left}px!important;top:${top}px!important;width:${iw}px!important;height:${ih}px!important;max-width:none!important;max-height:none!important;transform:none!important;object-fit:fill!important;padding:0!important`;};
+  pic._nffit=fit;fit();if(!pic._nfro){pic._nfro=new ResizeObserver(()=>{if(pic._nffit)pic._nffit();});pic._nfro.observe(pic);}}
+new MutationObserver(ms=>{for(const m of ms){if(m.type==="attributes"){if(m.target.matches&&m.target.matches(".nfmodal .pic.cut img.mainimg")){m.target.style.cssText="";nfFitCut(m.target);}continue;}
+  m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;(n.matches(".nfmodal .pic.cut img.mainimg")?[n]:[...n.querySelectorAll(".nfmodal .pic.cut img.mainimg")]).forEach(nfFitCut);});}})
+  .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});
