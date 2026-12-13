@@ -2263,3 +2263,5 @@ html.nf-light .nfx .nfreled .rw .to{color:#7a7670}
 html.nf-light .nfx .nfreled input,html.nf-light .nfx .nfreled textarea{background:#fff;border-color:#d8d4cc;color:#141414}
 html.nf-light .nfx .nfreled .bt button{background:#fff;border-color:#d8d4cc;color:#141414}
 html.nf-light .nfx .nfreled .bt .pri{background:#141414;color:#fff;border-color:#141414}
+/* 모바일: 관계도에서 캐릭터를 누르면 프로필이 열리니 출연 칸은 빼요 */
+@media (max-width:760px){.nfx .nfcastrow{display:none}}
