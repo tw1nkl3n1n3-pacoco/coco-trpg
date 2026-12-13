@@ -270,7 +270,7 @@ function nfRelHTML(f){const {M,ord,e}=nfRelData(f),can=jgCanEdit(f),ed=S.nfRelEd
     <div class="nfrelw">${nfRelSVG(f,O,E)}<div class="nfreltip" id="nfreltip"></div></div>${edH}</div>`;}
 function nfRelBind(f){const w=document.querySelector(".nfrelw");if(!w)return;const tip=w.querySelector("#nfreltip");
   const ed=S.nfRelEd===f,src=ed?S.nfRelDraft.e:nfRelData(f).e,M=nfMem(f),nm=k=>(M.find(m=>m.pk===k)||{}).nm||"";
-  let pin=null;const show=g=>{const x=src[+g.dataset.rel];if(!x)return;tip.innerHTML=`<b>${esc(nm(x.f))} → ${esc(nm(x.t))}${x.l?` · ${esc(x.l)}`:""}</b>${x.d?`<p>${esc(x.d).replace(/\n/g,"<br>")}</p>`:""}`;
+  let pin=null;const show=g=>{const x=src[+g.dataset.rel];if(!x)return;if(!x.d){tip.classList.remove("on");return;}tip.innerHTML=`<p>${esc(x.d).replace(/\n/g,"<br>")}</p>`;
     const r=g.getBoundingClientRect(),wr=w.getBoundingClientRect(),tw=Math.min(240,wr.width);let left=r.left-wr.left+r.width/2-tw/2;left=Math.max(0,Math.min(wr.width-tw,left));
     tip.style.width=tw+"px";tip.style.left=left+"px";tip.style.top=(r.bottom-wr.top+6)+"px";tip.classList.add("on");};
   const hide=()=>{tip.classList.remove("on");pin=null;};
@@ -295,7 +295,7 @@ function nfRelBind(f){const w=document.querySelector(".nfrelw");if(!w)return;con
     try{await jgPut(f,{rel:{ord:[...D.ord],e}});S.nfRelEd=null;S.nfRelDraft=null;render();}catch(err){b.disabled=false;msg.textContent="";writeFail(err);}};}
 // 편집 중 그림만 다시 그렸을 때: 라벨 마우스만 다시 묶어요
 function nfRelBindLite(f){const ed=S.nfRelEd;S.nfRelEd=null;try{const w=document.querySelector(".nfrelw");if(!w)return;const tip=w.querySelector("#nfreltip"),src=S.nfRelDraft.e,M=nfMem(f),nm=k=>(M.find(m=>m.pk===k)||{}).nm||"";
-  w.querySelectorAll("g.rl").forEach(g=>{g.onmouseenter=()=>{const x=src[+g.dataset.rel];if(!x)return;tip.innerHTML=`<b>${esc(nm(x.f))} → ${esc(nm(x.t))}${x.l?` · ${esc(x.l)}`:""}</b>${x.d?`<p>${esc(x.d)}</p>`:""}`;const r=g.getBoundingClientRect(),wr=w.getBoundingClientRect(),tw=Math.min(240,wr.width);tip.style.width=tw+"px";tip.style.left=Math.max(0,Math.min(wr.width-tw,r.left-wr.left+r.width/2-tw/2))+"px";tip.style.top=(r.bottom-wr.top+6)+"px";tip.classList.add("on");};g.onmouseleave=()=>tip.classList.remove("on");});}finally{S.nfRelEd=ed;}}
+  w.querySelectorAll("g.rl").forEach(g=>{g.onmouseenter=()=>{const x=src[+g.dataset.rel];if(!x)return;if(!x.d){tip.classList.remove("on");return;}tip.innerHTML=`<p>${esc(x.d).replace(/\n/g,"<br>")}</p>`;const r=g.getBoundingClientRect(),wr=w.getBoundingClientRect(),tw=Math.min(240,wr.width);tip.style.width=tw+"px";tip.style.left=Math.max(0,Math.min(wr.width-tw,r.left-wr.left+r.width/2-tw/2))+"px";tip.style.top=(r.bottom-wr.top+6)+"px";tip.classList.add("on");};g.onmouseleave=()=>tip.classList.remove("on");});}finally{S.nfRelEd=ed;}}
 // 프로필 전신: 그림 파일의 투명한 여백을 빼고 실제 그림이 칸 위아래를 채우게 (여백이 큰 정사각 PNG도)
 const NF_BB=new Map();
 async function nfCutBox(src){if(NF_BB.has(src))return NF_BB.get(src);const pr=(async()=>{try{const b=await (await fetch(src,{mode:"cors"})).blob(),bm=await createImageBitmap(b),W=bm.width,H=bm.height,k=Math.min(1,400/Math.max(W,H)),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
