@@ -71,7 +71,9 @@ function bindUp(){
     if(u.step===0){location.hash=u.fixedCamp?"g-"+u.gid:u.fixed?"c-"+u.scid:u.fix?fixHref(u.fix).slice(1):"";return;}
     u.step=u.step===2&&u.fixed?0:u.step-1;go();};
   const nx=$("#up-next");if(nx)nx.onclick=()=>{pull();
-    if(u.step===1&&(u.mode==="new"||u.mode==="next")){const n=u.name.trim();if(findScen(n)){toast("이미 있는 세션이에요. '이어서 하는 세션'에서 골라 주세요",3500);return;}}
+    if(u.step===1&&(u.mode==="new"||u.mode==="next")){const n=u.name.trim();const ex=findScen(n);if(ex){/* 같은 시나리오를 다시 간 판: 보이는 이름은 같게, 안쪽 이름만 보이지 않는 글자로 달리해요 */
+      const when=ex.lastDay||(ex.pdays||[]).at(-1)||"";if(!confirm(`'${ex.name.replace(/\u2060/g,"")}'${when?` (${when.slice(0,7).replace("-",".")})`:""}이 이미 있어요.\n\n다시 간 판이면 [확인]을 눌러 따로 새로 올려요. 이어서 올리려면 [취소] 후 '이어서 하는 세션'에서 골라 주세요.`))return;
+      let m=n;while(S.scens.some(x=>x.name===m||normName(x.name)===normName(m)))m+="\u2060";u.name=m;}}
     u.step=u.step===0&&u.fixed?2:u.step+1;go();};
   const opt=()=>{const s=upScen();return {scen:upName(),system:s?"":u.system||"",orig:s?"":u.orig||"",camp:u.mode==="next"?u.gid:"",gaiden:u.mode==="next"&&!!u.gaiden&&!isCamp(upCamp()),fix:u.fix||""};};
   const fi=$("#up-file");if(fi){fi.onchange=async()=>{const all=[...fi.files];fi.value="";if(!all.length)return;u.picked=true;
