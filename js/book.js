@@ -69,11 +69,11 @@ function bookBlocks(sc,edit){
       if(b.s===HAND){out.push({...base,k:"hand",title:b.ti||"핸드아웃",text:b.x||""});return;}
       if(b.s===DICE){const p=b.w?bookSp(sc,b.w):null;out.push({...base,k:"dice",who:b.a||(p?(p.ch||pcSplit(p.name).name):""),text:b.x||"",res:b.r||"",sec:!!b.sec});return;}
       const p=bookSp(sc,b.s)||{name:"?",c:"#888"},gm=p.k===gk,q=pcSplit(p.name||""),ch=b.a||p.ch||"";
-      // GM 줄은 늘 'GM'을 캐릭터 이름처럼, 아래 회색으로 닉네임
+      // GM 줄은 'GM'을 캐릭터 이름처럼, 아래 회색으로 닉네임 · GM 캐릭터로 한 말은 그 캐릭터 이름
       const gn=q.name&&!isAnon(p)?q.name:gmw;
       // 타이만 캐릭터: 본문은 캐릭터 이름만 (잡담은 맡은 사람 이름)
       if(p.chr)out.push({...base,k:"line",gm:false,tai:1,ooc:bk===1,c:p.c,pc:"",player:q.name,char:bk===1?q.name:(b.a||ch||q.name),sub:"",text:qfix(b.x||"")});
-      else out.push({...base,k:"line",gm,ooc:bk===1,c:p.c,pc:q.n,player:gm?gn:q.name,char:gm?gmw:(ch||q.name),sub:gm?(gn!==gmw?gn:""):(!ch?"":q.name),text:qfix(b.x||"")});
+      else out.push({...base,k:"line",gm,ooc:bk===1,c:p.c,pc:q.n,player:gm?gn:q.name,char:gm?(b.a||gmw):(ch||q.name),sub:gm?(b.a?"":gn!==gmw?gn:""):(!ch?"":q.name)/* GM 캐릭터(가명) 줄은 캐릭터 이름으로 */,text:qfix(b.x||"")});
       if(!edit&&bk!==1)out.push(...noteFor(b.x));
     });
     // 책 고치기: 본세션 끝 줄 바로 뒤에 표시
