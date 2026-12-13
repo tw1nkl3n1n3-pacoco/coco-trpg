@@ -253,14 +253,16 @@ function nfRelData(f){const M=nfMem(f),r=jgDoc(f).rel||{},pks=M.map(m=>m.pk);
   return {M,ord,e:all.filter(x=>pks.includes(x.f)&&pks.includes(x.t)&&(x.l||x.d))};}
 function nfRelSVG(f,ord,E){const M=nfMem(f),by=k=>M.find(m=>m.pk===k),n=ord.length,C=160,R=n<=2?108:n<=4?110:118,NR=n<=2?36:n<=4?31:26,P={};
   ord.forEach((k,i)=>{const a=n===2?(i?0:Math.PI):-Math.PI/2+i*2*Math.PI/n;P[k]={x:C+R*Math.cos(a),y:C+R*Math.sin(a)};});
-  let ed="",lb="";E.forEach((x,i)=>{const A=P[x.f],B=P[x.t];if(!A||!B)return;const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,px=-uy,py=ux,o=7,rr=NR+5;
+  let ed="",lb="",defs="";const mks=[];E.forEach((x,i)=>{const A=P[x.f],B=P[x.t];if(!A||!B)return;const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,px=-uy,py=ux,o=11,rr=NR+5;/* 오가는 두 화살표는 22 떨어져서 나란히 · 글자는 각 화살표 한가운데 위에 */
     const cA=cssC(by(x.f).c);
-    ed+=`<line x1="${(A.x+ux*rr+px*o).toFixed(1)}" y1="${(A.y+uy*rr+py*o).toFixed(1)}" x2="${(B.x-ux*rr+px*o).toFixed(1)}" y2="${(B.y-uy*rr+py*o).toFixed(1)}" marker-end="url(#nfrah)"/>`;
-    const l=[...(x.l||"·")].slice(0,10).join(""),w=Math.max(28,[...l].length*11+16),lx=A.x+dx*.38+px*19,ly=A.y+dy*.38+py*19;
-    lb+=`<g class="rl" data-rel="${i}" tabindex="0"><rect x="${(lx-w/2).toFixed(1)}" y="${(ly-10).toFixed(1)}" width="${w}" height="20" rx="10" style="stroke:${cA}"/><text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}">${esc(l)}</text></g>`;});
+    const mk="nfrah"+ord.indexOf(x.f);if(!mks.includes(x.f)){mks.push(x.f);defs+=`<marker id="${mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:${cA}"/></marker>`;}
+    ed+=`<line x1="${(A.x+ux*rr+px*o).toFixed(1)}" y1="${(A.y+uy*rr+py*o).toFixed(1)}" x2="${(B.x-ux*rr+px*o).toFixed(1)}" y2="${(B.y-uy*rr+py*o).toFixed(1)}" style="stroke:${cA}" marker-end="url(#${mk})"/>`;
+    const l=[...(x.l||"·")].slice(0,10).join(""),w=Math.max(26,[...l].length*10.5+14),lx=(A.x+B.x)/2+px*(o+8),ly=(A.y+B.y)/2+py*(o+8);/* 글자는 화살표 바깥쪽 바로 위 (오가는 두 줄의 글자가 서로 반대편) */
+    let ang=Math.atan2(dy,dx)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;/* 글자도 화살표 기울기를 따라가요 (거꾸로 서지 않게) */
+    lb+=`<g class="rl" data-rel="${i}" tabindex="0" transform="rotate(${ang.toFixed(1)} ${lx.toFixed(1)} ${ly.toFixed(1)})"><rect class="hit" x="${(lx-w/2).toFixed(1)}" y="${(ly-9).toFixed(1)}" width="${w.toFixed(1)}" height="18"/><text x="${lx.toFixed(1)}" y="${(ly+3.8).toFixed(1)}" style="--lc:${cA}">${esc(l)}</text></g>`;});
   const nd=ord.map(k=>{const m=by(k),p=P[k],u=m.q?.icon?.u;return `<g class="nd" data-relprof="${esc(m.n)}" style="--c:${cssC(m.c)}"><clipPath id="nfrc-${esc(k).replace(/[^\w가-힣-]/g,"_")}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${NR}"/></clipPath><circle class="bg" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${NR}"/>${u?`<image href="${esc(u)}" x="${(p.x-NR).toFixed(1)}" y="${(p.y-NR).toFixed(1)}" width="${NR*2}" height="${NR*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#nfrc-${esc(k).replace(/[^\w가-힣-]/g,"_")})"/>`:`<text class="ini" x="${p.x.toFixed(1)}" y="${(p.y+6).toFixed(1)}">${esc([...m.nm][0]||"")}</text>`}<circle class="ring" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${NR}"/><title>${esc(m.nm)}</title></g>`;}).join("");
   const h=n===2?250:320,vy=n===2?35:0;
-  return `<svg viewBox="0 ${vy} 320 ${h}" role="img" aria-label="캐릭터 관계도"><defs><marker id="nfrah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z"/></marker></defs><g class="ed">${ed}</g><g class="lb">${lb}</g>${nd}</svg>`;}
+  return `<svg viewBox="0 ${vy} 320 ${h}" role="img" aria-label="캐릭터 관계도"><defs>${defs}</defs><g class="ed">${ed}</g><g class="lb">${lb}</g>${nd}</svg>`;}
 function nfRelHTML(f){const {M,ord,e}=nfRelData(f),can=jgCanEdit(f),ed=S.nfRelEd===f&&can;
   const D=ed?(S.nfRelDraft||(S.nfRelDraft={ord:[...ord],ord0:ord.join("|"),e:e.map(x=>({...x})),me:nfRelMe(f),touched:[]})):null,O=ed?D.ord:ord,E=ed?D.e:e;
   const by=k=>M.find(m=>m.pk===k),ic=m=>m.q?.icon?.u?`<img src="${esc(m.q.icon.u)}" alt="">`:`<i>${esc([...m.nm][0]||"")}</i>`;
