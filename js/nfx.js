@@ -248,7 +248,9 @@ function bindNfHome(){nfScrollBind();setTimeout(()=>nfFitPh(),30);document.fonts
 // fixes/{f}.rel = {ord:[pk...], e:[{f,t,l,d}]}
 function nfRelData(f){const M=nfMem(f),r=jgDoc(f).rel||{},pks=M.map(m=>m.pk);
   const ord=[...(r.ord||[]).filter(k=>pks.includes(k)),...pks.filter(k=>!(r.ord||[]).includes(k))];
-  return {M,ord,e:(r.e||[]).filter(x=>pks.includes(x.f)&&pks.includes(x.t)&&(x.l||x.d))};}
+  // 캐릭터마다 따로 저장(rel.by[pk]) → 여럿이 동시에 고쳐도 겹치지 않아요 · 예전 rel.e는 그 캐릭터 몫이 따로 없을 때만
+  const by=r.by||{},all=[...(r.e||[]).filter(x=>!by[x.f]),...Object.keys(by).flatMap(k=>(by[k]||[]).map(x=>({...x,f:k})))];
+  return {M,ord,e:all.filter(x=>pks.includes(x.f)&&pks.includes(x.t)&&(x.l||x.d))};}
 function nfRelSVG(f,ord,E){const M=nfMem(f),by=k=>M.find(m=>m.pk===k),n=ord.length,C=160,R=n<=2?108:n<=4?110:118,NR=n<=2?36:n<=4?31:26,P={};
   ord.forEach((k,i)=>{const a=n===2?(i?0:Math.PI):-Math.PI/2+i*2*Math.PI/n;P[k]={x:C+R*Math.cos(a),y:C+R*Math.sin(a)};});
   let ed="",lb="";E.forEach((x,i)=>{const A=P[x.f],B=P[x.t];if(!A||!B)return;const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,px=-uy,py=ux,o=7,rr=NR+5;
@@ -260,17 +262,18 @@ function nfRelSVG(f,ord,E){const M=nfMem(f),by=k=>M.find(m=>m.pk===k),n=ord.leng
   const h=n===2?250:320,vy=n===2?35:0;
   return `<svg viewBox="0 ${vy} 320 ${h}" role="img" aria-label="캐릭터 관계도"><defs><marker id="nfrah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z"/></marker></defs><g class="ed">${ed}</g><g class="lb">${lb}</g>${nd}</svg>`;}
 function nfRelHTML(f){const {M,ord,e}=nfRelData(f),can=jgCanEdit(f),ed=S.nfRelEd===f&&can;
-  const D=ed?(S.nfRelDraft||(S.nfRelDraft={ord:[...ord],e:e.map(x=>({...x}))})):null,O=ed?D.ord:ord,E=ed?D.e:e;
-  const by=k=>M.find(m=>m.pk===k);
-  let edH="";if(ed){const get=(a,b)=>D.e.find(x=>x.f===a&&x.t===b)||{};
-    edH=`<div class="nfreled"><div class="ord"><b>순서</b><small>끌어서 바꿔요</small><ol>${O.map((k,i)=>{const m=by(k);return `<li draggable="true" data-relpk="${esc(k)}" style="--c:${cssC(m.c)}"><span class="gr">⋮⋮</span>${m.q?.icon?.u?`<img src="${esc(m.q.icon.u)}" alt="">`:`<i>${esc([...m.nm][0]||"")}</i>`}<b>${esc(m.nm)}</b><span class="mv"><button type="button" data-relmv="${i}|-1" aria-label="위로"${i?"":" disabled"}>↑</button><button type="button" data-relmv="${i}|1" aria-label="아래로"${i<O.length-1?"":" disabled"}>↓</button></span></li>`;}).join("")}</ol></div>
-      <div class="rels">${O.map(a=>{const A=by(a);return `<div class="grp" style="--c:${cssC(A.c)}"><h5>${esc(A.nm)} →</h5>${O.filter(b=>b!==a).map(b=>{const x=get(a,b);return `<div class="rw"><span class="to">${esc(by(b).nm)}</span><input type="text" maxlength="10" data-relf="${esc(a)}" data-relt="${esc(b)}" data-relk="l" value="${esc(x.l||"")}" placeholder="관계 (예: 견제)"><textarea rows="2" maxlength="300" data-relf="${esc(a)}" data-relt="${esc(b)}" data-relk="d" placeholder="자세히 · 라벨에 마우스를 올리면 보여요">${esc(x.d||"")}</textarea></div>`;}).join("")}</div>`;}).join("")}</div>
+  const D=ed?(S.nfRelDraft||(S.nfRelDraft={ord:[...ord],ord0:ord.join("|"),e:e.map(x=>({...x})),me:(()=>{try{const v=localStorage.getItem("relme:"+fixKey(f));return M.some(m=>m.pk===v)?v:"";}catch(_){return "";}})(),touched:[]})):null,O=ed?D.ord:ord,E=ed?D.e:e;
+  const by=k=>M.find(m=>m.pk===k),ic=m=>m.q?.icon?.u?`<img src="${esc(m.q.icon.u)}" alt="">`:`<i>${esc([...m.nm][0]||"")}</i>`;
+  let edH="";if(ed){const get=(a,b)=>D.e.find(x=>x.f===a&&x.t===b)||{},me=D.me;
+    edH=`<div class="nfreled"><div class="who"><b>누구의 관계를 적을까요?</b><small>내 캐릭터만 고르면 다른 사람과 동시에 적어도 겹치지 않아요</small><div class="whos">${O.map(k=>{const m=by(k);return `<button type="button" data-relme="${esc(k)}" class="${k===me?"on":""}" style="--c:${cssC(m.c)}">${ic(m)}<b>${esc(m.nm)}</b></button>`;}).join("")}</div></div>
+      ${me?`<div class="rels">${[me].map(a=>{const A=by(a);return `<div class="grp" style="--c:${cssC(A.c)}"><h5>${esc(A.nm)} →</h5>${O.filter(b=>b!==a).map(b=>{const x=get(a,b);return `<div class="rw"><span class="to">${esc(by(b).nm)}</span><input type="text" maxlength="10" data-relf="${esc(a)}" data-relt="${esc(b)}" data-relk="l" value="${esc(x.l||"")}" placeholder="관계 (예: 견제)"><textarea rows="2" maxlength="300" data-relf="${esc(a)}" data-relt="${esc(b)}" data-relk="d" placeholder="자세히 · 라벨을 누르면 보여요">${esc(x.d||"")}</textarea></div>`;}).join("")}</div>`;}).join("")}</div>`:""}
+      <details class="ord"${D.ordOpen?" open":""}><summary><b>순서 바꾸기</b><small>끌어서 바꿔요</small></summary><ol>${O.map((k,i)=>{const m=by(k);return `<li draggable="true" data-relpk="${esc(k)}" style="--c:${cssC(m.c)}"><span class="gr">⋮⋮</span>${ic(m)}<b>${esc(m.nm)}</b><span class="mv"><button type="button" data-relmv="${i}|-1" aria-label="위로"${i?"":" disabled"}>↑</button><button type="button" data-relmv="${i}|1" aria-label="아래로"${i<O.length-1?"":" disabled"}>↓</button></span></li>`;}).join("")}</ol></details>
       <div class="bt"><button type="button" class="pri" id="nfrelsave">저장</button><button type="button" id="nfrelx">취소</button><span class="msg" id="nfrelmsg"></span></div></div>`;}
   return `<div class="nfrel"><h3>관계도${can&&!ed?`<button type="button" class="nfreledb" id="nfreledb">✎ 편집</button>`:""}</h3>${E.length||ed?`<div class="tip2">관계에 마우스를 올리면 자세히 나와요</div>`:can?`<div class="tip2">✎ 편집에서 서로에 대한 관계를 적어요</div>`:""}
     <div class="nfrelw">${nfRelSVG(f,O,E)}<div class="nfreltip" id="nfreltip"></div></div>${edH}</div>`;}
 function nfRelBind(f){const w=document.querySelector(".nfrelw");if(!w)return;const tip=w.querySelector("#nfreltip");
   const ed=S.nfRelEd===f,src=ed?S.nfRelDraft.e:nfRelData(f).e,M=nfMem(f),nm=k=>(M.find(m=>m.pk===k)||{}).nm||"";
-  let pin=null;const show=g=>{const x=src[+g.dataset.rel];if(!x)return;tip.innerHTML=`<b>${esc(nm(x.f))} → ${esc(nm(x.t))}${x.l?` · ${esc(x.l)}`:""}</b>${x.d?`<p>${esc(x.d).replace(/\n/g,"<br>")}</p>`:""}`;
+  let pin=null;const show=g=>{const x=src[+g.dataset.rel];if(!x)return;if(!x.d){tip.classList.remove("on");return;}tip.innerHTML=`<p>${esc(x.d).replace(/\n/g,"<br>")}</p>`;
     const r=g.getBoundingClientRect(),wr=w.getBoundingClientRect(),tw=Math.min(240,wr.width);let left=r.left-wr.left+r.width/2-tw/2;left=Math.max(0,Math.min(wr.width-tw,left));
     tip.style.width=tw+"px";tip.style.left=left+"px";tip.style.top=(r.bottom-wr.top+6)+"px";tip.classList.add("on");};
   const hide=()=>{tip.classList.remove("on");pin=null;};
@@ -283,19 +286,23 @@ function nfRelBind(f){const w=document.querySelector(".nfrelw");if(!w)return;con
   // 입력은 초안에만 담고, 그림은 저장 전에도 바로 바뀌게
   const redraw=()=>{const sv=w.querySelector("svg");if(sv){const t=document.createElement("div");t.innerHTML=nfRelSVG(f,D.ord,D.e);sv.replaceWith(t.firstChild);nfRelBindLite(f);}};
   document.querySelectorAll(".nfreled [data-relf]").forEach(inp=>inp.addEventListener("input",()=>{const a=inp.dataset.relf,b=inp.dataset.relt,k=inp.dataset.relk;let x=D.e.find(y=>y.f===a&&y.t===b);
-    if(!x){x={f:a,t:b,l:"",d:""};D.e.push(x);}x[k]=inp.value;if(k==="l")redraw();}));
-  const mv=(i,j)=>{if(j<0||j>=D.ord.length||i===j)return;const [k]=D.ord.splice(i,1);D.ord.splice(j,0,k);render();};
+    if(!x){x={f:a,t:b,l:"",d:""};D.e.push(x);}x[k]=inp.value;if(!D.touched.includes(a))D.touched.push(a);if(k==="l")redraw();}));
+  document.querySelectorAll("[data-relme]").forEach(b=>b.onclick=()=>{D.me=b.dataset.relme;try{localStorage.setItem("relme:"+fixKey(f),D.me);}catch(_){}render();});
+  const od=document.querySelector(".nfreled details.ord");if(od)od.ontoggle=()=>{D.ordOpen=od.open;};
+  const mv=(i,j)=>{if(j<0||j>=D.ord.length||i===j)return;const [k]=D.ord.splice(i,1);D.ord.splice(j,0,k);D.ordOpen=true;render();};
   document.querySelectorAll("[data-relmv]").forEach(b=>b.onclick=()=>{const [i,d]=b.dataset.relmv.split("|").map(Number);mv(i,i+d);});
   let dragI=-1;document.querySelectorAll(".nfreled li[data-relpk]").forEach((li,i)=>{li.addEventListener("dragstart",ev=>{dragI=i;li.classList.add("drag");ev.dataTransfer.effectAllowed="move";try{ev.dataTransfer.setData("text/plain",String(i));}catch(e){}});
     li.addEventListener("dragend",()=>li.classList.remove("drag"));li.addEventListener("dragover",ev=>{ev.preventDefault();li.classList.add("over");});li.addEventListener("dragleave",()=>li.classList.remove("over"));
     li.addEventListener("drop",ev=>{ev.preventDefault();li.classList.remove("over");if(dragI>=0)mv(dragI,i);dragI=-1;});});
   document.getElementById("nfrelx").onclick=()=>{S.nfRelEd=null;S.nfRelDraft=null;render();};
   document.getElementById("nfrelsave").onclick=async()=>{const msg=document.getElementById("nfrelmsg"),b=document.getElementById("nfrelsave");b.disabled=true;msg.textContent="저장하는 중…";
-    const e=D.e.map(x=>({f:x.f,t:x.t,l:String(x.l||"").trim().slice(0,10),d:String(x.d||"").trim().slice(0,300)})).filter(x=>x.l||x.d);
-    try{await jgPut(f,{rel:{ord:[...D.ord],e}});S.nfRelEd=null;S.nfRelDraft=null;render();}catch(err){b.disabled=false;msg.textContent="";writeFail(err);}};}
+    // 고친 캐릭터 몫(rel.by[pk])과 바뀐 순서만 덮어써요
+    const R={};D.touched.forEach(pk=>{(R.by=R.by||{})[pk]=D.e.filter(x=>x.f===pk).map(x=>({t:x.t,l:String(x.l||"").trim().slice(0,10),d:String(x.d||"").trim().slice(0,300)})).filter(x=>x.l||x.d);});
+    if(D.ord.join("|")!==D.ord0)R.ord=[...D.ord];
+    try{if(Object.keys(R).length){if(!S.authUser)await S.auth.signInAnonymously();await S.db.doc("fixes/"+fixKey(f)).set({rel:R},{merge:true});}S.nfRelEd=null;S.nfRelDraft=null;render();}catch(err){b.disabled=false;msg.textContent="";writeFail(err);}};}
 // 편집 중 그림만 다시 그렸을 때: 라벨 마우스만 다시 묶어요
 function nfRelBindLite(f){const ed=S.nfRelEd;S.nfRelEd=null;try{const w=document.querySelector(".nfrelw");if(!w)return;const tip=w.querySelector("#nfreltip"),src=S.nfRelDraft.e,M=nfMem(f),nm=k=>(M.find(m=>m.pk===k)||{}).nm||"";
-  w.querySelectorAll("g.rl").forEach(g=>{g.onmouseenter=()=>{const x=src[+g.dataset.rel];if(!x)return;tip.innerHTML=`<b>${esc(nm(x.f))} → ${esc(nm(x.t))}${x.l?` · ${esc(x.l)}`:""}</b>${x.d?`<p>${esc(x.d)}</p>`:""}`;const r=g.getBoundingClientRect(),wr=w.getBoundingClientRect(),tw=Math.min(240,wr.width);tip.style.width=tw+"px";tip.style.left=Math.max(0,Math.min(wr.width-tw,r.left-wr.left+r.width/2-tw/2))+"px";tip.style.top=(r.bottom-wr.top+6)+"px";tip.classList.add("on");};g.onmouseleave=()=>tip.classList.remove("on");});}finally{S.nfRelEd=ed;}}
+  w.querySelectorAll("g.rl").forEach(g=>{g.onmouseenter=()=>{const x=src[+g.dataset.rel];if(!x)return;if(!x.d){tip.classList.remove("on");return;}tip.innerHTML=`<p>${esc(x.d).replace(/\n/g,"<br>")}</p>`;const r=g.getBoundingClientRect(),wr=w.getBoundingClientRect(),tw=Math.min(240,wr.width);tip.style.width=tw+"px";tip.style.left=Math.max(0,Math.min(wr.width-tw,r.left-wr.left+r.width/2-tw/2))+"px";tip.style.top=(r.bottom-wr.top+6)+"px";tip.classList.add("on");};g.onmouseleave=()=>tip.classList.remove("on");});}finally{S.nfRelEd=ed;}}
 // 프로필 전신: 그림 파일의 투명한 여백을 빼고 실제 그림이 칸 위아래를 채우게 (여백이 큰 정사각 PNG도)
 const NF_BB=new Map();
 async function nfCutBox(src){if(NF_BB.has(src))return NF_BB.get(src);const pr=(async()=>{try{const b=await (await fetch(src,{mode:"cors"})).blob(),bm=await createImageBitmap(b),W=bm.width,H=bm.height,k=Math.min(1,400/Math.max(W,H)),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
@@ -304,7 +311,7 @@ async function nfCutBox(src){if(NF_BB.has(src))return NF_BB.get(src);const pr=(a
   if(x1<0)return null;return {x0:x0/w,y0:y0/h,x1:(x1+1)/w,y1:(y1+1)/h,r:W/H};}catch(e){return null;}})();NF_BB.set(src,pr);return pr;}
 async function nfFitCut(img){const pic=img.closest(".pic.cut");if(!pic||!img.src)return;const bb=await nfCutBox(img.src);if(!bb||!img.isConnected)return;
   const fit=()=>{const W=pic.clientWidth,H=pic.clientHeight;if(!W||!H)return;const bust=pic.classList.contains("hasbust"),aw=W*(bust?.78:.92),cx=W*(bust?.4:.5);
-    const bw=(bb.x1-bb.x0)*bb.r,bh=bb.y1-bb.y0,s=Math.min(H*.94/bh,aw/bw);/* s = 그림 높이 1당 픽셀 */const ih=s,iw=s*bb.r;
+    const bw=(bb.x1-bb.x0)*bb.r,bh=bb.y1-bb.y0,s=H*.94/bh;/* 위아래는 늘 꽉 · 창이 좁아지면 양옆이 잘려요 *//* s = 그림 높이 1당 픽셀 */const ih=s,iw=s*bb.r;
     const left=cx-((bb.x0+bb.x1)/2)*iw,top=H*.985-bb.y1*ih;
     img.style.cssText=`position:absolute!important;inset:auto!important;left:${left}px!important;top:${top}px!important;width:${iw}px!important;height:${ih}px!important;max-width:none!important;max-height:none!important;transform:none!important;object-fit:fill!important;padding:0!important`;};
   pic._nffit=fit;fit();if(!pic._nfro){pic._nfro=new ResizeObserver(()=>{if(pic._nffit)pic._nffit();});pic._nfro.observe(pic);}}
