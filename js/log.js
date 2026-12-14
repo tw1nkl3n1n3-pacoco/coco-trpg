@@ -971,7 +971,8 @@ function skillCard(x){let s=String(x||"").trim();if(!/[《【「]/.test(s)||!/[|
   segs.forEach(sg=>{sg=sg.trim();if(!sg)return;const kv=sg.match(/^(효과|설명|내용)\s*[:：]\s*([\s\S]+)$/);if(kv){descs.push(kv[2]);return;}
     const parts=sg.split(/\s+\/\s+/).map(c=>c.trim()).filter(c=>c&&c!=="-");
     if(parts.some(c=>c.length>=26)||(parts.length===1&&sg.length>=12&&/[.。다요]\s*$/.test(sg))){descs.push(parts.join("\n"));return;}
-    if(parts.length)rows.push(parts);});
+    if(parts.length===1){const L=rows[rows.length-1];if(L&&L.loose)L.push(parts[0]);else{const r=[parts[0]];r.loose=1;rows.push(r);}}/* 한 칸짜리(│타이밍: 셋업│…)는 한 줄에 모아요 */
+    else if(parts.length)rows.push(parts);});
   const chip=c=>{const m=c.match(/^([^:：]{1,8})\s*[:：]\s*(.+)$/);return m?`<i><u>${esc(m[1])}</u>${esc(m[2])}</i>`:`<i>${esc(c)}</i>`;};
   return `<span class="skc"><span class="skh">${pre?`<em class="pre">${esc(pre)}</em>`:""}<b>${esc(title)}</b>${lv?`<span class="lv">${esc(lv)}</span>`:""}</span>${rows.map(r=>`<span class="skt">${r.map(chip).join("")}</span>`).join("")}${descs.map(d=>`<span class="skd">${esc(d)}</span>`).join("")}</span>`;}
 
