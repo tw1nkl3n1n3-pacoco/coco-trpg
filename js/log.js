@@ -265,6 +265,9 @@ function startIdOf(list){
 // 본세션 시작 줄 앞은 따로 안 고르면 빼기 (로그 페이지·리플레이북이 각자 채워요)
 const PRE={log:new Set(),book:new Set()};
 // 본세션 끝 줄: 직접 고른 줄(bend) · 없으면 끝까지
+// 본세션 시작 표시선은 시작 줄 바로 위 단락 제목(같이 책에 들어가는 것)까지 끌어올려요
+function startMkOf(list,st){if(!st)return null;const i=list.findIndex(b=>b.id===st);let mk=st;
+  for(let j=i-1;j>=0;j--){const b=list[j];if(b.s===SEC){mk=b.id;continue;}if(b.tab&&CHAT_TAB.test(b.tab))continue;break;}return mk;}
 function endIdOf(list){const e=list.find(b=>b.bend);return e?e.id:null;}
 // 본세션 밖(시작 줄 앞 · 끝 줄 뒤)은 따로 안 고르면 빼기
 function preIds(list){const out=new Set(),en=endIdOf(list);
@@ -331,7 +334,7 @@ function setStart(id){
 }
 function rowHTML(e,prev){
   if(e.b.s===SEC){const b=e.b;
-    return `<div class="row sec l${secLv(b)}${isSel(b.id)?" sel":""}" data-id="${b.id}">
+    return `<div class="row sec l${secLv(b)}${S.startMk===b.id?" bstart":""}${isSel(b.id)?" sel":""}" data-id="${b.id}">
     <button class="ts" data-act="seek" title="여기서 재생">${fmtLog(b.t)}</button>
     <div class="body"><div class="tx"><span class="ln">${b.x?hl(b.x):'<span class="ph">단락 이름</span>'}</span></div></div>
     <div class="act"><button class="w more" data-act="more" title="고치기·화자·넣기·지우기… (단축키는 ?)">⋯</button></div></div>`;}
@@ -351,7 +354,7 @@ function rowHTML(e,prev){
     <div class="body">${skw}<div class="tx">${diceInner(b,!!skw,chat)}</div></div>
     <div class="act">${cmBtn()}<button class="w more" data-act="more" title="고치기·화자·넣기·지우기… (단축키는 ?)">⋯</button></div></div>`;}
   if(e.b.s===NOTE){const b=e.b;
-    return `<div class="row${bkOf(b)===2?" bk-cut":""} note${b.st?" stat":""}${b.tab?" tabbed":""}${S.startId===b.id?" bstart":""}${S.endId===b.id?" bend":""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}">
+    return `<div class="row${bkOf(b)===2?" bk-cut":""} note${b.st?" stat":""}${b.tab?" tabbed":""}${S.startMk===b.id?" bstart":""}${S.endId===b.id?" bend":""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}">
     <button class="ts" data-act="seek" title="여기서 재생">${fmtLog(b.t)}</button>
     <div class="body"><div class="tx">${b.x?`<span>${b.x.split("\n").map(l=>`<span class="ln">${hl(l)}</span>`).join("<br>")}</span>`:'<span class="ph">상황 묘사</span>'}</div></div>
     <div class="act">${cmBtn()}<button class="w more" data-act="more" title="고치기·화자·넣기·지우기… (단축키는 ?)">⋯</button></div></div>`;}
@@ -363,7 +366,7 @@ function rowHTML(e,prev){
   // 타이만 캐릭터: 본문은 캐릭터 이름만, 잡담은 맡은 사람 이름
   const tch=s.chr&&s.ch&&bk!==1&&!(b.tab&&CHAT_TAB.test(b.tab));
   const q=pcSplit(s.name),label=tch?esc(b.a||s.ch):(gm&&!s.chr?gmTag:q.n?`<span class="pcn">${q.n}</span>`:"")+esc(q.name),sub=bk===1||tch||s.chr?"":(b.a?esc(b.a):s.ch?esc(s.ch):"")+(b.tab&&!CHAT_TAB.test(b.tab)?`<span class="tabchip">${esc(b.tab)}</span>`:"");
-  return `<div class="row${first?" first":""}${gm?" gm":""}${tch?" chr":""}${b.tab&&CHAT_TAB.test(b.tab)?" chat":""}${b.tab?" tabbed":""}${/^귓속말/.test(b.tab||"")?" wh":""}${bk===1?" bk-ooc":bk===2?" bk-cut":""}${S.startId===b.id?" bstart":""}${S.endId===b.id?" bend":""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}" style="--c:${fixC(s.c)}">
+  return `<div class="row${first?" first":""}${gm?" gm":""}${tch?" chr":""}${b.tab&&CHAT_TAB.test(b.tab)?" chat":""}${b.tab?" tabbed":""}${/^귓속말/.test(b.tab||"")?" wh":""}${bk===1?" bk-ooc":bk===2?" bk-cut":""}${S.startMk===b.id?" bstart":""}${S.endId===b.id?" bend":""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}" style="--c:${fixC(s.c)}">
     <button class="ts" data-act="seek" title="여기서 재생">${fmtLog(b.t)}</button>
     <div class="body">
       ${first?`<button class="who" data-act="who" title="클릭해서 화자 바꾸기">${label}${sub?`<small>${sub}</small>`:""}</button>`:""}
@@ -387,7 +390,7 @@ function renderAllRows(keepScroll){
     $("#qcount")&&($("#qcount").textContent="");return;
   }
   log.classList.toggle("tai",!!isTai());/* 상황 묘사 가운데 정렬은 타이만만 */
-  const vis=S.flat.filter(visible);{const all=S.flat.map(e=>e.b);S.startId=startIdOf(all);S.endId=endIdOf(all);PRE.log=preIds(all);}
+  const vis=S.flat.filter(visible);{const all=S.flat.map(e=>e.b);S.startId=startIdOf(all);S.endId=endIdOf(all);PRE.log=preIds(all);S.startMk=startMkOf(all,S.startId);}
   // 고치는 중인 줄은 다시 그리지 않고 그대로 둬요 (다른 사람 수정이 들어와도 입력이 안 날아가게)
   const ed=log.querySelector(".row.editing"),fa=ed&&ed.contains(document.activeElement)?document.activeElement:null;
   const sel=fa&&"selectionStart" in fa?[fa.selectionStart,fa.selectionEnd]:null;
@@ -971,7 +974,7 @@ function boxToggle(ids,on){const ops=[];ids.forEach(id=>{const e=S.byId.get(id);
 // 스킬·이펙트 선언 카드: "《이름》 Lv1 | 메이저 | 자동 | … | 설명 | 침식치 +" 처럼 《》/【】로 시작하고 | 로 나뉜 글
 function skillCard(x){let s=String(x||"").trim();if(!/[《【「]/.test(s)||!/[|│]/.test(s))return "";
   // 사람마다 쓰는 형식이 달라도: 앞의 굴림 명령(1d10·99↓ 등) / 제목(별칭·《》+《》 조합·Lv) / | 또는 │ 로 나뉜 칸 / 칸 안의 " / " 는 칩, "키: 값"은 키를 작게, 긴 문장·"효과:"는 설명으로
-  let pre="";const pm=s.match(/^(\S*(?:\d*[dD]\d+|\d+↓|[dD][xX])\S*)\s+(?=[^|│]*[《【「])/);if(pm){pre=pm[1];s=s.slice(pm[0].length);}
+  let pre="";const pm=s.match(/^(\S*(?:\d*[dD]\d+|\d+[↓↑]|[↓↑]\d+|\d+\s?(?:이하|이상)|[dD][xX])\S*)\s+(?=[^|│]*[《【「])/);if(pm){pre=pm[1];s=s.slice(pm[0].length);}
   const segs=s.split(/\s*[|│]\s*/);let head=segs.shift().trim();
   const hm=head.match(/^([\s\S]*[》】」])\s*((?:lv\.?\s*)?\d+)?\s*$/i);let title=head,lv="";if(hm){title=hm[1];lv=hm[2]||"";}
   // 제목이 "별칭 《A》+《B》" 이면 별칭만 굵게, 조합한 이펙트는 아래 줄에 보통 글씨로
