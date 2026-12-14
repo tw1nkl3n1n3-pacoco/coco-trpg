@@ -340,7 +340,8 @@ function rowHTML(e,prev){
     <div class="act">${cmBtn()}<button class="w more" data-act="more" title="고치기·화자·넣기·지우기… (단축키는 ?)">⋯</button></div></div>`;}
   if(e.b.s===DICE){const b=e.b,p=b.w?spBy(b.w):null;
     // 스킬 카드는 굴린 사람을 일반 대사처럼 상자 위에
-    const skw=p&&skillCard(b.x)?(()=>{const gm=isGM(p.k),q=pcSplit(p.name);return `<div class="who skwho${gm?" gm":""}">${gm&&!p.chr?gmTag:q.n?`<span class="pcn">${q.n}</span>`:""}${esc(q.name)}${(b.a||p.ch)?`<small>${esc(b.a||p.ch)}</small>`:""}</div>`;})():"";
+    const sameP=prev&&b.t-prev.b.t<=120&&(prev.b.a||"")===(b.a||"")&&(prev.b.s===b.w||(prev.b.s===DICE&&prev.b.w===b.w&&skillCard(prev.b.x)))&&bkOf(prev.b)!==1;/* 바로 앞이 같은 사람이면 이름은 한 번만 */
+    const skw=p&&skillCard(b.x)?(()=>{if(sameP)return " ";const gm=isGM(p.k),q=pcSplit(p.name);return `<div class="who skwho${gm?" gm":""}">${gm&&!p.chr?gmTag:q.n?`<span class="pcn">${q.n}</span>`:""}${esc(q.name)}${(b.a||p.ch)?`<small>${esc(b.a||p.ch)}</small>`:""}</div>`;})():"";
     return `<div class="row${bkOf(b)===2?" bk-cut":""} dice${skw?" skrow":""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}" style="--c:${p?fixC(p.c):"#8a8178"}">
     <button class="ts" data-act="seek" title="여기서 재생">${fmtLog(b.t)}</button>
     <div class="body">${skw}<div class="tx">${diceInner(b,!!skw)}</div></div>
