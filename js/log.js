@@ -409,7 +409,7 @@ function renderAllRows(keepScroll){
     log.innerHTML=S.local||!S.db||(S.loaded&&S.chunksLoaded)?`<div class="notice">아직 대사가 없어요.</div>`:loaderHTML();
     $("#qcount")&&($("#qcount").textContent="");return;
   }
-  log.classList.toggle("tai",!!isTai());/* 상황 묘사 가운데 정렬은 타이만만 */
+  log.classList.remove("tai");/* 상황 묘사는 타이만도 왼쪽 정렬 (가운데 정렬 없앰) */
   const vis=S.flat.filter(visible);{const all=S.flat.map(e=>e.b);S.startId=startIdOf(all);S.endId=endIdOf(all);PRE.log=preIds(all);S.startMk=startMkOf(all,S.startId);}
   // 고치는 중인 줄은 다시 그리지 않고 그대로 둬요 (다른 사람 수정이 들어와도 입력이 안 날아가게)
   const ed=log.querySelector(".row.editing"),fa=ed&&ed.contains(document.activeElement)?document.activeElement:null;

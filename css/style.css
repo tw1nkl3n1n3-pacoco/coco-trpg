@@ -1755,3 +1755,8 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 .bpg .bln.ooc .sp{flex:none}
 .bpg .bln.ooc .tx{flex:1;min-width:0}
 .bpg .bln.ooc.same .sp{visibility:hidden}
+/* 발췌 카드 */
+.bkpages .bqpop{position:absolute;z-index:21}
+.bqmodal .box{max-width:560px}
+.bqmodal img{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;border:1px solid #e6e6e6;border-radius:8px;background:#fbfaf7}
+.bqmodal .btn{display:inline-flex;align-items:center;text-decoration:none}
