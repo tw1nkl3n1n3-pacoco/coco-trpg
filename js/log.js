@@ -342,7 +342,7 @@ function rowHTML(e,prev){
     // 스킬 카드는 굴린 사람을 일반 대사처럼 상자 위에
     const sameP=prev&&b.t-prev.b.t<=120&&(prev.b.a||"")===(b.a||"")&&(prev.b.s===b.w||(prev.b.s===DICE&&prev.b.w===b.w&&skillCard(prev.b.x)))&&bkOf(prev.b)!==1;/* 바로 앞이 같은 사람이면 이름은 한 번만 */
     const skw=p&&skillCard(b.x)?(()=>{if(sameP)return " ";const gm=isGM(p.k),q=pcSplit(p.name);return `<div class="who skwho${gm?" gm":""}">${gm&&!p.chr?gmTag:q.n?`<span class="pcn">${q.n}</span>`:""}${esc(q.name)}${(b.a||p.ch)?`<small>${esc(b.a||p.ch)}</small>`:""}</div>`;})():"";
-    return `<div class="row${bkOf(b)===2?" bk-cut":""} dice${skw?" skrow":""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}" style="--c:${p?fixC(p.c):"#8a8178"}">
+    return `<div class="row${bkOf(b)===2?" bk-cut":""} dice${skw?" skrow":""}${skw&&skw!==" "?" first":""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}" style="--c:${p?fixC(p.c):"#8a8178"}">
     <button class="ts" data-act="seek" title="여기서 재생">${fmtLog(b.t)}</button>
     <div class="body">${skw}<div class="tx">${diceInner(b,!!skw)}</div></div>
     <div class="act">${cmBtn()}<button class="w more" data-act="more" title="고치기·화자·넣기·지우기… (단축키는 ?)">⋯</button></div></div>`;}
@@ -970,6 +970,8 @@ function skillCard(x){let s=String(x||"").trim();if(!/[《【「]/.test(s)||!/[|
   let pre="";const pm=s.match(/^(\S*(?:\d*[dD]\d+|\d+↓|[dD][xX])\S*)\s+(?=[^|│]*[《【「])/);if(pm){pre=pm[1];s=s.slice(pm[0].length);}
   const segs=s.split(/\s*[|│]\s*/);let head=segs.shift().trim();
   const hm=head.match(/^([\s\S]*[》】」])\s*((?:lv\.?\s*)?\d+)?\s*$/i);let title=head,lv="";if(hm){title=hm[1];lv=hm[2]||"";}
+  // 제목이 "별칭 《A》+《B》" 이면 별칭만 굵게, 조합한 이펙트는 아래 줄에 보통 글씨로
+  let sub="";{const k=title.search(/《/);if(k>0&&title.slice(0,k).trim()){sub=title.slice(k).trim();title=title.slice(0,k).trim();}}
   if(/^\d+$/.test(lv))lv="Lv"+lv;
   const rows=[],descs=[];
   segs.forEach(sg=>{sg=sg.trim();if(!sg)return;const kv=sg.match(/^(효과|설명|내용)\s*[:：]\s*([\s\S]+)$/);if(kv){descs.push(kv[2]);return;}
@@ -978,7 +980,7 @@ function skillCard(x){let s=String(x||"").trim();if(!/[《【「]/.test(s)||!/[|
     if(parts.length===1){const L=rows[rows.length-1];if(L&&L.loose)L.push(parts[0]);else{const r=[parts[0]];r.loose=1;rows.push(r);}}/* 한 칸짜리(│타이밍: 셋업│…)는 한 줄에 모아요 */
     else if(parts.length)rows.push(parts);});
   const chip=c=>{const m=c.match(/^([^:：]{1,8})\s*[:：]\s*(.+)$/);return m?`<i><u>${esc(m[1])}</u>${esc(m[2])}</i>`:`<i>${esc(c)}</i>`;};
-  return `<span class="skc"><span class="skh">${pre?`<em class="pre">${esc(pre)}</em>`:""}<b>${esc(title)}</b>${lv?`<span class="lv">${esc(lv)}</span>`:""}</span>${rows.map(r=>`<span class="skt">${r.map(chip).join("")}</span>`).join("")}${descs.map(d=>`<span class="skd">${esc(d)}</span>`).join("")}</span>`;}
+  return `<span class="skc"><span class="skh">${pre?`<em class="pre">${esc(pre)}</em>`:""}<b>${esc(title)}</b>${lv?`<span class="lv">${esc(lv)}</span>`:""}${sub?`<span class="sks">${esc(sub)}</span>`:""}</span>${rows.map(r=>`<span class="skt">${r.map(chip).join("")}</span>`).join("")}${descs.map(d=>`<span class="skd">${esc(d)}</span>`).join("")}</span>`;}
 
 // 로그 맨 아래: 다음 조각·회차 → 없으면 같은 캠페인/고정탁의 다음 세션
 function logNextOf(){if(!S.meta)return null;const me={...S.meta,...info(S.meta)};
