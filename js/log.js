@@ -246,7 +246,9 @@ function qfix(t){t=String(t??"");if(!/[“”]/.test(t))return t;
 function hl0(text){text=qfix(text);
   const re=nounRe();
   if(re){let out="",last=0;text=String(text);re.lastIndex=0;let m;
-    while((m=re.exec(text))){out+=hlq(esc(text.slice(last,m.index)))+`<span class="nb">${hlq(esc(m[0]))}</span>`;last=m.index+m[0].length;}
+    const nm=nounMap();
+    while((m=re.exec(text))){const g=nm.get(m[0]),al=g&&g.n!==m[0],tip=g&&(al||g.d)?` data-nn="${esc(al?g.n:"")}" data-nd="${esc(g.d||"")}"`:"";
+      out+=hlq(esc(text.slice(last,m.index)))+`<span class="nb${tip?" nbt":""}"${tip}>${hlq(esc(m[0]))}</span>`;last=m.index+m[0].length;}
     return out+hlq(esc(text.slice(last)));}
   let h=esc(text);
   if(S.q){const q=esc(S.q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");h=h.replace(new RegExp(q,"gi"),m=>`<mark>${m}</mark>`);}
@@ -285,10 +287,10 @@ const rulePH=()=>RULE_PH[themeOf(curScen())]||RULE_PH[""];
 const HSEC=/^(\s*[【\[]?(정보|비밀)[】\]]?\s*[:：]?\s*)/;
 function handLine(l){const m=l.match(HSEC);if(!m)return hl(l);const sec=m[2]==="비밀";
   return `<span class="hsecw${sec?" secret":""}" data-l="${sec?"비밀":"정보"}"><span class="mk">${esc(m[1])}</span></span>${hl(l.slice(m[1].length))}`;}
-function diceInner(b,noWho){
+function diceInner(b,noWho,noCard){
   const p=b.w?spBy(b.w):null;
   if(!p&&!b.r&&!b.o&&!b.x&&!b.sec)return '<span class="ph">🎲 주사위 — ✎를 눌러 입력</span>';
-  const sk=skillCard(b.x);
+  const sk=noCard?"":skillCard(b.x);
   return `<span class="dd">🎲</span>${noWho?"":b.a?`<b class="dw">${esc(b.a)}</b>`:p?`<b class="dw">${esc(p.ch||p.name)}</b>`:""}${sk?sk:b.x?`<span class="dl">${hl(b.x)}</span>`:""}${b.r?`<span class="dr">${hl(b.r)}</span>`:""}${b.sec?`<span class="dres secret">Secret Dice</span>`:""}${b.o&&OUT[b.o]?`<span class="dres ${b.o}">${outLabel(b.o)}</span>`:""}`;
 }
 // 줄 옆 ⋯ 메뉴: 그 줄에서 할 수 있는 일 + 단축키
@@ -340,11 +342,13 @@ function rowHTML(e,prev){
     <div class="act">${cmBtn()}<button class="w more" data-act="more" title="고치기·화자·넣기·지우기… (단축키는 ?)">⋯</button></div></div>`;}
   if(e.b.s===DICE){const b=e.b,p=b.w?spBy(b.w):null;
     // 스킬 카드는 굴린 사람을 일반 대사처럼 상자 위에
-    const sameP=prev&&b.t-prev.b.t<=120&&(prev.b.a||"")===(b.a||"")&&(prev.b.s===b.w||(prev.b.s===DICE&&prev.b.w===b.w&&skillCard(prev.b.x)))&&bkOf(prev.b)!==1;/* 바로 앞이 같은 사람이면 이름은 한 번만 */
-    const skw=p&&skillCard(b.x)?(()=>{if(sameP)return " ";const gm=isGM(p.k),q=pcSplit(p.name);return `<div class="who skwho${gm?" gm":""}">${gm&&!p.chr?gmTag:q.n?`<span class="pcn">${q.n}</span>`:""}${esc(q.name)}${(b.a||p.ch)?`<small>${esc(b.a||p.ch)}</small>`:""}</div>`;})():"";
+    // 굴린 사람 이름은 대사처럼 상자 위에 (잡담 탭 주사위는 예전처럼 상자 안에)
+    const chat=!!(b.tab&&CHAT_TAB.test(b.tab)),pchat=prev&&!!(prev.b.tab&&CHAT_TAB.test(prev.b.tab));
+    const sameP=prev&&!pchat&&b.t-prev.b.t<=120&&(prev.b.a||"")===(b.a||"")&&(prev.b.s===b.w||(prev.b.s===DICE&&prev.b.w===b.w))&&bkOf(prev.b)!==1;/* 바로 앞이 같은 사람이면 이름은 한 번만 */
+    const skw=p&&!chat?(()=>{if(sameP)return " ";const gm=isGM(p.k),q=pcSplit(p.name);return `<div class="who skwho${gm?" gm":""}">${gm&&!p.chr?gmTag:q.n?`<span class="pcn">${q.n}</span>`:""}${esc(q.name)}${(b.a||p.ch)?`<small>${esc(b.a||p.ch)}</small>`:""}</div>`;})():"";
     return `<div class="row${bkOf(b)===2?" bk-cut":""} dice${skw?" skrow":""}${skw&&skw!==" "?" first":""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}" style="--c:${p?fixC(p.c):"#8a8178"}">
     <button class="ts" data-act="seek" title="여기서 재생">${fmtLog(b.t)}</button>
-    <div class="body">${skw}<div class="tx">${diceInner(b,!!skw)}</div></div>
+    <div class="body">${skw}<div class="tx">${diceInner(b,!!skw,chat)}</div></div>
     <div class="act">${cmBtn()}<button class="w more" data-act="more" title="고치기·화자·넣기·지우기… (단축키는 ?)">⋯</button></div></div>`;}
   if(e.b.s===NOTE){const b=e.b;
     return `<div class="row${bkOf(b)===2?" bk-cut":""} note${b.st?" stat":""}${b.tab?" tabbed":""}${S.startId===b.id?" bstart":""}${S.endId===b.id?" bend":""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}">
@@ -996,3 +1000,15 @@ function logNextOf(){if(!S.meta)return null;const me={...S.meta,...info(S.meta)}
   return null;}
 function renderLogNext(){const el=$("#lognext");if(!el)return;const n=logNextOf(),sc=curScen();
   el.innerHTML=`<div class="lognext">${n?`<a class="ln-go" href="${esc(n.href)}"><small>${esc(n.k)}${n.sub?` · ${esc(n.sub)}`:""}</small><b>${esc(n.t)}</b><span class="ar">→</span></a>`:`<div class="ln-end">마지막 로그예요</div>`}${sc?`<a class="ln-back" href="#c-${esc(sc.id)}">세션 페이지로</a>`:""}</div>`;}
+
+// 고유명사: 낱말 → 묶음 (유의어에 마우스를 올리면 본래 이름과 설명을 보여요)
+let _nmap={k:"",m:new Map()};
+function nounMap(){const sc=curScen();if(_nmap.sc===sc&&_nmap.n===sc?.nouns&&_nmap.p===sc?.sp)return _nmap.m;const gs=nounGroups(),k="";const m=new Map();
+  gs.forEach(g=>{if(!g.n)return;m.set(g.n,g);(g.a||[]).forEach(a=>{if(a&&!m.has(a))m.set(a,g);});});_nmap={k,m,sc,n:sc?.nouns,p:sc?.sp};return m;}
+(function(){let tip=null;const hide=()=>{if(tip){tip.remove();tip=null;}};
+  document.addEventListener("mouseover",ev=>{const el=ev.target.closest&&ev.target.closest(".nb.nbt");if(!el){hide();return;}if(tip&&tip._el===el)return;hide();
+    const nn=el.dataset.nn,nd=el.dataset.nd;if(!nn&&!nd)return;tip=document.createElement("div");tip.className="nbtip";tip._el=el;
+    tip.innerHTML=(nn?`<b>${esc(nn)}</b>`:"")+(nd?`<p>${esc(nd)}</p>`:"");document.body.appendChild(tip);
+    const r=el.getBoundingClientRect(),w=tip.offsetWidth;let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(innerWidth-w-8,x));let y=r.top-tip.offsetHeight-8;if(y<8)y=r.bottom+8;
+    tip.style.left=x+"px";tip.style.top=y+"px";});
+  document.addEventListener("scroll",hide,true);})();
