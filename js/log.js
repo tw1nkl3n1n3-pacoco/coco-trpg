@@ -1017,4 +1017,4 @@ function nounMap(){const sc=curScen();if(_nmap.sc===sc&&_nmap.n===sc?.nouns&&_nm
 function diceRes(b){const parts=String(b.r).split(/\s*→\s*/);
   if(parts.length<2)return `<span class="dr"><b class="drt">${hl(b.r)}</b></span>`;
   const det=parts[0],tot=parts[1],ext=parts.slice(2).join(" → ");
-  return `<span class="dr">${det!==tot?`<span class="drd">${esc(det)}</span>`:""}<b class="drt">${esc(tot)}</b>${ext&&!(b.o&&OUT[b.o])?`<span class="drx">${esc(ext)}</span>`:""}</span>`;}
+  return `<span class="dr${det.length>24?" drl":""}">${det!==tot?`<span class="drd">${esc(det)}</span>`:""}<b class="drt">${esc(tot)}</b>${ext&&!(b.o&&OUT[b.o])?`<span class="drx">${esc(ext)}</span>`:""}</span>`;}
