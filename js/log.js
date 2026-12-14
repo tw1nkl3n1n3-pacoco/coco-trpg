@@ -291,7 +291,7 @@ function diceInner(b,noWho,noCard){
   const p=b.w?spBy(b.w):null;
   if(!p&&!b.r&&!b.o&&!b.x&&!b.sec)return '<span class="ph">🎲 주사위 — ✎를 눌러 입력</span>';
   const sk=noCard?"":skillCard(b.x);
-  return `<span class="dd">🎲</span>${noWho?"":b.a?`<b class="dw">${esc(b.a)}</b>`:p?`<b class="dw">${esc(p.ch||p.name)}</b>`:""}${sk?sk:b.x?`<span class="dl">${hl(b.x)}</span>`:""}${b.r?`<span class="dr">${hl(b.r)}</span>`:""}${b.sec?`<span class="dres secret">Secret Dice</span>`:""}${b.o&&OUT[b.o]?`<span class="dres ${b.o}">${outLabel(b.o)}</span>`:""}`;
+  return `<span class="dd">🎲</span>${noWho?"":b.a?`<b class="dw">${esc(b.a)}</b>`:p?`<b class="dw">${esc(p.ch||p.name)}</b>`:""}${sk?sk:b.x?`<span class="dl">${hl(b.x)}</span>`:""}${b.r?diceRes(b):""}${b.sec?`<span class="dres secret">Secret Dice</span>`:""}${b.o&&OUT[b.o]?`<span class="dres ${b.o}">${outLabel(b.o)}</span>`:""}`;
 }
 // 줄 옆 ⋯ 메뉴: 그 줄에서 할 수 있는 일 + 단축키
 function rowMenu(id,btn){
@@ -340,7 +340,7 @@ function rowHTML(e,prev){
     <button class="ts" data-act="seek" title="여기서 재생">${fmtLog(b.t)}</button>
     <div class="body"><div class="hlab">📜 ${b.ti?`<b class="hti">${esc(b.ti)}</b>`:"핸드아웃"}</div><div class="tx">${b.x?`<span>${b.x.split("\n").map(l=>`<span class="ln">${handLine(l)}</span>`).join("<br>")}</span>`:'<span class="ph">핸드아웃 내용 · [정보] / [비밀]로 시작하는 줄은 라벨이 붙어요</span>'}</div></div>
     <div class="act">${cmBtn()}<button class="w more" data-act="more" title="고치기·화자·넣기·지우기… (단축키는 ?)">⋯</button></div></div>`;}
-  if(e.b.s===DICE){const b=e.b,p=b.w?spBy(b.w):null;
+  if(e.b.s===DICE){const b=e.b,p=b.w?spBy(b.w):(b.a&&curScen()?.gm?spBy(curScen().gm):null);/* GM 캐릭터 굴림은 w 없이 가명만 → GM으로 */
     // 스킬 카드는 굴린 사람을 일반 대사처럼 상자 위에
     // 굴린 사람 이름은 대사처럼 상자 위에 (잡담 탭 주사위는 예전처럼 상자 안에)
     const chat=!!(b.tab&&CHAT_TAB.test(b.tab)),pchat=prev&&!!(prev.b.tab&&CHAT_TAB.test(prev.b.tab));
@@ -1012,3 +1012,9 @@ function nounMap(){const sc=curScen();if(_nmap.sc===sc&&_nmap.n===sc?.nouns&&_nm
     const r=el.getBoundingClientRect(),w=tip.offsetWidth;let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(innerWidth-w-8,x));let y=r.top-tip.offsetHeight-8;if(y<8)y=r.bottom+8;
     tip.style.left=x+"px";tip.style.top=y+"px";});
   document.addEventListener("scroll",hide,true);})();
+
+// 굴림 결과: 주사위 눈 목록은 작게, 최종값은 크게 (뒤의 성공/실패는 판정 표시가 있으면 생략)
+function diceRes(b){const parts=String(b.r).split(/\s*→\s*/);
+  if(parts.length<2)return `<span class="dr"><b class="drt">${hl(b.r)}</b></span>`;
+  const det=parts[0],tot=parts[1],ext=parts.slice(2).join(" → ");
+  return `<span class="dr${det.length>24?" drl":""}">${det!==tot?`<span class="drd">${esc(det)}</span>`:""}<b class="drt">${esc(tot)}</b>${ext&&!(b.o&&OUT[b.o])?`<span class="drx">${esc(ext)}</span>`:""}</span>`;}

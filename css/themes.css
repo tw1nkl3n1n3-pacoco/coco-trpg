@@ -2314,3 +2314,7 @@ body[data-theme=nf] #log .row.dice .skc .skt i{background:#ededed;color:#444}
 body[data-theme=nf] #log .row.dice .skc .skd{border-top-color:#dcdcdc;color:#444}
 body[data-theme=nf] #log .skc .pre{background:#ededed;color:#777}
 body[data-theme=nf] #log .row.dice .skc .lv{color:#888}
+/* 짭플릭스 로그 단락 중·하: 갈색 선 → 무채색 */
+body[data-theme=nf] #log .row.sec.l2 .tx{border-left-color:#e50914;color:#141414}
+body[data-theme=nf] #log .row.sec.l3 .tx{border-bottom-color:#dedede;color:#333}
+body[data-theme=nf] #log .row.dice .dr .drd{color:#9a9a9a}
