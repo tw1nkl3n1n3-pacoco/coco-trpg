@@ -260,8 +260,9 @@ function bookRender(){
       if(G.head){const h=G.head;const pg=G.items.map(x=>pageOf[x.id]).filter(Boolean);
         html+=`<div class="bsec${h.k==="chap"?" chap":""}${allCut?" cut":""}"><b>${h.k==="chap"?esc(h.label)+" · ":""}${esc(h.k==="chap"?h.title:(h.text||"단락"))}</b><small>${allCut?`뺀 단락 · ${ids.length}줄`:pg.length?`완성본 ${Math.min(...pg)}${Math.max(...pg)>Math.min(...pg)?"–"+Math.max(...pg):""}쪽`:""}</small>${ids.length?`<button class="ghost" data-bsec="${gi}">${allCut?"다시 넣기":"이 단락 통째로 빼기"}</button>`:""}</div>`;}
       if(allCut&&!open){html+=`<button class="bfold" data-bfold="${gi}">뺀 단락 ${ids.length}줄은 접혀 있어요 · 펼치기 ▾</button>`;return;}
-      G.items.forEach(x=>{
-        const p=pageOf[x.id];if(p&&p!==lastPg){if(lastPg)html+=`<div class="bpbreak">완성본 ${p}쪽</div>`;lastPg=p;}html+=blockHTML(x,true);});
+      // 60줄씩 상자로 묶어 화면 밖 상자는 그리지 않아요 (content-visibility) · 수천 줄도 바로 열려요
+      html+='<div class="bgrp">';G.items.forEach((x,ii)=>{if(ii&&ii%60===0)html+='</div><div class="bgrp">';
+        const p=pageOf[x.id];if(p&&p!==lastPg){if(lastPg)html+=`<div class="bpbreak">완성본 ${p}쪽</div>`;lastPg=p;}html+=blockHTML(x,true);});html+='</div>';
       secIds[gi]=ids;});
     // 책 앞부분 정보: 등장인물 한 줄 소개 · 고유명사 설명(처음 나오는 쪽에 메모)
     const gk=gmKey(sc),pcs=(sc.sp||[]).filter(p=>p.k!==ALL&&p.k!==gk&&(!isAnon(p)&&!/&/.test(p.name)||p.ch));
@@ -285,7 +286,7 @@ function bookSelPop(){
   const pop=document.createElement("div");pop.className="bselpop";
   pop.innerHTML=`${xs.length>1?`<em>${xs.length}줄</em>`:""}<button data-bk="0" class="${cur===0?"on":""}">본문</button>${speech||xs.some(x=>x.k==="line")?`<button data-bk="1" class="${cur===1?"on":""}"><kbd>C</kbd> 잡담</button>`:""}<button data-bk="2" class="${cur===2?"on":""}"><kbd>X</kbd> 빼기</button>`;
   // 고른 줄 안에 넣으면 빼기 줄의 흐림이 같이 먹어서, 시트 위에 따로 띄워요
-  const first=els[0],sh=$("#bksheet");pop.style.top=(first.offsetTop+first.offsetHeight+4)+"px";sh.appendChild(pop);
+  const first=els[0],sh=$("#bksheet");pop.style.top=(first.getBoundingClientRect().bottom-sh.getBoundingClientRect().top+4)+"px";sh.appendChild(pop);
   pop.onmousedown=e=>{const st=e.target.closest("[data-bst]");if(st){e.preventDefault();e.stopPropagation();bookSetStart(xs[0]);return;}
     const b=e.target.closest("[data-bk]");if(!b)return;e.preventDefault();e.stopPropagation();bookSetBk(+b.dataset.bk);};
 }
@@ -327,9 +328,11 @@ function bindBookEdit(sc){
     if(!B.dragged){B.anchor=B.dragFrom;B.dragged=true;}bookRangeTo(el.dataset.bid);document.querySelectorAll("#bksheet [data-bid]").forEach(n=>n.classList.toggle("sel",B.sel.has(n.dataset.bid)));document.querySelectorAll(".bselpop").forEach(p=>p.remove());};
   sh.onmouseup=()=>{const d=B.dragged;B.dragFrom=null;if(d){bookSelPop();setTimeout(()=>{B.dragged=false;},0);}};
   sh.ondblclick=e=>{const el=e.target.closest("[data-bid]");if(!el)return;const x=B.flat.find(y=>y.id===el.dataset.bid);if(!x||x.k==="dice")return;
-    B.editing=x.id;B.sel=new Set([x.id]);bookRender();const t=$("#bked");if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length);t.style.height=t.scrollHeight+"px";
+    // 고치는 줄 하나만 바꿔 그려요 (책 전체를 다시 그리면 긴 책에서 멈칫해요)
+    const swap=()=>{const cur=document.querySelector(`#bksheet [data-bid="${CSS.escape(x.id)}"]`);if(cur)cur.outerHTML=blockHTML(x,true);};
+    B.editing=x.id;B.sel=new Set([x.id]);swap();bookPaint();const t=$("#bked");if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length);t.style.height=t.scrollHeight+"px";
       t.oninput=()=>{t.style.height="auto";t.style.height=t.scrollHeight+"px";};
-      t.onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Escape"){B.editing=null;bookRender();}
+      t.onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Escape"){B.editing=null;swap();bookPaint();}
         else if(ev.key==="Enter"&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();const v=t.value.replace(/\s+$/,"");B.editing=null;if(v!==x.text)bookSet([{sid:x.sid,ci:x.ci,id:x.id,f:{x:v}}]);else bookRender();}};}};
   bookSelPop();
 }

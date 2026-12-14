@@ -1659,3 +1659,5 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 /* 고유명사 메모: 바깥 여백으로 (오른쪽 쪽은 오른쪽, 왼쪽 쪽은 왼쪽 · 가운데는 접혀서 안 보여요) */
 .bpg.lp .bmemo{float:left;clear:left;margin:.2em 1em .6em -11.5%;border-left:1px solid #d9d9d9;border-right:3px solid var(--acc)}
 .bpg.lp:not(.bcover) .bmemo{border-right-color:#1c1c1b;border-left-color:#d9d9d9}
+/* 책 고치기: 화면 밖 줄 묶음은 그리지 않아요 */
+.bksheet .bgrp{content-visibility:auto;contain-intrinsic-size:auto 2400px}
