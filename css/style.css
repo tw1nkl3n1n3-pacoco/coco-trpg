@@ -1604,3 +1604,8 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 .row.dice .skc .skd+.skd{border-top:0;padding-top:0}
 .row.dice .skc .skd{white-space:pre-line}
 .row.dice.skrow .skwho{display:flex;margin:0 0 3px -6px}.row.dice.skrow .skwho.gm{color:#5a3a1e}
+/* 상황 묘사: 타이만이 아니면 왼쪽 정렬 (왼쪽에 옅은 세로줄) */
+#log:not(.tai) .row.note:not(.stat) .body{text-align:left}
+#log:not(.tai) .row.note:not(.stat) .tx{justify-content:flex-start;gap:0;border-left:2px solid #e3d6c1;padding:1px 0 1px 12px;margin:0;max-width:none}
+#log:not(.tai) .row.note:not(.stat) .tx::before,#log:not(.tai) .row.note:not(.stat) .tx::after{display:none}
+#log:not(.tai) .row.note:not(.stat) .tx textarea{text-align:left}
