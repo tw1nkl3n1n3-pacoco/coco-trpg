@@ -1680,3 +1680,12 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 .bdice.blong .r{flex-basis:100%;margin-left:0;font-weight:400;line-height:1.45}
 .bdice.blong .r small{font-size:.86em;color:#777;word-break:break-all}
 .bdice.blong .r b{font-size:1.05em}
+/* 판정 상자: 굴린 사람 이름은 대사 이름 자리(상자 왼쪽 밖)에 */
+.bdice{position:relative}
+.bdice>.bw{position:absolute;right:calc(100% + .75em);top:.4em;width:6.2em;text-align:right;word-break:keep-all;font:600 1em/1.45 "Pretendard",sans-serif;color:#1c1c1b}
+.bdice.bsk>.bw{display:block;margin:0;font-size:1em}
+@media screen and (max-width:640px){.bksheet .bdice>.bw{position:static;width:auto;text-align:left;margin-right:.5em}}
+/* 책의 장면 종료: 가는 선 사이에 '장면 종료' (◇만으로는 잘 안 보여서) */
+.bscend{display:flex;align-items:center;gap:1em;margin:1.3em 0 1.5em;font:600 .72em/1.4 "Pretendard",sans-serif;letter-spacing:.24em;color:#8a8a8a;text-align:center}
+.bscend::before,.bscend::after{content:"";flex:1;border-top:1px solid #cfcfcf}
+.mode-edit .bscend{margin:.8em 0;font-size:11px}

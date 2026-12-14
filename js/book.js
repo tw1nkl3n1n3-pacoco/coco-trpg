@@ -70,13 +70,13 @@ function bookBlocks(sc,edit){
       if(b.s===NOTE&&b.st){if(!b.x)return;out.push({...base,k:"stat",text:b.x});return;}
       if(b.s===NOTE){if(!b.x)return;out.push({...base,k:"nar",text:qfix(b.x)});out.push(...(edit?[]:noteFor(b.x)));return;}
       if(b.s===HAND){out.push({...base,k:"hand",title:b.ti||"핸드아웃",text:b.x||""});return;}
-      if(b.s===DICE){const p=b.w?bookSp(sc,b.w):null;out.push({...base,k:"dice",who:b.a||(p?(p.ch||pcSplit(p.name).name):""),text:b.x||"",res:b.r||"",sec:!!b.sec});return;}
+      if(b.s===DICE){const p=b.w?bookSp(sc,b.w):null;out.push({...base,k:"dice",who:bookNm(b.a||(p?(p.k===gk?gmw:(p.ch||pcSplit(p.name).name)):"")),text:b.x||"",res:b.r||"",sec:!!b.sec});return;}
       const p=bookSp(sc,b.s)||{name:"?",c:"#888"},gm=p.k===gk,q=pcSplit(p.name||""),ch=b.a||p.ch||"";
       // GM 줄은 'GM'을 캐릭터 이름처럼, 아래 회색으로 닉네임 · GM 캐릭터로 한 말은 그 캐릭터 이름
       const gn=q.name&&!isAnon(p)?q.name:gmw;
       // 타이만 캐릭터: 본문은 캐릭터 이름만 (잡담은 맡은 사람 이름)
-      if(p.chr)out.push({...base,k:"line",gm:false,tai:1,ooc:bk===1,c:p.c,pc:"",player:q.name,char:bk===1?q.name:(b.a||ch||q.name),sub:"",text:qfix(b.x||"")});
-      else out.push({...base,k:"line",gm,ooc:bk===1,c:p.c,pc:q.n,player:gm?gn:q.name,char:gm?(b.a||gmw):(ch||q.name),sub:gm?(b.a?"":gn!==gmw?gn:""):(!ch?"":q.name)/* GM 캐릭터(가명) 줄은 캐릭터 이름으로 */,text:qfix(b.x||"")});
+      if(p.chr)out.push({...base,k:"line",gm:false,tai:1,ooc:bk===1,c:p.c,pc:"",player:q.name,char:bk===1?q.name:bookNm(b.a||ch||q.name),sub:"",text:qfix(b.x||"")});
+      else out.push({...base,k:"line",gm,ooc:bk===1,c:p.c,pc:q.n,player:gm?gn:q.name,char:gm?bookNm(b.a||gmw):bookNm(ch||q.name),sub:gm?(b.a?"":gn!==gmw?gn:""):(!ch?"":q.name)/* GM 캐릭터(가명) 줄은 캐릭터 이름으로 */,text:qfix(b.x||"")});
       if(!edit&&bk!==1)out.push(...noteFor(b.x));
     });
     // 책 고치기: 본세션 끝 줄 바로 뒤에 표시
@@ -89,7 +89,10 @@ function bookBlocks(sc,edit){
     // 아래 단계 단락 제목은 건너뛰고, 같은·위 단계 제목이 나오기 전에 내용이 있는지 봐요
     for(let j=i+1;j<out.length;j++){const y=out[j];if(y.k==="chap"||(x.k==="scene"&&y.k==="scene"&&y.lv<=x.lv))break;if(y.k!=="note"&&y.k!=="scene"){has=true;break;}}
     keep[i]=has;});
-  return out.filter((x,i)=>keep[i]);
+  const res=out.filter((x,i)=>keep[i]);
+  // 판정 상자: 굴린 사람 이름은 상자 밖 왼쪽(대사 이름 자리)에 · 바로 앞이 같은 사람이면 생략
+  let last="";res.forEach(x=>{if(x.k==="line"&&!x.ooc){last=x.char;}else if(x.k==="dice"){x.whoSame=!!x.who&&x.who===last;if(x.who)last=x.who;}else if(x.k!=="note"&&x.k!=="stat")last="";});
+  return res;
 }
 function blockHTML(x,edit){
   const B=S.book,sel=edit&&B.sel.has(x.id)?" sel":"",cut=x.bk===2?" cut":"",dat=edit&&x.id?` data-bid="${esc(x.id)}"`:"";
@@ -105,14 +108,15 @@ function blockHTML(x,edit){
     case "nar":return `<p class="bnar${sel}${cut}"${dat}>${tbox||esc(x.text).replace(/\n/g,"<br>")}${tag}</p>`;
     case "hand":return `<div class="bhand${sel}${cut}"${dat}>${x.cont?"":`<b>HANDOUT · ${esc(x.title)}</b>`}${tbox||esc(x.text).replace(/\n/g,"<br>")}${tag}</div>`;
     case "dice":{const sk=!x.res&&!x.sec&&typeof skillCard==="function"?skillCard(x.text):"";/* 굴림 없는 상자(스킬·정보)는 '판정' 라벨 없이 · 스킬 선언은 카드로 */
-      if(sk)return `<div class="bdice bsk${sel}${cut}"${dat}>${x.who?`<b class="w">${esc(x.who)}</b>`:""}${sk}${tag}</div>`;
+      const bw=x.who&&!x.whoSame?`<span class="bw">${esc(x.who)}</span>`:"";
+      if(sk)return `<div class="bdice bsk${sel}${cut}"${dat}>${bw}${sk}${tag}</div>`;
       // 긴 굴림 결과(눈 목록)는 아래 줄로 내려 작게, 최종값만 굵게 · 판정 라벨은 한 줄로
       const lg=!x.sec&&x.res&&x.res.length>18,rm=lg&&x.res.match(/^([\s\S]*?)\s*(?:→|＞|>)\s*([^→＞>]+)$/);
       const rr=x.sec?'<span class="r">Secret Dice</span>':!x.res?"":lg?`<span class="r">${rm?`<small>${esc(rm[1])}</small> → <b>${esc(rm[2])}</b>`:`<small>${esc(x.res)}</small>`}</span>`:`<span class="r">${esc(x.res)}</span>`;
-      return `<div class="bdice${lg?" blong":""}${sel}${cut}"${dat}>${x.res||x.sec?'<b class="t">판정</b>':""}<span class="q">${esc([x.who,x.text].filter(Boolean).join(" · "))}</span>${rr}${tag}</div>`;}
+      return `<div class="bdice${lg?" blong":""}${sel}${cut}"${dat}>${x.res||x.sec?'<b class="t">판정</b>':""}${bw}<span class="q">${esc(x.text||"")}</span>${rr}${tag}</div>`;}
     case "img":return `<figure class="bimg${sel}${cut}"${dat}><img src="${esc(x.u)}" style="aspect-ratio:${x.w}/${x.h};width:min(100%,calc(var(--ph)*.42*${x.w}/${x.h}))">${x.text?`<figcaption>${esc(x.text)}</figcaption>`:""}${tag}</figure>`;
     case "stat":{const m=x.text.match(/^\[\s*(.+?)\s*\]\s*([\s\S]+)$/);return `<div class="bstat${sel}${cut}"${dat}>${m?`<b>${esc(m[1])}</b><span>${esc(m[2])}</span>`:`<span>${esc(x.text)}</span>`}${tag}</div>`;}
-    case "scend":return `<div class="bscend${sel}${cut}"${dat}>${edit?"― 장면 종료 ―":"◇"}${tag}</div>`;
+    case "scend":return `<div class="bscend${sel}${cut}"${dat}><span>장면 종료</span>${tag}</div>`;
     case "note":return `<div class="bmemo"><b>${esc(x.n)}</b>${esc(x.d)}</div>`;
     case "line":
       if(x.ooc)return `<div class="bln ooc${x.same||x.cont?" same":""}${sel}${cut}"${dat}><span class="sp">${x.cont||x.same?"":esc(x.player)}</span><span class="tx">${tbox||esc(x.text).replace(/\n/g,"<br>")}</span>${tag}</div>`;
@@ -406,3 +410,6 @@ function bookMemo(m){m=String(m||"");if(!/[|│]/.test(m))return `<p>${esc(m)}</
   const chips=[],descs=[];m.split(/\s*[|│]\s*/).forEach(sg=>{sg=sg.trim();if(!sg)return;if(sg.length>=34||/[.。다요]\s*$/.test(sg)&&sg.length>=14)descs.push(sg);else chips.push(sg);});
   const chip=c=>{const k=c.match(/^([^:：]{1,8})\s*[:：]\s*(.+)$/);return k?`<i><u>${esc(k[1])}</u>${esc(k[2])}</i>`:`<i>${esc(c)}</i>`;};
   return `${chips.length?`<span class="bmchips">${chips.map(chip).join("")}</span>`:""}${descs.map(d=>`<p>${esc(d)}</p>`).join("")}`;}
+
+// '"구멍 탐구자" 타케우치 나오키'처럼 따옴표 이명이 앞에 붙은 이름은 책에선 이명만
+function bookNm(n){n=String(n||"");const m=n.match(/^\s*(["“「『][^"”」』]+["”」』])\s*\S/);return m?m[1]:n;}
