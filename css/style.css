@@ -1598,3 +1598,8 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 .lognext .ln-end{flex:1;min-width:240px;display:flex;align-items:center;color:#8a7a68;font-size:13.5px;padding:14px 18px;border:1px dashed #d8d0c2;border-radius:10px}
 .lognext .ln-back{display:flex;align-items:center;padding:0 16px;border:1px solid #e3ddd2;border-radius:10px;text-decoration:none;color:#5a4a3a;font-size:13.5px;background:#fff}
 .lognext .ln-back:hover{border-color:#b9ab93}
+.skc .pre{font-style:normal;font-size:.78em;color:#8a7a68;background:#efe6d6;border-radius:3px;padding:0 5px;margin-right:2px}
+.skc .skt i u{text-decoration:none;opacity:.65;margin-right:4px;font-size:.92em}
+.row.dice .skc .skt+.skt{margin-top:-4px}
+.row.dice .skc .skd+.skd{border-top:0;padding-top:0}
+.row.dice .skc .skd{white-space:pre-line}
