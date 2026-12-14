@@ -214,7 +214,7 @@ function renderSide(){
     <div class="tip usage">
       클릭 고르기 · <kbd>Shift</kbd>+클릭/드래그 여러 줄 · 더블클릭·<kbd>Enter</kbd> 고치기<br>
       <kbd>1</kbd>~<kbd>9</kbd> 화자 · <kbd>C</kbd> 잡담 · <kbd>X</kbd> 빼기 · <kbd>B</kbd>/<kbd>E</kbd> 본세션 시작/끝<br>
-      <kbd>N</kbd> 묘사 · <kbd>D</kbd> 주사위 · <kbd>H</kbd> 핸드아웃 · <kbd>S</kbd> 단락 · <kbd>M</kbd> 위와 합치기 · <kbd>Del</kbd> 지우기<br>
+      <kbd>N</kbd> 묘사 · <kbd>G</kbd> GM↔묘사 · <kbd>D</kbd> 주사위 · <kbd>H</kbd> 핸드아웃 · <kbd>S</kbd> 단락 · <kbd>M</kbd> 위와 합치기 · <kbd>Del</kbd> 지우기<br>
       글자를 드래그하면 떼어내기·고유명사 메뉴 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기
     </div>
     <div class="homefoot sidefoot"><button class="ghost ownonly" id="back" title="세션 목록">← 목록</button><span style="flex:1"></span><span class="authbox"></span></div>`;
@@ -316,6 +316,7 @@ function rowMenu(id,btn){
   else{
     if(!many)h+=it("edit",b.img?"✎ 이미지 설명 고치기":"✎ 고치기","Enter");
     if(k==="line")h+=it("who","👤 화자 바꾸기","1~9");else if(k!=="dice"&&!many)h+=it("who","👤 대사로 바꾸기","");
+    {const gm=gmNoteDir(ids);if(gm)h+=it("gmn",gm==="note"?"⇄ 상황 묘사로 바꾸기":"⇄ GM 대사로 바꾸기","G");}
     if(!many){h+=hr+it("note","＋ 아래에 상황 묘사","N")+it("dice","＋ 아래에 주사위","D")+it("hand","＋ 아래에 핸드아웃","H")+it("img","🖼 아래에 이미지","")+it("scend","― 아래에 장면 종료","")+it("sec","＋ 위에 단락","S");if(k==="line"||k==="note")h+=it("up","⤒ 위 줄과 합치기","M");
       if(swapNb(id,-1)||swapNb(id,1))h+=hr+(swapNb(id,-1)?it("swu","↑ 위로 올리기","Alt+↑"):"")+(swapNb(id,1)?it("swd","↓ 아래로 내리기","Alt+↓"):"");}
     // 스킬·이펙트 정보처럼 주사위 단락과 같은 상자로 묶기 (굴림 결과 없는 주사위 줄로 바꿔요)
@@ -326,7 +327,7 @@ function rowMenu(id,btn){
   }
   popAt(btn,`<div class="rmenu">${h}</div>`,p=>{p.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{const a=x.dataset.m;closePop();
     if(a==="edit")editRow(id);else if(a==="who")whoMenu(btn,id);else if(a==="note")addNote(id);else if(a==="dice")addDice(id);else if(a==="hand")addHand(id);else if(a==="scend")addSceneEnd(id);else if(a==="img")logImgPick(id);
-    else if(a==="sec"){select(id,false);addSec(1);}else if(a==="up")mergePrev(id);else if(a==="swu")swapRow(id,-1);else if(a==="swd")swapRow(id,1);else if(a==="ooc")bkToggle(ids,1);else if(a==="cut")bkToggle(ids,2);
+    else if(a==="sec"){select(id,false);addSec(1);}else if(a==="up")mergePrev(id);else if(a==="gmn")gmNoteToggle(ids);else if(a==="swu")swapRow(id,-1);else if(a==="swd")swapRow(id,1);else if(a==="ooc")bkToggle(ids,1);else if(a==="cut")bkToggle(ids,2);
     else if(a==="box"||a==="unbox")boxToggle(ids,a==="box");else if(a==="start")setStart(id);else if(a==="end")setEnd(id);else if(a==="del")delMany(ids);
     else if(/^lv\d$/.test(a)){const l=+a[2];if(secLv(b)!==l){doOps([{ci:e.ci,op:{t:"set",id,f:{lv:l}}}],"단락 단계 바꾸기");updateRow(id);renderSide();loadSecs(true);}}});});
 }
@@ -897,7 +898,7 @@ function bindSession(){
   $("#log").ondblclick=ev=>{const row=ev.target.closest(".row");if(row&&ev.target.closest(".tx")&&!ev.target.closest("textarea,.dform"))editRow(row.dataset.id);};
 }
 // 로그 페이지 단축키 (한글 입력 상태에서도 같은 자리 키로 돼요)
-const KO_KEY={"ㄷ":"e","ㅊ":"c","ㅌ":"x","ㅠ":"b","ㄴ":"s","ㅡ":"m","ㅜ":"n","ㅇ":"d","ㅗ":"h","ㅔ":"p","ㅓ":"j","ㅏ":"k"};
+const KO_KEY={"ㅎ":"g","ㄷ":"e","ㅊ":"c","ㅌ":"x","ㅠ":"b","ㄴ":"s","ㅡ":"m","ㅜ":"n","ㅇ":"d","ㅗ":"h","ㅔ":"p","ㅓ":"j","ㅏ":"k"};
 const keyOf=k=>KO_KEY[k]||(k.length===1?k.toLowerCase():k);
 document.addEventListener("keydown",ev=>{
   if(!S.sid&&!S.local)return;
@@ -925,6 +926,7 @@ document.addEventListener("keydown",ev=>{
   else if(k==="s"&&W){ev.preventDefault();const e=S.byId.get(S.sel);if(e&&e.b.s===SEC)cycleSec(S.sel);else addSec(1);}
   else if(k==="m"&&W){ev.preventDefault();mergePrev(S.sel);}
   else if(k==="n"&&W){ev.preventDefault();addNote(S.sel);}
+  else if(k==="g"&&W){const ids=selIds();if(ids.length&&gmNoteDir(ids)){ev.preventDefault();gmNoteToggle(ids);}}
   else if(k==="d"&&W){ev.preventDefault();addDice(S.sel);}
   else if(k==="h"&&W){ev.preventDefault();addHand(S.sel);}
   else if(k==="p"){const e=S.byId.get(S.sel);e&&playAt(e.b.t);}
@@ -1078,3 +1080,11 @@ function swapRow(id,d){if(!S.canWrite)return;const e=S.byId.get(id),n=swapNb(id,
   let after;if(d<0){const arr=S.flat.filter(x=>x.ci===n.ci);const j=arr.indexOf(n);after=j>0?arr[j-1].b.id:null;}else after=n.b.id;
   doOps([{ci:e.ci,op:{t:"del",id}},{ci:n.ci,op:{t:"ins",after,b:clone(e.b)}}],d<0?"위로 올리기":"아래로 내리기");
   renderAllRows(true);select(id,false);const r=document.querySelector(`#log>.row[data-id="${CSS.escape(id)}"]`);if(r)r.scrollIntoView({block:"nearest"});}
+
+// GM 대사 ↔ 상황 묘사 서로 바꾸기 (고른 줄이 모두 GM 대사면 묘사로, 모두 묘사면 GM 대사로)
+function gmNoteDir(ids){const es=ids.map(i=>S.byId.get(i)).filter(Boolean);if(!es.length)return null;
+  if(es.every(e=>e.b.s!==NOTE&&e.b.s!==SEC&&e.b.s!==DICE&&e.b.s!==HAND&&isGM(e.b.s)))return "note";
+  if(es.every(e=>e.b.s===NOTE&&!e.b.st&&!e.b.img)&&curScen()&&curScen().gm)return "gm";return null;}
+function gmNoteToggle(ids){if(!S.canWrite)return;const d=gmNoteDir(ids);if(!d)return;const gk=curScen().gm;
+  doOps(ids.map(i=>S.byId.get(i)).filter(Boolean).map(e=>({ci:e.ci,op:{t:"set",id:e.b.id,f:d==="note"?{s:NOTE,a:undefined}:{s:gk}}})),d==="note"?"상황 묘사로 바꾸기":"GM 대사로 바꾸기");
+  renderAllRows(true);renderSideCounts();toast(d==="note"?"상황 묘사로 바꿨어요 · Ctrl+Z로 되돌리기":"GM 대사로 바꿨어요 · Ctrl+Z로 되돌리기");}

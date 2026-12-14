@@ -208,7 +208,7 @@ function bookHTML(){
     ${bookCan(sc)?`<label class="bkshow" title="뺀 줄을 흐리게 보여 주고, 본세션 시작·끝 표시도 보여요 · 눌러서 다시 넣을 수 있어요"><input type="checkbox" id="bkshow"${B.show?" checked":""}> 뺀 줄·표시 보기</label>`:""}<label class="bkshow" title="잡담 줄을 책에서 숨겨요 (인쇄·PDF에도 빠져요)"><input type="checkbox" id="bknoooc"${B.noOoc?" checked":""}> 잡담 숨기기</label>${bookCan(sc)?`${BOOK_ZB?`<label class="bkshow" title="말하는 사람이 바뀔 때마다 회색 띠를 번갈아 깔아요"><input type="checkbox" id="bkzb"${B.zebra?" checked":""}> 줄무늬</label>`:""}<button class="ghost" id="bkinfobtn">📝 소개·설명</button>`:""}
     <select id="bksize">${Object.entries(BOOK_SIZES).map(([k,v])=>`<option value="${k}"${k===B.size?" selected":""}>${v.lab}</option>`).join("")}</select>
     <span class="sp"></span><span class="cnt" id="bkcnt"></span><button class="pri" id="bkprint">PDF로 저장 · 인쇄</button></div>
-    ${bookCan(sc)?`<div class="bktip">줄을 눌러 고르면 고치기·잡담·빼기를 할 수 있어요 · 더블클릭 고치기 · <kbd>C</kbd> 잡담 <kbd>X</kbd> 빼기 <kbd>M</kbd> 위 대사와 합치기 · 고치는 중 <kbd>Ctrl</kbd>+<kbd>Enter</kbd> 대사 나누기 · <kbd>Shift</kbd>+클릭 여러 줄 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 · 단락 제목을 누르면 단락 통째로 빼기</div>`:""}`;
+    ${bookCan(sc)?`<div class="bktip">줄을 눌러 고르면 고치기·잡담·빼기를 할 수 있어요 · 더블클릭 고치기 · <kbd>C</kbd> 잡담 <kbd>X</kbd> 빼기 <kbd>G</kbd> GM 대사↔상황 묘사 · <kbd>M</kbd> 위 대사와 합치기 · 고치는 중 <kbd>Ctrl</kbd>+<kbd>Enter</kbd> 대사 나누기 · <kbd>Shift</kbd>+클릭 여러 줄 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 · 단락 제목을 누르면 단락 통째로 빼기</div>`:""}`;
   if(B.err)return `<div class="bookwrap" style="--acc:${acc}">${bar}<div class="notice">${esc(B.err)}</div></div>`;
   if(!B.parts)return `<div class="bookwrap" style="--acc:${acc}">${bar}${loaderHTML()}</div>`;
   if(!B.parts.length)return `<div class="bookwrap" style="--acc:${acc}">${bar}<div class="notice">이 세션에는 아직 로그가 없어요.</div></div>`;
@@ -338,11 +338,12 @@ function bookSelPop(){
   const xs=B.flat.filter(x=>B.sel.has(x.id)),speech=xs.every(x=>x.k==="line"),cur=xs.every(x=>x.bk===xs[0].bk)?xs[0].bk:-1;
   const pop=document.createElement("div");pop.className="bselpop";
   const one=xs.length===1?xs[0]:null,canEd=one&&["line","nar","hand"].includes(one.k)&&R.id==="bkpages";
-  pop.innerHTML=`${xs.length>1?`<em>${xs.length}줄</em>`:""}${canEd?`<button data-bedit="1">✎ 고치기</button>`:""}<button data-bk="0" class="${cur===0?"on":""}">본문</button>${speech||xs.some(x=>x.k==="line")?`<button data-bk="1" class="${cur===1?"on":""}"><kbd>C</kbd> 잡담</button>`:""}<button data-bk="2" class="${cur===2?"on":""}"><kbd>X</kbd> 빼기</button>${one&&R.id==="bkpages"&&bookPrevOf(one)?`<button data-bmg="1"><kbd>M</kbd> 위 대사와 합치기</button>`:""}${one&&R.id==="bkpages"&&bookSwapNb(one,-1)?`<button data-bsw="-1" title="Alt+↑">↑ 올리기</button>`:""}${one&&R.id==="bkpages"&&bookSwapNb(one,1)?`<button data-bsw="1" title="Alt+↓">↓ 내리기</button>`:""}`;
+  pop.innerHTML=`${xs.length>1?`<em>${xs.length}줄</em>`:""}${canEd?`<button data-bedit="1">✎ 고치기</button>`:""}<button data-bk="0" class="${cur===0?"on":""}">본문</button>${speech||xs.some(x=>x.k==="line")?`<button data-bk="1" class="${cur===1?"on":""}"><kbd>C</kbd> 잡담</button>`:""}<button data-bk="2" class="${cur===2?"on":""}"><kbd>X</kbd> 빼기</button>${R.id==="bkpages"&&bookGmDir(xs)?`<button data-bgn="1"><kbd>G</kbd> ${bookGmDir(xs)==="note"?"상황 묘사로":"GM 대사로"}</button>`:""}${one&&R.id==="bkpages"&&bookPrevOf(one)?`<button data-bmg="1"><kbd>M</kbd> 위 대사와 합치기</button>`:""}${one&&R.id==="bkpages"&&bookSwapNb(one,-1)?`<button data-bsw="-1" title="Alt+↑">↑ 올리기</button>`:""}${one&&R.id==="bkpages"&&bookSwapNb(one,1)?`<button data-bsw="1" title="Alt+↓">↓ 내리기</button>`:""}`;
   // 고른 줄 안에 넣으면 빼기 줄의 흐림이 같이 먹어서, 시트 위에 따로 띄워요
   const first=els[els.length-1],sh=R,rr=first.getBoundingClientRect(),rs=sh.getBoundingClientRect();pop.style.top=(rr.bottom-rs.top+4)+"px";if(R.id==="bkpages")pop.style.left=Math.max(0,rr.left-rs.left)+"px";sh.appendChild(pop);
   pop.onmousedown=e=>{const st=e.target.closest("[data-bst]");if(st){e.preventDefault();e.stopPropagation();bookSetStart(xs[0]);return;}
     {const sw=e.target.closest("[data-bsw]");if(sw){e.preventDefault();e.stopPropagation();bookSwap(xs[0],+sw.dataset.bsw);return;}}
+    if(e.target.closest("[data-bgn]")){e.preventDefault();e.stopPropagation();bookGmToggle(xs);return;}
     if(e.target.closest("[data-bmg]")){e.preventDefault();e.stopPropagation();bookMergeUp(xs[0]);return;}
     if(e.target.closest("[data-ben]")){e.preventDefault();e.stopPropagation();bookSetEnd(xs[0]);return;}
     if(e.target.closest("[data-bedit]")){e.preventDefault();e.stopPropagation();bookEditAt(xs[0].id);return;}
@@ -425,6 +426,7 @@ document.addEventListener("keydown",e=>{
   if(k==="x"){e.preventDefault();bookSetBk(2,true);return;}
   if(k==="b"&&B.sel.size===1){e.preventDefault();const x=B.flat.find(y=>B.sel.has(y.id));if(x)bookSetStart(x);return;}
   if(k==="e"&&B.sel.size===1){e.preventDefault();const x=B.flat.find(y=>B.sel.has(y.id));if(x)bookSetEnd(x);return;}
+  if(k==="g"&&B.sel.size&&B.ed){const xs=B.flat.filter(y=>B.sel.has(y.id));if(bookGmDir(xs)){e.preventDefault();bookGmToggle(xs);return;}}
   if(k==="m"&&B.sel.size===1&&B.ed){e.preventDefault();const x=B.flat.find(y=>B.sel.has(y.id));if(x)bookMergeUp(x);return;}
   if(k==="Enter"){e.preventDefault();bookEditAt(B.cur||B.anchor);return;}
   if(k==="Escape"){B.sel=new Set();bookPaint();return;}
@@ -609,3 +611,11 @@ async function bookQuoteCard(txt,x){const B=S.book,sc=scenById(B.scid);if(!sc)re
     if(e.target.closest("[data-q=save]")){const a=document.createElement("a");a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();return;}
     if(e.target.closest("[data-q=share]")){try{const bl=await (await fetch(url)).blob(),f=new File([bl],fn,{type:"image/png"});if(navigator.canShare({files:[f]}))await navigator.share({files:[f]});else toast("이 브라우저는 이미지 공유를 못 해요 · 저장해서 올려 주세요");}catch(err){}}};
   getSelection().removeAllRanges();}
+
+// GM 대사 ↔ 상황 묘사 (로그 페이지의 G와 같아요)
+function bookGmDir(xs){if(!xs||!xs.length)return null;const sc=scenById(S.book.scid);if(!sc)return null;const gk=gmKey(sc);
+  const raws=xs.map(x=>bookRaw(x.sid,x.ci,x.id));if(raws.some(r=>!r))return null;
+  if(raws.every(r=>r.s===gk))return "note";if(raws.every(r=>r.s===NOTE&&!r.st&&!r.img)&&gk)return "gm";return null;}
+function bookGmToggle(xs){const d=bookGmDir(xs);if(!d)return;const gk=gmKey(scenById(S.book.scid));
+  bookOps(xs.map(x=>({sid:x.sid,ci:x.ci,op:{t:"set",id:x.id,f:d==="note"?{s:NOTE,a:undefined}:{s:gk}}})));
+  toast(d==="note"?"상황 묘사로 바꿨어요 · Ctrl+Z로 되돌리기":"GM 대사로 바꿨어요 · Ctrl+Z로 되돌리기");}
