@@ -287,7 +287,7 @@ function handLine(l){const m=l.match(HSEC);if(!m)return hl(l);const sec=m[2]==="
 function diceInner(b){
   const p=b.w?spBy(b.w):null;
   if(!p&&!b.r&&!b.o&&!b.x&&!b.sec)return '<span class="ph">🎲 주사위 — ✎를 눌러 입력</span>';
-  return `<span class="dd">🎲</span>${b.a?`<b class="dw">${esc(b.a)}</b>`:p?`<b class="dw">${esc(p.ch||p.name)}</b>`:""}${b.x?`<span class="dl">${hl(b.x)}</span>`:""}${b.r?`<span class="dr">${hl(b.r)}</span>`:""}${b.sec?`<span class="dres secret">Secret Dice</span>`:""}${b.o&&OUT[b.o]?`<span class="dres ${b.o}">${outLabel(b.o)}</span>`:""}`;
+  return `<span class="dd">${!b.r&&!b.o&&!b.sec&&p?"▣":"🎲"}</span>${b.a?`<b class="dw">${esc(b.a)}</b>`:p?`<b class="dw">${esc(p.ch||p.name)}</b>`:""}${b.x?`<span class="dl">${hl(b.x)}</span>`:""}${b.r?`<span class="dr">${hl(b.r)}</span>`:""}${b.sec?`<span class="dres secret">Secret Dice</span>`:""}${b.o&&OUT[b.o]?`<span class="dres ${b.o}">${outLabel(b.o)}</span>`:""}`;
 }
 // 줄 옆 ⋯ 메뉴: 그 줄에서 할 수 있는 일 + 단축키
 function rowMenu(id,btn){
@@ -301,6 +301,8 @@ function rowMenu(id,btn){
     if(!many)h+=it("edit","✎ 고치기","Enter");
     if(k==="line")h+=it("who","👤 화자 바꾸기","1~9");else if(k!=="dice"&&!many)h+=it("who","👤 대사로 바꾸기","");
     if(!many){h+=hr+it("note","＋ 아래에 상황 묘사","N")+it("dice","＋ 아래에 주사위","D")+it("hand","＋ 아래에 핸드아웃","H")+it("sec","＋ 위에 단락","S");if(k==="line"||k==="note")h+=it("up","⤒ 위 줄과 합치기","M");}
+    // 스킬·이펙트 정보처럼 주사위 단락과 같은 상자로 묶기 (굴림 결과 없는 주사위 줄로 바꿔요)
+    if(k==="line")h+=hr+it("box","▣ 상자로 묶기 (스킬·정보)","");else if(k==="dice"&&!b.r&&!b.o&&b.w)h+=hr+it("unbox","💬 상자 풀기 (대사로)","");
     h+=hr+(k==="line"?it("ooc","잡담 (책에 작게)","C",bk===1):"")+it("cut","빼기 (책에서 빼기)","X",bk===2);
     if(!many&&k!=="dice")h+=it("start","▶ 여기서 본세션 시작","B",S.startId===id)+it("end","■ 여기까지 본세션","E",S.endId===id);
     h+=hr+it("del","🗑 지우기","Del");
@@ -308,7 +310,7 @@ function rowMenu(id,btn){
   popAt(btn,`<div class="rmenu">${h}</div>`,p=>{p.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{const a=x.dataset.m;closePop();
     if(a==="edit")editRow(id);else if(a==="who")whoMenu(btn,id);else if(a==="note")addNote(id);else if(a==="dice")addDice(id);else if(a==="hand")addHand(id);
     else if(a==="sec"){select(id,false);addSec(1);}else if(a==="up")mergePrev(id);else if(a==="ooc")bkToggle(ids,1);else if(a==="cut")bkToggle(ids,2);
-    else if(a==="start")setStart(id);else if(a==="end")setEnd(id);else if(a==="del")delMany(ids);
+    else if(a==="box"||a==="unbox")boxToggle(ids,a==="box");else if(a==="start")setStart(id);else if(a==="end")setEnd(id);else if(a==="del")delMany(ids);
     else if(/^lv\d$/.test(a)){const l=+a[2];if(secLv(b)!==l){doOps([{ci:e.ci,op:{t:"set",id,f:{lv:l}}}],"단락 단계 바꾸기");updateRow(id);renderSide();loadSecs(true);}}});});
 }
 function setEnd(id){
@@ -939,3 +941,9 @@ function infoFields(v){
 }
 const safeUrl=u=>{u=String(u||"").trim();return /^https?:\/\/\S+$/i.test(u)?u:"";};
 function readFields(){const a=$("#f-audio");return {...(a?{audio:safeUrl(a.value)}:{}),scen:resolveScen($("#f-scen").value.trim()||"이름 없는 시나리오"),day:$("#f-day").value||"",part:Math.max(1,parseInt($("#f-part").value)||1)};}
+
+// 대사 ↔ 상자(스킬·이펙트 정보): 주사위 단락과 같은 모양으로 보여요
+function boxToggle(ids,on){const ops=[];ids.forEach(id=>{const e=S.byId.get(id);if(!e)return;const b=e.b;
+  if(on&&b.s!==DICE&&b.s!==NOTE&&b.s!==HAND&&b.s!==SEC)ops.push({ci:e.ci,op:{t:"set",id,f:{s:DICE,w:b.s}}});
+  else if(!on&&b.s===DICE&&b.w&&!b.r&&!b.o)ops.push({ci:e.ci,op:{t:"set",id,f:{s:b.w,w:undefined}}});});
+  if(!ops.length)return;doOps(ops,on?"상자로 묶기":"상자 풀기");ids.forEach(updateRow);renderSide();}
