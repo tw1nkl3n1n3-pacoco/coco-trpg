@@ -165,6 +165,8 @@ function bookPaginate(blocks,host,startNo,opt){
   let stopped=-1;
   for(let bi=from;bi<blocks.length;bi++){const x0=blocks[bi];
     if(x0.k==="chap"&&body.children.length){np0();used=0;}
+    // 회차(날짜)가 바뀌면 새 쪽부터
+    else if(x0.day&&day&&x0.day!==day&&body.children.length){np0();used=0;}
     if(x0.k==="chap")pg().chap=x0.id;
     let x=x0,guard=0;
     while(x&&guard++<400){
