@@ -2305,3 +2305,16 @@ body[data-theme=nf] .lognext .ln-go:hover{border-color:#e50914}body[data-theme=n
 html.nf-light body[data-theme=nf] .lognext .ln-go,html.nf-light body[data-theme=nf] .lognext .ln-back{background:#fff;border-color:#e2ded6;color:#141414}
 html.nf-light body[data-theme=nf] .lognext .ln-go b{color:#141414}
 body[data-theme=nf] #log .row.dice.skrow .skwho.gm{color:#1c1c1c}
+/* 짭플릭스 로그: 남아 있던 갈색 톤을 무채색으로 (상황 묘사·스킬 카드·자리표시) */
+body[data-theme=nf] #log .row.note .tx{color:#555;font-size:14px;letter-spacing:.01em}
+body[data-theme=nf] #log .row.note .tx::before,body[data-theme=nf] #log .row.note .tx::after{border-top-color:#e2e2e2}
+body[data-theme=nf] #log .row.note .tx::before{border-top:0;flex:0 0 3px;max-width:3px;height:1.1em;background:#e50914;border-radius:1px}
+body[data-theme=nf] #log .row.note .tx::after{display:none}
+body[data-theme=nf] #log .row.note:not(.stat) .tx{justify-content:flex-start;text-align:left;gap:10px}
+body[data-theme=nf] #log .row.note:not(.stat) .body{text-align:left}
+body[data-theme=nf] #log .row.note:hover{background:#f6f6f6}
+body[data-theme=nf] #log .ph,body[data-theme=nf] #log .row.note .ph{color:#b5b5b5}
+body[data-theme=nf] #log .row.dice .skc .skt i{background:#ececec;color:#444}
+body[data-theme=nf] #log .row.dice .skc .skd{border-top-color:#dedede;color:#444}
+body[data-theme=nf] #log .skc .pre{background:#ececec;color:#777}
+body[data-theme=nf] #log .row.dice .tx{border-left-color:var(--c)}
