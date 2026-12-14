@@ -2304,3 +2304,4 @@ body[data-theme=nf] .lognext .ln-go b{color:#fff}body[data-theme=nf] .lognext .l
 body[data-theme=nf] .lognext .ln-go:hover{border-color:#e50914}body[data-theme=nf] .lognext .ln-end{border-color:#333;color:#8a8a8a;border-radius:6px}
 html.nf-light body[data-theme=nf] .lognext .ln-go,html.nf-light body[data-theme=nf] .lognext .ln-back{background:#fff;border-color:#e2ded6;color:#141414}
 html.nf-light body[data-theme=nf] .lognext .ln-go b{color:#141414}
+body[data-theme=nf] #log .row.dice.skrow .skwho.gm{color:#1c1c1c}
