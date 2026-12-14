@@ -316,7 +316,8 @@ function rowMenu(id,btn){
   else{
     if(!many)h+=it("edit",b.img?"✎ 이미지 설명 고치기":"✎ 고치기","Enter");
     if(k==="line")h+=it("who","👤 화자 바꾸기","1~9");else if(k!=="dice"&&!many)h+=it("who","👤 대사로 바꾸기","");
-    if(!many){h+=hr+it("note","＋ 아래에 상황 묘사","N")+it("dice","＋ 아래에 주사위","D")+it("hand","＋ 아래에 핸드아웃","H")+it("img","🖼 아래에 이미지","")+it("scend","― 아래에 장면 종료","")+it("sec","＋ 위에 단락","S");if(k==="line"||k==="note")h+=it("up","⤒ 위 줄과 합치기","M");}
+    if(!many){h+=hr+it("note","＋ 아래에 상황 묘사","N")+it("dice","＋ 아래에 주사위","D")+it("hand","＋ 아래에 핸드아웃","H")+it("img","🖼 아래에 이미지","")+it("scend","― 아래에 장면 종료","")+it("sec","＋ 위에 단락","S");if(k==="line"||k==="note")h+=it("up","⤒ 위 줄과 합치기","M");
+      if(swapNb(id,-1)||swapNb(id,1))h+=hr+(swapNb(id,-1)?it("swu","↑ 위로 올리기","Alt+↑"):"")+(swapNb(id,1)?it("swd","↓ 아래로 내리기","Alt+↓"):"");}
     // 스킬·이펙트 정보처럼 주사위 단락과 같은 상자로 묶기 (굴림 결과 없는 주사위 줄로 바꿔요)
     if(k==="line")h+=hr+it("box","▣ 상자로 묶기 (스킬·정보)","");else if(k==="dice"&&!b.r&&!b.o&&b.w)h+=hr+it("unbox","💬 상자 풀기 (대사로)","");
     h+=hr+(k==="line"?it("ooc","잡담 (책에 작게)","C",bk===1):"")+it("cut","빼기 (책에서 빼기)","X",bk===2);
@@ -325,7 +326,7 @@ function rowMenu(id,btn){
   }
   popAt(btn,`<div class="rmenu">${h}</div>`,p=>{p.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{const a=x.dataset.m;closePop();
     if(a==="edit")editRow(id);else if(a==="who")whoMenu(btn,id);else if(a==="note")addNote(id);else if(a==="dice")addDice(id);else if(a==="hand")addHand(id);else if(a==="scend")addSceneEnd(id);else if(a==="img")logImgPick(id);
-    else if(a==="sec"){select(id,false);addSec(1);}else if(a==="up")mergePrev(id);else if(a==="ooc")bkToggle(ids,1);else if(a==="cut")bkToggle(ids,2);
+    else if(a==="sec"){select(id,false);addSec(1);}else if(a==="up")mergePrev(id);else if(a==="swu")swapRow(id,-1);else if(a==="swd")swapRow(id,1);else if(a==="ooc")bkToggle(ids,1);else if(a==="cut")bkToggle(ids,2);
     else if(a==="box"||a==="unbox")boxToggle(ids,a==="box");else if(a==="start")setStart(id);else if(a==="end")setEnd(id);else if(a==="del")delMany(ids);
     else if(/^lv\d$/.test(a)){const l=+a[2];if(secLv(b)!==l){doOps([{ci:e.ci,op:{t:"set",id,f:{lv:l}}}],"단락 단계 바꾸기");updateRow(id);renderSide();loadSecs(true);}}});});
 }
@@ -901,6 +902,7 @@ document.addEventListener("keydown",ev=>{
   if(!S.sid&&!S.local)return;
   if(ev.target.matches("input,textarea,select")||document.querySelector(".modal"))return;
   if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="z"){if(S.canWrite){ev.preventDefault();undo();}return;}
+  if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&(ev.key==="ArrowUp"||ev.key==="ArrowDown")){const ids=selIds();if(S.canWrite&&ids.length===1){ev.preventDefault();swapRow(ids[0],ev.key==="ArrowUp"?-1:1);}return;}
   if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
   const k=keyOf(ev.key),W=S.canWrite;
   if(k==="ArrowDown"||k==="j"){ev.preventDefault();moveSel(1,ev.shiftKey);}
@@ -1067,3 +1069,11 @@ document.addEventListener("dragover",ev=>{if(!S.canWrite)return;const r=ev.targe
 document.addEventListener("dragleave",ev=>{const r=ev.target.closest&&ev.target.closest("#log>.row");if(r&&!r.contains(ev.relatedTarget))r.classList.remove("imgdrop");});
 document.addEventListener("drop",ev=>{const r=ev.target.closest&&ev.target.closest("#log>.row");document.querySelectorAll("#log>.row.imgdrop").forEach(x=>x.classList.remove("imgdrop"));
   if(!S.canWrite||!r||!ev.dataTransfer.files.length)return;ev.preventDefault();logImgAdd(r.dataset.id,[...ev.dataTransfer.files]);});
+
+// 1분 안에 친 말은 순서를 바꿀 수 있어요 (코코포리아 로그가 거의 동시에 친 말 순서를 뒤바꿔 찍을 때) · 시간은 그대로, 자리만
+function swapNb(id,d){const e=S.byId.get(id);if(!e)return null;const i=S.flat.indexOf(e),n=S.flat[i+d];if(!n||n.b.t==null||e.b.t==null||Math.abs(n.b.t-e.b.t)>60)return null;return n;}
+function swapRow(id,d){if(!S.canWrite)return;const e=S.byId.get(id),n=swapNb(id,d);if(!e||!n){toast("1분 안에 친 바로 옆 줄과만 바꿀 수 있어요");return;}
+  // 위로: 이웃 줄 앞 자리로 · 아래로: 이웃 줄 바로 뒤로 (조각이 달라도 이웃 줄이 있는 조각으로 옮겨요)
+  let after;if(d<0){const arr=S.flat.filter(x=>x.ci===n.ci);const j=arr.indexOf(n);after=j>0?arr[j-1].b.id:null;}else after=n.b.id;
+  doOps([{ci:e.ci,op:{t:"del",id}},{ci:n.ci,op:{t:"ins",after,b:clone(e.b)}}],d<0?"위로 올리기":"아래로 내리기");
+  renderAllRows(true);select(id,false);const r=document.querySelector(`#log>.row[data-id="${CSS.escape(id)}"]`);if(r)r.scrollIntoView({block:"nearest"});}

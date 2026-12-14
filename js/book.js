@@ -335,10 +335,11 @@ function bookSelPop(){
   const xs=B.flat.filter(x=>B.sel.has(x.id)),speech=xs.every(x=>x.k==="line"),cur=xs.every(x=>x.bk===xs[0].bk)?xs[0].bk:-1;
   const pop=document.createElement("div");pop.className="bselpop";
   const one=xs.length===1?xs[0]:null,canEd=one&&["line","nar","hand"].includes(one.k)&&R.id==="bkpages";
-  pop.innerHTML=`${xs.length>1?`<em>${xs.length}줄</em>`:""}${canEd?`<button data-bedit="1">✎ 고치기</button>`:""}<button data-bk="0" class="${cur===0?"on":""}">본문</button>${speech||xs.some(x=>x.k==="line")?`<button data-bk="1" class="${cur===1?"on":""}"><kbd>C</kbd> 잡담</button>`:""}<button data-bk="2" class="${cur===2?"on":""}"><kbd>X</kbd> 빼기</button>${one&&R.id==="bkpages"&&bookPrevOf(one)?`<button data-bmg="1"><kbd>M</kbd> 위 대사와 합치기</button>`:""}`;
+  pop.innerHTML=`${xs.length>1?`<em>${xs.length}줄</em>`:""}${canEd?`<button data-bedit="1">✎ 고치기</button>`:""}<button data-bk="0" class="${cur===0?"on":""}">본문</button>${speech||xs.some(x=>x.k==="line")?`<button data-bk="1" class="${cur===1?"on":""}"><kbd>C</kbd> 잡담</button>`:""}<button data-bk="2" class="${cur===2?"on":""}"><kbd>X</kbd> 빼기</button>${one&&R.id==="bkpages"&&bookPrevOf(one)?`<button data-bmg="1"><kbd>M</kbd> 위 대사와 합치기</button>`:""}${one&&R.id==="bkpages"&&bookSwapNb(one,-1)?`<button data-bsw="-1" title="Alt+↑">↑ 올리기</button>`:""}${one&&R.id==="bkpages"&&bookSwapNb(one,1)?`<button data-bsw="1" title="Alt+↓">↓ 내리기</button>`:""}`;
   // 고른 줄 안에 넣으면 빼기 줄의 흐림이 같이 먹어서, 시트 위에 따로 띄워요
   const first=els[els.length-1],sh=R,rr=first.getBoundingClientRect(),rs=sh.getBoundingClientRect();pop.style.top=(rr.bottom-rs.top+4)+"px";if(R.id==="bkpages")pop.style.left=Math.max(0,rr.left-rs.left)+"px";sh.appendChild(pop);
   pop.onmousedown=e=>{const st=e.target.closest("[data-bst]");if(st){e.preventDefault();e.stopPropagation();bookSetStart(xs[0]);return;}
+    {const sw=e.target.closest("[data-bsw]");if(sw){e.preventDefault();e.stopPropagation();bookSwap(xs[0],+sw.dataset.bsw);return;}}
     if(e.target.closest("[data-bmg]")){e.preventDefault();e.stopPropagation();bookMergeUp(xs[0]);return;}
     if(e.target.closest("[data-ben]")){e.preventDefault();e.stopPropagation();bookSetEnd(xs[0]);return;}
     if(e.target.closest("[data-bedit]")){e.preventDefault();e.stopPropagation();bookEditAt(xs[0].id);return;}
@@ -411,6 +412,7 @@ function bookEditAt(id){const R=bookRoot();const el=R&&R.querySelector(`[data-bi
 document.addEventListener("keydown",e=>{
   const B=S.book;if(!B||!(B.mode==="edit"||B.ed)||B.editing)return;if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))||document.querySelector(".modal"))return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();const inv=B.undo&&B.undo.pop();if(inv){if(inv.ops)bookOps(inv.ops,true);else bookSet(inv,true);toast("되돌렸어요");}return;}
+  if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==="ArrowUp"||e.key==="ArrowDown")){if(B.ed&&B.sel.size===1){e.preventDefault();const x=B.flat.find(y=>B.sel.has(y.id));if(x)bookSwap(x,e.key==="ArrowUp"?-1:1);}return;}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=keyOf(e.key);
   if(k==="?"){e.preventDefault();helpBox();return;}
@@ -534,3 +536,12 @@ async function bookOps(list,noUndo){const B=S.book;if(!B||!B.parts)return;const 
   try{for(const key of Object.keys(by)){const [sid,ci]=key.split("|");const ref=S.db.doc(`sessions/${sid}/chunks/${ckey(+ci)}`);
     await S.db.runTransaction(async tx=>{const d=await tx.get(ref);const arr=d.exists?clone(d.data().b||[]):[];by[key].forEach(op=>applyOp(arr,op));tx.set(ref,{i:+ci,b:arr});});}
   }catch(e){writeFail(e);}}
+
+// 1분 안에 친 바로 옆 줄(책에 보이는 줄, 같은 회차)과 자리 바꾸기 · 시간은 그대로
+function bookSwapNb(x,d){const B=S.book;if(!x||!x.id)return null;const i=B.flat.findIndex(y=>y.id===x.id),n=B.flat[i+d];if(!n||n.sid!==x.sid)return null;
+  const a=bookRaw(x.sid,x.ci,x.id),b=bookRaw(n.sid,n.ci,n.id);if(!a||!b||a.t==null||b.t==null||Math.abs(a.t-b.t)>60)return null;return n;}
+function bookSwap(x,d){const B=S.book,n=bookSwapNb(x,d);if(!n){toast("1분 안에 친 바로 옆 줄과만 바꿀 수 있어요");return;}
+  const P=B.parts.find(p=>p.sid===x.sid),raw=bookRaw(x.sid,x.ci,x.id);let after;
+  if(d<0){const arr=P.chunks[n.ci]||[];const j=arr.findIndex(z=>z.id===n.id);after=j>0?arr[j-1].id:null;if(after===x.id)after=j>1?arr[j-2].id:null;}else after=n.id;
+  B.sel=new Set([x.id]);B.anchor=B.cur=x.id;
+  bookOps([{sid:x.sid,ci:x.ci,op:{t:"del",id:x.id}},{sid:n.sid,ci:n.ci,op:{t:"ins",after,b:clone(raw)}}]);}
