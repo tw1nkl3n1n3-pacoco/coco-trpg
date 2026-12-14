@@ -1610,3 +1610,13 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 #log:not(.tai) .row.note:not(.stat) .tx::before,#log:not(.tai) .row.note:not(.stat) .tx::after{display:none}
 #log:not(.tai) .row.note:not(.stat) .tx textarea{text-align:left}
 .row.dice.skrow .skwho small{margin-left:7px}
+/* 스킬 카드 제목: 주사위 아이콘과 한 줄 · 별칭 아래 조합 이펙트는 보통 글씨 · 굴림 꼬리표 줄바꿈 없이 */
+.row.dice .skc .skh{flex:1 1 0;min-width:0;flex-wrap:wrap;align-items:baseline}
+.skc .pre{white-space:nowrap}
+.skc .sks{flex-basis:100%;font-weight:400;font-size:.95em;color:inherit;opacity:.85}
+.bdice.bsk .skh{display:flex;flex-wrap:wrap;gap:0 .5em;align-items:baseline}
+/* 상황 묘사가 이어지면 왼쪽 세로줄도 이어서 */
+#log:not(.tai) .row.note:not(.stat):has(+.row.note:not(.stat)){margin-bottom:0;padding-bottom:0}
+#log:not(.tai) .row.note:not(.stat)+.row.note:not(.stat){margin-top:0;padding-top:0}
+#log:not(.tai) .row.note:not(.stat):has(+.row.note:not(.stat)) .tx{padding-bottom:7px}
+.row.dice.skrow .tx>.dd{align-self:flex-start;margin-top:2px}
