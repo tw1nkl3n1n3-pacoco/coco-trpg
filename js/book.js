@@ -2,11 +2,12 @@
 // (js/ 파일들은 한 덩어리처럼 이어서 읽어요 · 순서는 index.html)
 // 줄마다 bk 값으로 책에 어떻게 들어갈지 정해요: 0 본문 · 1 잡담(플레이어 이름으로 작게) · 2 빼기 (bkOf, log.js)
 const BOOK_SIZES={b6:{n:"B6",w:484,h:688,lab:"B6 (128×182)"},a5:{n:"A5",w:559,h:794,lab:"A5 (148×210)"},b5:{n:"B5",w:687,h:971,lab:"B5 (182×257)"}};
+const BOOK_ZB=false; // 줄무늬: 레이아웃 손본 뒤에 켤 예정
 const BOOK_ACC={wa:"#b0101a",deco:"#8a2a12",dx:"#e0263d",plain:"#1c1c1b"};
 
 function bookCan(sc){return !!sc&&(S.canAdmin||isOpen(sc.id)&&!isExt(sc.id));}
 function bookOpen(scid){
-  S.book={scid,mode:"view",size:(()=>{try{const v=localStorage.getItem("trpg-booksize");return BOOK_SIZES[v]?v:"a5";}catch(e){return "a5";}})(),parts:null,sel:new Set(),anchor:null,editing:null,err:""};
+  S.book={scid,zebra:(()=>{try{return BOOK_ZB&&localStorage.getItem("trpg-bookzb")==="1";}catch(e){return false;}})(),mode:"view",size:(()=>{try{const v=localStorage.getItem("trpg-booksize");return BOOK_SIZES[v]?v:"a5";}catch(e){return "a5";}})(),parts:null,sel:new Set(),anchor:null,editing:null,err:""};
   render();bookLoad();
 }
 // 세션의 모든 회차·부 로그를 순서대로 불러와요
@@ -122,8 +123,8 @@ function blockHTML(x,edit,ed){
     case "scend":return `<div class="bscend${sel}${cut}"${dat}><span>${edit?"장면 종료":"◇"}</span>${tag}</div>`;
     case "note":return `<div class="bmemo"><b>${esc(x.n)}</b>${esc(x.d)}</div>`;
     case "line":
-      if(x.ooc)return `<div class="bln ooc${x.same||x.cont?" same":""}${sel}${cut}"${dat}><span class="sp">${x.cont||x.same?"":esc(x.player)}</span><span class="tx">${tbox||esc(x.text).replace(/\n/g,"<br>")}</span>${tag}</div>`;
-      return `<div class="bln${x.gm?" gm":""}${x.tai?" tai":""}${x.same||x.cont?" same":""}${sel}${cut}"${dat} style="--c:${fixC(x.c)}"><span class="sp">${x.cont||x.same?"":esc(x.char)+(x.sub?`<small>${esc(x.sub)}</small>`:"")}</span><span class="tx">${tbox||bookTxt(x.text,x.inQ)}</span>${tag}</div>`;
+      if(x.ooc)return `<div class="bln ooc${x.zb?" zb":""}${x.same||x.cont?" same":""}${sel}${cut}"${dat}><span class="sp">${x.cont||x.same?"":esc(x.player)}</span><span class="tx">${tbox||esc(x.text).replace(/\n/g,"<br>")}</span>${tag}</div>`;
+      return `<div class="bln${x.zb?" zb":""}${x.gm?" gm":""}${x.tai?" tai":""}${x.same||x.cont?" same":""}${sel}${cut}"${dat} style="--c:${fixC(x.c)}"><span class="sp">${x.cont||x.same?"":esc(x.char)+(x.sub?`<small>${esc(x.sub)}</small>`:"")}</span><span class="tx">${tbox||bookTxt(x.text,x.inQ)}</span>${tag}</div>`;
   }
   return "";
 }
@@ -149,7 +150,10 @@ function bookPaginate(blocks,host,startNo,opt){
   const place=el=>{body.appendChild(el);};
   // 바로 앞 줄과 같은 사람·같은 종류(본문/잡담)면 이름 생략 · 사이에 다른 종류가 끼거나 쪽이 바뀌면 다시 보여요
   let st={m:null,o:null,pg:-1};const spk=x=>x.k==="dice"?x.who+"|"+(x.wsub||""):x.ooc?x.player:x.char+"|"+(x.sub||"");
-  const withSame=x=>{if(st.pg!==pages.length)st={m:null,o:null,pg:pages.length};if(x.k==="dice"&&x.who)return {...x,same:spk(x)===st.m};if(x.k!=="line"||x.cont)return x;return {...x,same:spk(x)===(x.ooc?st.o:st.m)};};
+  const ZB=!!opt.zebra;let zb=0,zpg=-1;
+  // 줄무늬: 이름이 새로 나올 때마다(말하는 사람이 바뀔 때마다) 회색 띠를 번갈아 · 쪽마다 처음은 회색부터
+  const band=y=>{if(!ZB)return y;if(zpg!==pages.length){zpg=pages.length;zb=0;}if(y.k==="line"&&!y.cont&&!y.same)zb^=1;else if(y.k==="dice"&&y.who&&!y.same)zb^=1;else if(y.k!=="line"&&y.k!=="dice"&&y.k!=="note"&&y.k!=="stat")zb=0;return y.k==="line"&&zb?{...y,zb:1}:y;};
+  const withSame=x=>{if(st.pg!==pages.length)st={m:null,o:null,pg:pages.length};if(x.k==="dice"&&x.who)return band({...x,same:spk(x)===st.m});if(x.k!=="line")return band(x);if(x.cont)return band(x);return band({...x,same:spk(x)===(x.ooc?st.o:st.m)});};
   const commit=x=>{if(x.k==="dice"&&x.who){st.m=spk(x);st.o=null;}else if(x.k==="line"){if(x.ooc){st.o=spk(x);st.m=null;}else{st.m=spk(x);st.o=null;}}else if(x.k!=="note"){st.m=null;st.o=null;}};
   newPage();
   // 빠른 길: 블록 높이를 한 번에 재 두고, 쪽에 넉넉히 들어갈 때는 넘침 검사(매번 레이아웃) 없이 넣어요
@@ -198,14 +202,14 @@ function bookHTML(){
   if(!bookCan(sc))return `<div class="sc-page"><div class="notice">리플레이북은 세션 비밀번호로 들어온 사람만 볼 수 있어요.</div><button class="ghost" onclick="location.hash='c-${esc(sc.id)}'">← 세션 페이지</button></div>`;
   const th=themeOf(sc)||"plain",acc=BOOK_ACC[th]||BOOK_ACC.plain,Z=BOOK_SIZES[B.size]||BOOK_SIZES.a5;
   const bar=`<div class="bkbar"><a class="ghost" href="#c-${esc(sc.id)}">← 세션 페이지</a><b>📖 ${esc(sc.name)}</b>
-    ${bookCan(sc)?`<label class="bkshow" title="뺀 줄을 흐리게 보여 주고, 본세션 시작·끝 표시도 보여요 · 눌러서 다시 넣을 수 있어요"><input type="checkbox" id="bkshow"${B.show?" checked":""}> 뺀 줄·표시 보기</label><button class="ghost" id="bkinfobtn">📝 소개·설명</button>`:""}
+    ${bookCan(sc)?`<label class="bkshow" title="뺀 줄을 흐리게 보여 주고, 본세션 시작·끝 표시도 보여요 · 눌러서 다시 넣을 수 있어요"><input type="checkbox" id="bkshow"${B.show?" checked":""}> 뺀 줄·표시 보기</label>${BOOK_ZB?`<label class="bkshow" title="말하는 사람이 바뀔 때마다 회색 띠를 번갈아 깔아요"><input type="checkbox" id="bkzb"${B.zebra?" checked":""}> 줄무늬</label>`:""}<button class="ghost" id="bkinfobtn">📝 소개·설명</button>`:""}
     <select id="bksize">${Object.entries(BOOK_SIZES).map(([k,v])=>`<option value="${k}"${k===B.size?" selected":""}>${v.lab}</option>`).join("")}</select>
     <span class="sp"></span><span class="cnt" id="bkcnt"></span><button class="pri" id="bkprint">PDF로 저장 · 인쇄</button></div>
-    ${bookCan(sc)?`<div class="bktip">줄을 눌러 고르면 고치기·잡담·빼기를 할 수 있어요 · 더블클릭 고치기 · <kbd>C</kbd> 잡담 <kbd>X</kbd> 빼기 <kbd>B</kbd>/<kbd>E</kbd> 본세션 시작/끝 · <kbd>Shift</kbd>+클릭 여러 줄 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 · 단락 제목을 누르면 단락 통째로 빼기</div>`:""}`;
+    ${bookCan(sc)?`<div class="bktip">줄을 눌러 고르면 고치기·잡담·빼기를 할 수 있어요 · 더블클릭 고치기 · <kbd>C</kbd> 잡담 <kbd>X</kbd> 빼기 <kbd>M</kbd> 위 대사와 합치기 · <kbd>Shift</kbd>+클릭 여러 줄 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 · 단락 제목을 누르면 단락 통째로 빼기</div>`:""}`;
   if(B.err)return `<div class="bookwrap" style="--acc:${acc}">${bar}<div class="notice">${esc(B.err)}</div></div>`;
   if(!B.parts)return `<div class="bookwrap" style="--acc:${acc}">${bar}${loaderHTML()}</div>`;
   if(!B.parts.length)return `<div class="bookwrap" style="--acc:${acc}">${bar}<div class="notice">이 세션에는 아직 로그가 없어요.</div></div>`;
-  return `<div class="bookwrap mode-${B.mode}" style="--acc:${acc};--pw:${Z.w}px;--ph:${Z.h}px" data-size="${B.size}" data-th="${th}">${bar}
+  return `<div class="bookwrap mode-${B.mode}${B.zebra?" zebra":""}" style="--acc:${acc};--pw:${Z.w}px;--ph:${Z.h}px" data-size="${B.size}" data-th="${th}">${bar}
     ${B.mode==="edit"&&false?`<div class="bkedit"><div class="bkkeys"><span>클릭 고르기 · <kbd>Shift</kbd>+클릭/드래그 여러 줄</span><span><kbd>C</kbd>잡담</span><span><kbd>X</kbd>빼기</span><span><kbd>B</kbd>본세션 시작</span><span>더블클릭·<kbd>Enter</kbd> 고치기</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</span><span><kbd>?</kbd> 전체 조작</span></div><div class="bksheet" id="bksheet"></div></div>`:`<div class="bkinfopop" id="bkinfopop"${B.infoOpen?"":" hidden"}></div><div class="bkpages${bookCan(sc)?" ed":""}${B.show?" show":""}" id="bkpages"></div>`}
     <div class="bkmeasure" id="bkmeasure"></div></div>`;
 }
@@ -230,7 +234,7 @@ function bookFront(sc){
 }
 // 쪽 나누기는 무거워서, 내용·판형이 그대로면 지난 결과를 다시 써요
 function bookPages(sc){
-  const B=S.book,base=[B.size,B.show?1:0,B.ed?1:0].join("|"),spk=bookSpKey(sc),key=(B.ver||0)+"|"+base+"|"+spk;
+  const B=S.book,base=[B.size,B.show?1:0,B.ed?1:0,B.zebra?1:0].join("|"),spk=bookSpKey(sc),key=(B.ver||0)+"|"+base+"|"+spk;
   if(B.pc&&B.pc.key===key)return B.pc;
   const m=$("#bkmeasure");if(!m)return B.pc||null;
   m.innerHTML="";const blocks=bookBlocks(sc,false);
@@ -243,17 +247,17 @@ function bookPages(sc){
       const d=N.length-O.length,nTail=N.length-e;/* 새 블록 nTail부터는 예전 (nTail-d)와 같아요 */
       let k=0;old.pages.forEach((p,i)=>{if(p.bi>=0&&p.bi<=i0&&!p.cont)k=i;});
       const startOld=new Map();old.pages.forEach((p,i)=>{if(p.bi>=0&&!p.cont)startOld.set(p.bi,i);});
-      const fresh=bookPaginate(N,m,4+k,{from:old.pages[k]?old.pages[k].bi:0,ed:B.ed,stopAt:bi=>bi>=nTail&&startOld.has(bi-d)&&startOld.get(bi-d)>k});
+      const fresh=bookPaginate(N,m,4+k,{from:old.pages[k]?old.pages[k].bi:0,ed:B.ed,zebra:!!B.zebra,stopAt:bi=>bi>=nTail&&startOld.has(bi-d)&&startOld.get(bi-d)>k});
       fresh.forEach(p=>p.el.remove());
       let tail=[];if(fresh.stopped>=0){const j=startOld.get(fresh.stopped-d);tail=old.pages.slice(j);tail.forEach(p=>{p.bi+=d;});}
       pages=[...old.pages.slice(0,k),...fresh,...tail];bookFolios(pages,4);}}
-  if(!pages){pages=bookPaginate(blocks,m,4,{ed:B.ed});pages.forEach(p=>p.el.remove());}
+  if(!pages){pages=bookPaginate(blocks,m,4,{ed:B.ed,zebra:!!B.zebra});pages.forEach(p=>p.el.remove());}
   const pageOf={};pages.forEach((p,i)=>p.ids.forEach(id=>{if(!pageOf[id])pageOf[id]=4+i;}));
   B.pc={key,base,spk,blocks,pages,pageOf};return B.pc;
 }
 // 쪽 나누기에 영향을 주는 시나리오 정보 (등장인물 한 줄 소개는 등장인물 쪽에만 나와서 빼요)
 function bookSpKey(sc){return JSON.stringify((sc.sp||[]).map(p=>[p.k,p.name,p.ch,p.c]))+JSON.stringify(sc.nouns||[]);}
-function bookPcFresh(sc){const B=S.book;return !!B.pc&&B.pc.key===(B.ver||0)+"|"+[B.size,B.show?1:0,B.ed?1:0].join("|")+"|"+bookSpKey(sc);}
+function bookPcFresh(sc){const B=S.book;return !!B.pc&&B.pc.key===(B.ver||0)+"|"+[B.size,B.show?1:0,B.ed?1:0,B.zebra?1:0].join("|")+"|"+bookSpKey(sc);}
 // 책은 1쪽(표지)이 오른쪽 · 짝수 쪽은 왼쪽 → 쪽 번호는 늘 바깥쪽 모서리에
 function bookSides(host){[...host.children].filter(x=>x.classList.contains("bpg")).forEach((el,i)=>el.classList.toggle("lp",i%2===1));}
 function bookRender(){
@@ -331,10 +335,11 @@ function bookSelPop(){
   const xs=B.flat.filter(x=>B.sel.has(x.id)),speech=xs.every(x=>x.k==="line"),cur=xs.every(x=>x.bk===xs[0].bk)?xs[0].bk:-1;
   const pop=document.createElement("div");pop.className="bselpop";
   const one=xs.length===1?xs[0]:null,canEd=one&&["line","nar","hand"].includes(one.k)&&R.id==="bkpages";
-  pop.innerHTML=`${xs.length>1?`<em>${xs.length}줄</em>`:""}${canEd?`<button data-bedit="1">✎ 고치기</button>`:""}<button data-bk="0" class="${cur===0?"on":""}">본문</button>${speech||xs.some(x=>x.k==="line")?`<button data-bk="1" class="${cur===1?"on":""}"><kbd>C</kbd> 잡담</button>`:""}<button data-bk="2" class="${cur===2?"on":""}"><kbd>X</kbd> 빼기</button>${one&&R.id==="bkpages"?`<button data-bst="1"><kbd>B</kbd> 여기서 시작</button><button data-ben="1"><kbd>E</kbd> 여기까지</button>`:""}`;
+  pop.innerHTML=`${xs.length>1?`<em>${xs.length}줄</em>`:""}${canEd?`<button data-bedit="1">✎ 고치기</button>`:""}<button data-bk="0" class="${cur===0?"on":""}">본문</button>${speech||xs.some(x=>x.k==="line")?`<button data-bk="1" class="${cur===1?"on":""}"><kbd>C</kbd> 잡담</button>`:""}<button data-bk="2" class="${cur===2?"on":""}"><kbd>X</kbd> 빼기</button>${one&&R.id==="bkpages"&&bookPrevOf(one)?`<button data-bmg="1"><kbd>M</kbd> 위 대사와 합치기</button>`:""}`;
   // 고른 줄 안에 넣으면 빼기 줄의 흐림이 같이 먹어서, 시트 위에 따로 띄워요
   const first=els[els.length-1],sh=R,rr=first.getBoundingClientRect(),rs=sh.getBoundingClientRect();pop.style.top=(rr.bottom-rs.top+4)+"px";if(R.id==="bkpages")pop.style.left=Math.max(0,rr.left-rs.left)+"px";sh.appendChild(pop);
   pop.onmousedown=e=>{const st=e.target.closest("[data-bst]");if(st){e.preventDefault();e.stopPropagation();bookSetStart(xs[0]);return;}
+    if(e.target.closest("[data-bmg]")){e.preventDefault();e.stopPropagation();bookMergeUp(xs[0]);return;}
     if(e.target.closest("[data-ben]")){e.preventDefault();e.stopPropagation();bookSetEnd(xs[0]);return;}
     if(e.target.closest("[data-bedit]")){e.preventDefault();e.stopPropagation();bookEditAt(xs[0].id);return;}
     const b=e.target.closest("[data-bk]");if(!b)return;e.preventDefault();e.stopPropagation();bookSetBk(+b.dataset.bk);};
@@ -388,6 +393,7 @@ function bindBookEdit(sc){
 function bindBook(){
   const B=S.book;renderAuth&&renderAuth();
   const shw=$("#bkshow");if(shw)shw.onchange=()=>{B.show=shw.checked;B.sel=new Set();B.editing=null;toast("쪽을 다시 나누는 중…");setTimeout(render,30);};
+  const zbx=$("#bkzb");if(zbx)zbx.onchange=()=>{B.zebra=zbx.checked;try{localStorage.setItem("trpg-bookzb",B.zebra?"1":"0");}catch(e){}toast("쪽을 다시 나누는 중…");setTimeout(render,30);};
   const ib=$("#bkinfobtn");if(ib)ib.onclick=()=>{B.infoOpen=!B.infoOpen;const p=$("#bkinfopop");if(p){p.hidden=!B.infoOpen;if(B.infoOpen)bookInfoFill();}};
   if(B.infoOpen)setTimeout(bookInfoFill,0);
   const sz=$("#bksize");if(sz)sz.onchange=()=>{B.size=sz.value;try{localStorage.setItem("trpg-booksize",B.size);}catch(e){}render();};
@@ -404,7 +410,7 @@ function bookRangeTo(id){const B=S.book,order=B.flat.map(x=>x.id),a=order.indexO
 function bookEditAt(id){const R=bookRoot();const el=R&&R.querySelector(`[data-bid="${CSS.escape(id)}"]`);if(el)el.dispatchEvent(new MouseEvent("dblclick",{bubbles:true}));}
 document.addEventListener("keydown",e=>{
   const B=S.book;if(!B||!(B.mode==="edit"||B.ed)||B.editing)return;if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))||document.querySelector(".modal"))return;
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();const inv=B.undo&&B.undo.pop();if(inv){bookSet(inv,true);toast("되돌렸어요");}return;}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();const inv=B.undo&&B.undo.pop();if(inv){if(inv.ops)bookOps(inv.ops,true);else bookSet(inv,true);toast("되돌렸어요");}return;}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=keyOf(e.key);
   if(k==="?"){e.preventDefault();helpBox();return;}
@@ -413,6 +419,7 @@ document.addEventListener("keydown",e=>{
   if(k==="x"){e.preventDefault();bookSetBk(2,true);return;}
   if(k==="b"&&B.sel.size===1){e.preventDefault();const x=B.flat.find(y=>B.sel.has(y.id));if(x)bookSetStart(x);return;}
   if(k==="e"&&B.sel.size===1){e.preventDefault();const x=B.flat.find(y=>B.sel.has(y.id));if(x)bookSetEnd(x);return;}
+  if(k==="m"&&B.sel.size===1&&B.ed){e.preventDefault();const x=B.flat.find(y=>B.sel.has(y.id));if(x)bookMergeUp(x);return;}
   if(k==="Enter"){e.preventDefault();bookEditAt(B.cur||B.anchor);return;}
   if(k==="Escape"){B.sel=new Set();bookPaint();return;}
   if((k==="ArrowDown"||k==="ArrowUp"||k==="j"||k==="k")&&B.flat&&B.flat.length){e.preventDefault();const d=k==="ArrowDown"||k==="j"?1:-1,order=B.flat.map(x=>x.id);let i=order.indexOf(B.cur||B.anchor);i=i<0?0:Math.max(0,Math.min(order.length-1,i+d));
@@ -506,3 +513,24 @@ function bookInfoFill(){const B=S.book,sc=scenById(B.scid),box=$("#bkinfopop");i
   box.querySelectorAll("[data-bkmemo]").forEach(i=>{i.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")i.blur();};i.onchange=()=>{const k=i.dataset.bkmemo,v=i.value.trim();
     mutateScen(sc.id,d=>{const p=(d.sp||[]).find(x=>x.k===k);if(!p)return false;if(v)p.memo=v;else delete p.memo;});};});
   box.querySelectorAll("[data-bknoun]").forEach(i=>{i.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")i.blur();};i.onchange=()=>{const g=nounGroupsOf(sc).find(x=>x.n===i.dataset.bknoun);if(g)saveNoun(g.n,{n:g.n,a:g.a,d:i.value},sc);};});}
+
+// 위 대사와 합치기: 책에 보이는 바로 위 줄(같은 회차)에 글을 이어 붙이고 이 줄은 지워요 · 로그 페이지의 '위 줄과 합치기'와 같아요
+function bookPrevOf(x){const B=S.book;if(!x||!["line","nar"].includes(x.k))return null;const i=B.flat.findIndex(y=>y.id===x.id);
+  for(let j=i-1;j>=0;j--){const y=B.flat[j];if(y.sid!==x.sid)return null;if(y.k===x.k&&(y.k!=="line"||y.bk===x.bk))return y;if(y.k!=="note")return null;}return null;}
+function bookRaw(sid,ci,id){const P=S.book.parts.find(p=>p.sid===sid);return P&&(P.chunks[ci]||[]).find(b=>b.id===id);}
+function bookMergeUp(x){const B=S.book,y=bookPrevOf(x);if(!y){toast("위에 합칠 대사가 없어요");return;}
+  const a=bookRaw(y.sid,y.ci,y.id),b=bookRaw(x.sid,x.ci,x.id);if(!a||!b)return;
+  B.sel=new Set([y.id]);B.anchor=B.cur=y.id;
+  bookOps([{sid:y.sid,ci:y.ci,op:{t:"set",id:y.id,f:{x:(a.x||"")+"\n"+(b.x||"")}}},{sid:x.sid,ci:x.ci,op:{t:"del",id:x.id}}]);}
+// 여러 가지 고치기(set·del·ins)를 한 번에: 화면에 바로 · 되돌리기 쌓기 · 로그 조각에 저장
+async function bookOps(list,noUndo){const B=S.book;if(!B||!B.parts)return;const by={},inv=[];
+  list.forEach(({sid,ci,op})=>{const P=B.parts.find(p=>p.sid===sid);if(!P)return;const arr=P.chunks[ci]=P.chunks[ci]||[];
+    if(op.t==="set"){const b=arr.find(z=>z.id===op.id);if(!b)return;const f0={};Object.keys(op.f).forEach(k=>{f0[k]=b[k];});inv.unshift({sid,ci,op:{t:"set",id:op.id,f:f0}});}
+    else if(op.t==="del"){const i=arr.findIndex(z=>z.id===op.id);if(i<0)return;inv.unshift({sid,ci,op:{t:"ins",after:i?arr[i-1].id:null,b:clone(arr[i])}});}
+    else if(op.t==="ins")inv.unshift({sid,ci,op:{t:"del",id:op.b.id}});
+    applyOp(arr,op);(by[sid+"|"+ci]=by[sid+"|"+ci]||[]).push(op);});
+  B.ver=(B.ver||0)+1;if(!noUndo&&inv.length){(B.undo=B.undo||[]).push({ops:inv});if(B.undo.length>100)B.undo.shift();}
+  bookRender();
+  try{for(const key of Object.keys(by)){const [sid,ci]=key.split("|");const ref=S.db.doc(`sessions/${sid}/chunks/${ckey(+ci)}`);
+    await S.db.runTransaction(async tx=>{const d=await tx.get(ref);const arr=d.exists?clone(d.data().b||[]):[];by[key].forEach(op=>applyOp(arr,op));tx.set(ref,{i:+ci,b:arr});});}
+  }catch(e){writeFail(e);}}
