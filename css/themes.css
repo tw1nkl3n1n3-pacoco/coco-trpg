@@ -2324,3 +2324,9 @@ body[data-theme=nf] #log:not(.tai) .row.note:not(.stat):has(+.row.note:not(.stat
 body[data-theme=nf] #log:not(.tai) .row.note:not(.stat)+.row.note:not(.stat) .tx{padding-top:3px!important;margin-top:-2px}
 body[data-theme=nf] #log:not(.tai) .row.note:not(.stat)+.row.note:not(.stat){margin-top:0!important;padding-top:0!important}
 body[data-theme=nf] #log .row.scend .tx{color:#8a8a8a!important}
+/* 짭플릭스 로그 글자색 규칙: 대사(PC·GM·NPC) 진한 검정 · 잡담 회색 작은 글씨 · 책에서 뺀 줄은 더 옅게 · 상태 변화 진회색 */
+body[data-theme=nf] #log>.row:not(.chat):not(.note):not(.sec):not(.scend):not(.dice) .tx,body[data-theme=nf] #log>.row.gm:not(.chat) .tx .ln{color:#1c1c1c!important;font-style:normal!important}
+body[data-theme=nf] #log>.row.chat{opacity:1!important}
+body[data-theme=nf] #log>.row.chat .tx,body[data-theme=nf] #log>.row.chat .tx .ln{color:#8c8c8c!important;font-style:normal!important;font-size:14px!important}
+body[data-theme=nf] #log>.row.bk-cut .tx,body[data-theme=nf] #log>.row.bk-cut .tx .ln{color:#b4b4b4!important}
+body[data-theme=nf] #log>.row.note.stat .tx{color:#666!important}
