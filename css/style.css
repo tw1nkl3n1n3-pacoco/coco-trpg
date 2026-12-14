@@ -1661,3 +1661,13 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 .bpg.lp:not(.bcover) .bmemo{border-right-color:#1c1c1b;border-left-color:#d9d9d9}
 /* 책 고치기: 화면 밖 줄 묶음은 그리지 않아요 */
 .bksheet .bgrp{content-visibility:auto;contain-intrinsic-size:auto 2400px}
+/* 리플레이북: 상태 변화(HP·침식 등)는 묘사와 다르게 작은 상자 줄로 */
+.bstat{display:flex;align-items:baseline;gap:.6em;width:max-content;max-width:calc(100% - 6.5em);margin:.25em 0 .25em 6.5em;padding:.15em .6em;background:#f1f1f1;border-radius:3px;font:.8em/1.5 "Pretendard",sans-serif;color:#555;font-variant-numeric:tabular-nums}
+.bstat b{font-weight:700;color:#333}
+.bstat+.bstat{margin-top:.1em}
+.bksheet .bstat{margin-left:7.9em}
+@media screen and (max-width:640px){.bksheet .bstat{margin-left:0}}
+/* 등장인물 소개의 | 칸 → 칩 */
+.bmchips{display:flex;flex-wrap:wrap;gap:.3em;margin:.35em 0 0}
+.bmchips i{font:.78em/1.5 "Pretendard",sans-serif;font-style:normal;background:#f1f1f1;color:#444;padding:.1em .55em;border-radius:3px}
+.bmchips i u{text-decoration:none;color:#888;font-size:.9em;margin-right:.35em}

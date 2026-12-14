@@ -67,6 +67,7 @@ function bookBlocks(sc,edit){
       if(sceneEndTx(b)&&!b.st&&bk!==1&&(b.s===NOTE||(bookSp(sc,b.s)||{}).k===gk)){out.push({...base,k:"scend"});return;}
       if(b.s===SEC){if(secLv(b)<=1)out.push({...base,k:"chap",label:"CHAPTER "+(++n),title:b.x||"단락"});else out.push({...base,k:"scene",text:b.x||"",lv:secLv(b)});return;}
       if(b.s===NOTE&&b.img){out.push({...base,k:"img",u:b.img.u,w:b.img.w||4,h:b.img.h||3,text:b.x||""});return;}
+      if(b.s===NOTE&&b.st){if(!b.x)return;out.push({...base,k:"stat",text:b.x});return;}
       if(b.s===NOTE){if(!b.x)return;out.push({...base,k:"nar",text:qfix(b.x)});out.push(...(edit?[]:noteFor(b.x)));return;}
       if(b.s===HAND){out.push({...base,k:"hand",title:b.ti||"핸드아웃",text:b.x||""});return;}
       if(b.s===DICE){const p=b.w?bookSp(sc,b.w):null;out.push({...base,k:"dice",who:b.a||(p?(p.ch||pcSplit(p.name).name):""),text:b.x||"",res:b.r||"",sec:!!b.sec});return;}
@@ -107,6 +108,7 @@ function blockHTML(x,edit){
       if(sk)return `<div class="bdice bsk${sel}${cut}"${dat}>${x.who?`<b class="w">${esc(x.who)}</b>`:""}${sk}${tag}</div>`;
       return `<div class="bdice${sel}${cut}"${dat}>${x.res||x.sec?'<b class="t">판정</b>':""}<span>${esc([x.who,x.text].filter(Boolean).join(" · "))}</span>${x.sec?'<span class="r">Secret Dice</span>':x.res?`<span class="r">${esc(x.res)}</span>`:""}${tag}</div>`;}
     case "img":return `<figure class="bimg${sel}${cut}"${dat}><img src="${esc(x.u)}" style="aspect-ratio:${x.w}/${x.h};width:min(100%,calc(var(--ph)*.42*${x.w}/${x.h}))">${x.text?`<figcaption>${esc(x.text)}</figcaption>`:""}${tag}</figure>`;
+    case "stat":{const m=x.text.match(/^\[\s*(.+?)\s*\]\s*([\s\S]+)$/);return `<div class="bstat${sel}${cut}"${dat}>${m?`<b>${esc(m[1])}</b><span>${esc(m[2])}</span>`:`<span>${esc(x.text)}</span>`}${tag}</div>`;}
     case "scend":return `<div class="bscend${sel}${cut}"${dat}>${edit?"― 장면 종료 ―":"◇"}${tag}</div>`;
     case "note":return `<div class="bmemo"><b>${esc(x.n)}</b>${esc(x.d)}</div>`;
     case "line":
@@ -201,9 +203,9 @@ function bookFront(sc){
     <div class="bcpub"><span>${site().title===SITE_UNSET?"":esc(site().title)}</span><span>${days.length?esc(days[0].replace(/-/g,". ")):""}${days.length>1?` – ${esc(days[days.length-1].slice(5).replace(/-/g,". "))}`:""}${campOf(sc)?` · ${esc(campOf(sc).name)}`:""}</span></div></div></div>`;
   // 타이만: 메인 캐릭터 둘(GM이 맡은 캐릭터 먼저)을 크게, 나머지는 NPC로 작게
   const taiS=(sc.sp||[]).some(p=>p.chr),taiM=gmFirst((sc.sp||[]).filter(p=>p.chr&&p.ch),gk),taiN=(sc.sp||[]).filter(p=>p.chr&&!p.ch&&!/&/.test(p.name||""));
-  const castP=taiS?`<div class="bpg"><div class="bbody"><h2 class="ph">CHARACTERS</h2><h3 class="pt">등장인물</h3><div class="bcast">${taiM.map(p=>`<div class="bpc" style="--c:${fixC(p.c)}"><span class="av">${p.img?`<img src="${esc(p.img)}" alt="">`:`<em>${esc(p.ch.slice(0,1))}</em>`}</span><div><b>${esc(p.ch)}</b><div class="pl">${p.k===gk?gmw+" · ":""}${esc(pcSplit(p.name).name)}</div>${p.memo?`<p>${esc(p.memo)}</p>`:""}</div></div>`).join("")}</div>
+  const castP=taiS?`<div class="bpg"><div class="bbody"><h2 class="ph">CHARACTERS</h2><h3 class="pt">등장인물</h3><div class="bcast">${taiM.map(p=>`<div class="bpc" style="--c:${fixC(p.c)}"><span class="av">${p.img?`<img src="${esc(p.img)}" alt="">`:`<em>${esc(p.ch.slice(0,1))}</em>`}</span><div><b>${esc(p.ch)}</b><div class="pl">${p.k===gk?gmw+" · ":""}${esc(pcSplit(p.name).name)}</div>${p.memo?bookMemo(p.memo):""}</div></div>`).join("")}</div>
     ${taiN.length?`<div class="bnpc"><b>NPC</b>${taiN.map(p=>`<span>${esc(p.name)}${p.memo?`<small>${esc(p.memo)}</small>`:""}</span>`).join("")}</div>`:""}</div><div class="bfolio"><span>${esc(sc.name)}</span><span>2</span></div></div>`
-   :`<div class="bpg"><div class="bbody"><h2 class="ph">CHARACTERS</h2><h3 class="pt">등장인물</h3><div class="bcast">${pcs.map(p=>{const q=pcSplit(p.name);return `<div class="bpc" style="--c:${fixC(p.c)}"><span class="av">${p.img?`<img src="${esc(p.img)}" alt="">`:`<em>${esc((p.ch||q.name).slice(0,1))}</em>`}${q.n?`<i>${q.n}</i>`:""}</span><div><b>${esc(p.ch||q.name)}</b><div class="pl">플레이어 · ${esc(q.name)}</div>${p.memo?`<p>${esc(p.memo)}</p>`:""}</div></div>`;}).join("")}</div>
+   :`<div class="bpg"><div class="bbody"><h2 class="ph">CHARACTERS</h2><h3 class="pt">등장인물</h3><div class="bcast">${pcs.map(p=>{const q=pcSplit(p.name);return `<div class="bpc" style="--c:${fixC(p.c)}"><span class="av">${p.img?`<img src="${esc(p.img)}" alt="">`:`<em>${esc((p.ch||q.name).slice(0,1))}</em>`}${q.n?`<i>${q.n}</i>`:""}</span><div><b>${esc(p.ch||q.name)}</b><div class="pl">플레이어 · ${esc(q.name)}</div>${p.memo?bookMemo(p.memo):""}</div></div>`;}).join("")}</div>
     ${gm?`<div class="bgm"><b>${gmw}</b>${esc(pcSplit(gm.name).name)}${gm.ch?` · ${esc(gm.ch)}`:""} — 이 이야기의 진행자</div>`:""}</div><div class="bfolio"><span>${esc(sc.name)}</span><span>2</span></div></div>`;
   return {cover,castP};
 }
@@ -395,3 +397,9 @@ function bookPutRevs(sc,revs,newPage,first){
                 if(!best){q.removeChild(pc);if(q.childNodes.length||rb.childNodes.length>1){fresh();continue;}pc.textContent=txt;q.appendChild(pc);break;}
                 let cut=best;if(cut<txt.length){const sp=txt.lastIndexOf(" ",cut);if(sp>cut*0.6)cut=sp+1;}pc.textContent=txt.slice(0,cut);txt=txt.slice(cut);if(txt.length)fresh();}
             });});});}
+
+// 등장인물 소개: "PC1 | 커버: 자율 | … | 긴 설명"처럼 |로 나뉘면 짧은 칸은 상자(칩)로, 긴 문장은 아래 본문으로
+function bookMemo(m){m=String(m||"");if(!/[|│]/.test(m))return `<p>${esc(m)}</p>`;
+  const chips=[],descs=[];m.split(/\s*[|│]\s*/).forEach(sg=>{sg=sg.trim();if(!sg)return;if(sg.length>=34||/[.。다요]\s*$/.test(sg)&&sg.length>=14)descs.push(sg);else chips.push(sg);});
+  const chip=c=>{const k=c.match(/^([^:：]{1,8})\s*[:：]\s*(.+)$/);return k?`<i><u>${esc(k[1])}</u>${esc(k[2])}</i>`:`<i>${esc(c)}</i>`;};
+  return `${chips.length?`<span class="bmchips">${chips.map(chip).join("")}</span>`:""}${descs.map(d=>`<p>${esc(d)}</p>`).join("")}`;}
