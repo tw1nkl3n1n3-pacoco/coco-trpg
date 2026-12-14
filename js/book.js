@@ -516,14 +516,14 @@ function bookInfoFill(){const B=S.book,sc=scenById(B.scid),box=$("#bkinfopop");i
     mutateScen(sc.id,d=>{const p=(d.sp||[]).find(x=>x.k===k);if(!p)return false;if(v)p.memo=v;else delete p.memo;});};});
   box.querySelectorAll("[data-bknoun]").forEach(i=>{i.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")i.blur();};i.onchange=()=>{const g=nounGroupsOf(sc).find(x=>x.n===i.dataset.bknoun);if(g)saveNoun(g.n,{n:g.n,a:g.a,d:i.value},sc);};});}
 
-// 위 대사와 합치기: 책에 보이는 바로 위 줄(같은 회차)에 글을 이어 붙이고 이 줄은 지워요 · 로그 페이지의 '위 줄과 합치기'와 같아요
+// 위 대사와 합치기: 책에 보이는 바로 위 줄(같은 회차)에 띄어쓰기 하나 두고 글을 이어 붙이고 이 줄은 지워요 · 로그 페이지의 '위 줄과 합치기'와 같아요
 function bookPrevOf(x){const B=S.book;if(!x||!["line","nar"].includes(x.k))return null;const i=B.flat.findIndex(y=>y.id===x.id);
   for(let j=i-1;j>=0;j--){const y=B.flat[j];if(y.sid!==x.sid)return null;if(y.k===x.k&&(y.k!=="line"||y.bk===x.bk))return y;if(y.k!=="note")return null;}return null;}
 function bookRaw(sid,ci,id){const P=S.book.parts.find(p=>p.sid===sid);return P&&(P.chunks[ci]||[]).find(b=>b.id===id);}
 function bookMergeUp(x){const B=S.book,y=bookPrevOf(x);if(!y){toast("위에 합칠 대사가 없어요");return;}
   const a=bookRaw(y.sid,y.ci,y.id),b=bookRaw(x.sid,x.ci,x.id);if(!a||!b)return;
   B.sel=new Set([y.id]);B.anchor=B.cur=y.id;
-  bookOps([{sid:y.sid,ci:y.ci,op:{t:"set",id:y.id,f:{x:(a.x||"")+"\n"+(b.x||"")}}},{sid:x.sid,ci:x.ci,op:{t:"del",id:x.id}}]);}
+  bookOps([{sid:y.sid,ci:y.ci,op:{t:"set",id:y.id,f:{x:(a.x||"").replace(/\s+$/,"")+" "+(b.x||"").replace(/^\s+/,"")}}},{sid:x.sid,ci:x.ci,op:{t:"del",id:x.id}}]);}
 // 여러 가지 고치기(set·del·ins)를 한 번에: 화면에 바로 · 되돌리기 쌓기 · 로그 조각에 저장
 async function bookOps(list,noUndo){const B=S.book;if(!B||!B.parts)return;const by={},inv=[];
   list.forEach(({sid,ci,op})=>{const P=B.parts.find(p=>p.sid===sid);if(!P)return;const arr=P.chunks[ci]=P.chunks[ci]||[];
