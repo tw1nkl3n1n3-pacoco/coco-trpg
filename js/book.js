@@ -115,9 +115,10 @@ function blockHTML(x,edit){
 // ---------- 쪽 나누기: 실제 크기의 빈 쪽에 블록을 채워 보며 넘치면 다음 쪽으로 ----------
 function bookPaginate(blocks,host,startNo){
   // 실제 크기의 빈 쪽에 블록을 하나씩 넣어 보고, 넘치면 긴 글은 쪽 끝에서 나눠 다음 쪽으로 이어요
-  const pages=[];let body=null,day=null;
+  const pages=[];let body=null,day=null,used=0;
   const pg=()=>pages[pages.length-1];
-  const newPage=()=>{const el=document.createElement("div");el.className="bpg";el.innerHTML=`<div class="bbody"></div><div class="bfolio"><span></span><span></span></div>`;host.appendChild(el);body=el.firstChild;pages.push({el,ids:[],chap:null,day:null});};
+  // 다 채운 쪽은 측정 칸에서 떼어 둬요 (쌓인 쪽이 많을수록 매번 전체를 다시 재느라 몇 분씩 걸리던 것)
+  const newPage=()=>{used=0;const prev=pages[pages.length-1];if(prev&&prev.el.parentNode===host)host.removeChild(prev.el);const el=document.createElement("div");el.className="bpg";el.innerHTML=`<div class="bbody"></div><div class="bfolio"><span></span><span></span></div>`;host.appendChild(el);body=el.firstChild;pages.push({el,ids:[],chap:null,day:null});};
   // 넘침 판단은 1px도 봐줘요 안 해요 (반올림 탓에 마지막 줄 아래가 살짝 잘리던 것)
   const over=()=>{if(body.scrollHeight>body.clientHeight)return true;const l=body.lastElementChild;return !!l&&l.getBoundingClientRect().bottom>body.getBoundingClientRect().bottom+.5;};
   const mk=x=>{const t=document.createElement("div");t.innerHTML=blockHTML(x,false);return t.firstElementChild;};
@@ -133,28 +134,36 @@ function bookPaginate(blocks,host,startNo){
   const withSame=x=>{if(st.pg!==pages.length)st={m:null,o:null,pg:pages.length};if(x.k!=="line"||x.cont)return x;return {...x,same:spk(x)===(x.ooc?st.o:st.m)};};
   const commit=x=>{if(x.k==="line"){if(x.ooc){st.o=spk(x);st.m=null;}else{st.m=spk(x);st.o=null;}}else if(x.k!=="note"){st.m=null;st.o=null;}};
   newPage();
-  blocks.forEach(x0=>{
-    if(x0.k==="chap"&&body.children.length)newPage();
+  // 빠른 길: 블록 높이를 한 번에 재 두고, 쪽에 넉넉히 들어갈 때는 넘침 검사(매번 레이아웃) 없이 넣어요
+  const cap=body.clientHeight,est=[];{const col=document.createElement("div");col.className="bbody";col.style.cssText="position:absolute;left:0;top:0;bottom:auto;height:auto;overflow:visible;width:"+body.clientWidth+"px";pg().el.appendChild(col);
+    let st0={m:null,o:null};const els=blocks.map(x=>{let y=x;if(x.k==="line"){const k=spk(x);y={...x,same:k===(x.ooc?st0.o:st0.m)};if(x.ooc){st0.o=k;st0.m=null;}else{st0.m=k;st0.o=null;}}else if(x.k!=="note"){st0.m=null;st0.o=null;}const el=mk(y);if(el)col.appendChild(el);return el;});
+    const top0=col.getBoundingClientRect().top;let prevB=0;els.forEach((el,i)=>{if(!el){est[i]=0;return;}const r=el.getBoundingClientRect(),b=r.bottom-top0;est[i]=Math.max(0,b-prevB);prevB=b;});col.remove();}
+  const SAFE=34;const usedNow=()=>{const l=body.lastElementChild;used=l?l.getBoundingClientRect().bottom-body.getBoundingClientRect().top:0;};
+  const np0=newPage;
+  blocks.forEach((x0,bi)=>{
+    if(x0.k==="chap"&&body.children.length){np0();used=0;}
     if(x0.k==="chap")pg().chap=x0.id;
     let x=x0,guard=0;
     while(x&&guard++<400){
       if(x.day&&pg().day==null)pg().day=x.day;
       x=withSame(x);
       const el=mk(x);if(!el)break;place(el);
-      if(!over()){if(x.id)pg().ids.push(x.id);commit(x);break;}
+      if(x===x0||(!x.cont&&x.id===x0.id)){if(!x.cont&&cap&&used+(est[bi]||0)<cap-SAFE&&body.children.length>1){used+=est[bi]||0;if(x.id)pg().ids.push(x.id);commit(x);break;}}
+      if(!over()){if(x.id)pg().ids.push(x.id);commit(x);usedNow();break;}
       body.removeChild(el);
       const empty=!body.children.length;
       if(SPLIT.has(x.k)&&x.text&&x.text.length>1){const k=fitLen(x);
         // 쪽 끝에 두 줄쯤 이상 들어가면 나눠 채우고, 아니면 통째로 다음 쪽으로
         if(k>0&&(empty||k>=24&&x.text.length-k>=8)){const [a,b]=piece(x,k);place(mk(a));if(x.id)pg().ids.push(x.id);newPage();x=b;continue;}}
-      if(empty){place(el);if(x.id)pg().ids.push(x.id);commit(x);break;}
+      if(empty){place(el);if(x.id)pg().ids.push(x.id);commit(x);usedNow();break;}
       // 단락 제목만 쪽 끝에 홀로 남지 않게 같이 넘겨요
       const last=body.lastElementChild,carry=last&&last.classList.contains("bscene")?last:null;if(carry)body.removeChild(carry);
-      newPage();if(carry)place(carry);
+      newPage();if(carry){place(carry);usedNow();}
     }
     if(x0.day)day=x0.day;
   });
   void day;
+  {const lastEl=pages.length?pages[pages.length-1].el:null;if(lastEl&&lastEl.parentNode===host)pages.slice(0,-1).forEach(p=>host.insertBefore(p.el,lastEl));}/* 떼어 둔 쪽을 순서대로 다시 붙여요 */
   let d0=null;pages.forEach((p,i)=>{if(p.day)d0=p.day;const f=p.el.querySelector(".bfolio");f.firstChild.textContent=d0?fmtDay(d0)+" 회차":"";f.lastChild.textContent=startNo+i;});
   return pages;
 }
@@ -216,7 +225,8 @@ function bookRender(){
   if(B.mode==="view")pc=bookPages(sc);
   else{pc=B.pc||{pages:[],pageOf:{},blocks:[]};
     // 책 고치기 중엔 고친 화면을 먼저 보여 주고, 쪽 번호는 잠시 뒤에 다시 맞춰요
-    if(!bookPcFresh(sc)){clearTimeout(B.pgT);B.pgT=setTimeout(()=>{if(S.book!==B||B.mode!=="edit"||B.editing)return;bookPages(sc);bookRender();},B.pc?900:50);}}
+    // 고칠 때마다 책 전체 쪽을 다시 나누면 멈칫해요 → 처음 한 번만 나누고, 고친 뒤의 쪽 번호는 '완성본'을 열 때 맞춰요
+    if(!B.pc){clearTimeout(B.pgT);B.pgT=setTimeout(()=>{if(S.book!==B||B.mode!=="edit"||B.editing)return;bookPages(sc);bookRender();},B.pc?900:50);}}
   if(!pc)return;
   const {blocks,pages,pageOf}=pc;
   const revs=(S.revs[sc.id]||[]).filter(r=>r.html||r.text);
