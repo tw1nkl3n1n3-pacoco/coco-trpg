@@ -1580,3 +1580,11 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 .skc .skt{display:flex;flex-wrap:wrap;gap:4px;padding:0 12px 8px}.skc .skt i{font-style:normal;font-size:.8em;background:#f1efea;color:#5c5852;border-radius:3px;padding:1px 7px}
 .skc .skd{display:block;border-top:1px solid #eeece6;padding:7px 12px 9px;font-size:.93em;color:#3a3833;line-height:1.65}
 .bdice.bsk{display:block}.bdice.bsk>.w{display:block;font-size:.85em;margin-bottom:3px}
+/* 스킬 카드를 주사위 상자와 한 몸으로: 안쪽 카드 테두리 없이, 이름 줄에 스킬 이름 · 아래 칩 · 구분선 · 설명 */
+.row.dice .skc{display:contents}
+.row.dice .skc .skh{padding:0;gap:6px}.row.dice .skc .skh b{font-size:1em;color:var(--ink,#1c1c1c)}
+.row.dice .skc .skt{flex-basis:100%;padding:0;margin-top:-2px}.row.dice .skc .skt i{background:#efe6d6;color:#6a5a48}
+.row.dice .skc .skd{flex-basis:100%;border-top:1px dashed #e0d3bd;padding:6px 0 1px;color:#5a4a3a;font-size:inherit}
+.bdice.bsk{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25em .6em}.bdice.bsk>.w{display:inline;margin:0;font-size:1em}
+.bdice.bsk .skc{display:contents}.bdice.bsk .skh{padding:0}.bdice.bsk .skh b{font-size:1em}.bdice.bsk .skt{flex-basis:100%;padding:0}
+.bdice.bsk .skt i{background:#f1f1f1;color:#555}.bdice.bsk .skd{flex-basis:100%;border-top:1px dashed #ccc;padding:.35em 0 0;font-size:1em;color:inherit}
