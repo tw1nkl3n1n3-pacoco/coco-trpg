@@ -1671,3 +1671,12 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 .bmchips{display:flex;flex-wrap:wrap;gap:.3em;margin:.35em 0 0}
 .bmchips i{font:.78em/1.5 "Pretendard",sans-serif;font-style:normal;background:#f1f1f1;color:#444;padding:.1em .55em;border-radius:3px}
 .bmchips i u{text-decoration:none;color:#888;font-size:.9em;margin-right:.35em}
+/* 리플레이북 판정: 긴 결과가 상자를 넘지 않게 */
+.bdice .t{white-space:nowrap;flex:none}
+.bdice .q{min-width:0;overflow-wrap:anywhere}
+.bdice .r{overflow-wrap:anywhere}
+.bdice.blong{flex-wrap:wrap;row-gap:.2em}
+.bdice.blong .q{flex:1 1 0}
+.bdice.blong .r{flex-basis:100%;margin-left:0;font-weight:400;line-height:1.45}
+.bdice.blong .r small{font-size:.86em;color:#777;word-break:break-all}
+.bdice.blong .r b{font-size:1.05em}

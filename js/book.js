@@ -106,7 +106,10 @@ function blockHTML(x,edit){
     case "hand":return `<div class="bhand${sel}${cut}"${dat}>${x.cont?"":`<b>HANDOUT · ${esc(x.title)}</b>`}${tbox||esc(x.text).replace(/\n/g,"<br>")}${tag}</div>`;
     case "dice":{const sk=!x.res&&!x.sec&&typeof skillCard==="function"?skillCard(x.text):"";/* 굴림 없는 상자(스킬·정보)는 '판정' 라벨 없이 · 스킬 선언은 카드로 */
       if(sk)return `<div class="bdice bsk${sel}${cut}"${dat}>${x.who?`<b class="w">${esc(x.who)}</b>`:""}${sk}${tag}</div>`;
-      return `<div class="bdice${sel}${cut}"${dat}>${x.res||x.sec?'<b class="t">판정</b>':""}<span>${esc([x.who,x.text].filter(Boolean).join(" · "))}</span>${x.sec?'<span class="r">Secret Dice</span>':x.res?`<span class="r">${esc(x.res)}</span>`:""}${tag}</div>`;}
+      // 긴 굴림 결과(눈 목록)는 아래 줄로 내려 작게, 최종값만 굵게 · 판정 라벨은 한 줄로
+      const lg=!x.sec&&x.res&&x.res.length>18,rm=lg&&x.res.match(/^([\s\S]*?)\s*(?:→|＞|>)\s*([^→＞>]+)$/);
+      const rr=x.sec?'<span class="r">Secret Dice</span>':!x.res?"":lg?`<span class="r">${rm?`<small>${esc(rm[1])}</small> → <b>${esc(rm[2])}</b>`:`<small>${esc(x.res)}</small>`}</span>`:`<span class="r">${esc(x.res)}</span>`;
+      return `<div class="bdice${lg?" blong":""}${sel}${cut}"${dat}>${x.res||x.sec?'<b class="t">판정</b>':""}<span class="q">${esc([x.who,x.text].filter(Boolean).join(" · "))}</span>${rr}${tag}</div>`;}
     case "img":return `<figure class="bimg${sel}${cut}"${dat}><img src="${esc(x.u)}" style="aspect-ratio:${x.w}/${x.h};width:min(100%,calc(var(--ph)*.42*${x.w}/${x.h}))">${x.text?`<figcaption>${esc(x.text)}</figcaption>`:""}${tag}</figure>`;
     case "stat":{const m=x.text.match(/^\[\s*(.+?)\s*\]\s*([\s\S]+)$/);return `<div class="bstat${sel}${cut}"${dat}>${m?`<b>${esc(m[1])}</b><span>${esc(m[2])}</span>`:`<span>${esc(x.text)}</span>`}${tag}</div>`;}
     case "scend":return `<div class="bscend${sel}${cut}"${dat}>${edit?"― 장면 종료 ―":"◇"}${tag}</div>`;
