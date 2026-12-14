@@ -116,7 +116,7 @@ function blockHTML(x,edit){
       return `<div class="bdice${lg?" blong":""}${sel}${cut}"${dat}>${x.res||x.sec?'<b class="t">판정</b>':""}${bw}<span class="q">${esc(x.text||"")}</span>${rr}${tag}</div>`;}
     case "img":return `<figure class="bimg${sel}${cut}"${dat}><img src="${esc(x.u)}" style="aspect-ratio:${x.w}/${x.h};width:min(100%,calc(var(--ph)*.42*${x.w}/${x.h}))">${x.text?`<figcaption>${esc(x.text)}</figcaption>`:""}${tag}</figure>`;
     case "stat":{const m=x.text.match(/^\[\s*(.+?)\s*\]\s*([\s\S]+)$/);return `<div class="bstat${sel}${cut}"${dat}>${m?`<b>${esc(m[1])}</b><span>${esc(m[2])}</span>`:`<span>${esc(x.text)}</span>`}${tag}</div>`;}
-    case "scend":return `<div class="bscend${sel}${cut}"${dat}><span>장면 종료</span>${tag}</div>`;
+    case "scend":return `<div class="bscend${sel}${cut}"${dat}><span>${edit?"장면 종료":"◇"}</span>${tag}</div>`;
     case "note":return `<div class="bmemo"><b>${esc(x.n)}</b>${esc(x.d)}</div>`;
     case "line":
       if(x.ooc)return `<div class="bln ooc${x.same||x.cont?" same":""}${sel}${cut}"${dat}><span class="sp">${x.cont||x.same?"":esc(x.player)}</span><span class="tx">${tbox||esc(x.text).replace(/\n/g,"<br>")}</span>${tag}</div>`;

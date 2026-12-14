@@ -1689,3 +1689,6 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 .bscend{display:flex;align-items:center;gap:1em;margin:1.3em 0 1.5em;font:600 .72em/1.4 "Pretendard",sans-serif;letter-spacing:.24em;color:#8a8a8a;text-align:center}
 .bscend::before,.bscend::after{content:"";flex:1;border-top:1px solid #cfcfcf}
 .mode-edit .bscend{margin:.8em 0;font-size:11px}
+/* 완성본의 장면 종료는 ◇ 하나 (진하고 크게) · 책 고치기에선 선+글자 */
+.bpg .bscend{display:block;margin:1.2em 0 1.4em;font:400 1.25em/1 "Noto Sans KR",sans-serif;letter-spacing:0;color:#555}
+.bpg .bscend::before,.bpg .bscend::after{display:none}
