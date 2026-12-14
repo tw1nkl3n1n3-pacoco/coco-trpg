@@ -553,11 +553,14 @@ function splitAbs(id,a,z,k){
   select(ids[v.slice(0,a).trim()?1:0]||id,false);
   toast(k===NOTE?"상황 묘사로 떼어냈어요 · Ctrl+Z로 되돌리기":`'${spBy(k).name}' 대사로 떼어냈어요 · Ctrl+Z로 되돌리기`);
 }
+// 위 줄과 합치기 (리플레이북과 같은 규칙): 화면에 보이는 바로 위 줄이 같은 종류(대사↔대사, 상황 묘사↔상황 묘사, 잡담은 잡담끼리)일 때만, 띄어쓰기 하나 두고 이어 붙여요
+function mergeKind(b){if(!b||!b.x)return null;if(b.s===NOTE)return b.img||b.st?null:"note";if([SEC,DICE,HAND].includes(b.s))return null;return "line"+bkOf(b);}
+function mergeTarget(id){const e=S.byId.get(id);if(!e)return null;const k=mergeKind(e.b);if(!k)return null;const i=S.flat.indexOf(e);
+  for(let j=i-1;j>=0;j--){const p=S.flat[j];if(!visible(p))continue;return mergeKind(p.b)===k?p:null;}return null;}
 function mergePrev(id){
   const e=S.byId.get(id);if(!e)return;
-  const idx=S.flat.indexOf(e);if(idx<=0)return;
-  const p=S.flat[idx-1];
-  doOps([{ci:p.ci,op:{t:"set",id:p.b.id,f:{x:p.b.x+"\n"+e.b.x}}},{ci:e.ci,op:{t:"del",id}}],"위와 합치기");
+  const p=mergeTarget(id);if(!p){toast("바로 위 줄과 종류가 달라서 합칠 수 없어요 (대사는 대사끼리, 묘사는 묘사끼리)");return;}
+  doOps([{ci:p.ci,op:{t:"set",id:p.b.id,f:{x:(p.b.x||"").replace(/\s+$/,"")+" "+(e.b.x||"").replace(/^\s+/,"")}}},{ci:e.ci,op:{t:"del",id}}],"위와 합치기");
   renderAllRows(true);renderSideCounts();select(p.b.id);
 }
 function delBlock(id){

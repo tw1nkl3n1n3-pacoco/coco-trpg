@@ -317,7 +317,7 @@ function rowMenu(id,btn){
     if(!many)h+=it("edit",b.img?"✎ 이미지 설명 고치기":"✎ 고치기","Enter");
     if(k==="line")h+=it("who","👤 화자 바꾸기","1~9");else if(k!=="dice"&&!many)h+=it("who","👤 대사로 바꾸기","");
     {const gm=gmNoteDir(ids);if(gm)h+=it("gmn",gm==="note"?"⇄ 상황 묘사로 바꾸기":"⇄ GM 대사로 바꾸기","G");}
-    if(!many){h+=hr+it("note","＋ 아래에 상황 묘사","N")+it("dice","＋ 아래에 주사위","D")+it("hand","＋ 아래에 핸드아웃","H")+it("img","🖼 아래에 이미지","")+it("scend","― 아래에 장면 종료","")+it("sec","＋ 위에 단락","S");if(k==="line"||k==="note")h+=it("up","⤒ 위 줄과 합치기","M");
+    if(!many){h+=hr+it("note","＋ 아래에 상황 묘사","N")+it("dice","＋ 아래에 주사위","D")+it("hand","＋ 아래에 핸드아웃","H")+it("img","🖼 아래에 이미지","")+it("scend","― 아래에 장면 종료","")+it("sec","＋ 위에 단락","S");if(mergeTarget(id))h+=it("up","⤒ 위 줄과 합치기","M");
       if(swapNb(id,-1)||swapNb(id,1))h+=hr+(swapNb(id,-1)?it("swu","↑ 위로 올리기","Alt+↑"):"")+(swapNb(id,1)?it("swd","↓ 아래로 내리기","Alt+↓"):"");}
     // 스킬·이펙트 정보처럼 주사위 단락과 같은 상자로 묶기 (굴림 결과 없는 주사위 줄로 바꿔요)
     if(k==="line")h+=hr+it("box","▣ 상자로 묶기 (스킬·정보)","");else if(k==="dice"&&!b.r&&!b.o&&b.w)h+=hr+it("unbox","💬 상자 풀기 (대사로)","");
@@ -892,9 +892,7 @@ function bindSession(){
     if(!ev.target.closest("textarea")){if(ev.shiftKey&&S.sel)selRange(id);else if(!(S.selSet&&S.selSet.size>1&&getSelection&&!getSelection().isCollapsed))select(id,false);}
   };
   $("#log").onmousedown=ev=>{if(ev.shiftKey&&!ev.target.closest("textarea,input"))ev.preventDefault();};
-  // 더블클릭: 글 고치기 (버튼·입력칸 빼고)
-  $("#log").ondblclick=ev=>{const row=ev.target.closest(".row");if(!row||ev.target.closest("button,textarea,input,select")||row.classList.contains("editing"))return;
-    const sel=getSelection();if(sel)sel.removeAllRanges();closePop();editRow(row.dataset.id);};
+  // 더블클릭: 글 부분을 누르면 고치기
   $("#log").ondblclick=ev=>{const row=ev.target.closest(".row");if(row&&ev.target.closest(".tx")&&!ev.target.closest("textarea,.dform"))editRow(row.dataset.id);};
 }
 // 로그 페이지 단축키 (한글 입력 상태에서도 같은 자리 키로 돼요)
@@ -1074,7 +1072,7 @@ document.addEventListener("drop",ev=>{const r=ev.target.closest&&ev.target.close
   if(!S.canWrite||!r||!ev.dataTransfer.files.length)return;ev.preventDefault();logImgAdd(r.dataset.id,[...ev.dataTransfer.files]);});
 
 // 1분 안에 친 말은 순서를 바꿀 수 있어요 (코코포리아 로그가 거의 동시에 친 말 순서를 뒤바꿔 찍을 때) · 시간은 그대로, 자리만
-function swapNb(id,d){const e=S.byId.get(id);if(!e)return null;const i=S.flat.indexOf(e),n=S.flat[i+d];if(!n||n.b.t==null||e.b.t==null||Math.abs(n.b.t-e.b.t)>60)return null;return n;}
+function swapNb(id,d){const e=S.byId.get(id);if(!e)return null;const i=S.flat.indexOf(e);let n=null;for(let j=i+d;j>=0&&j<S.flat.length;j+=d){if(visible(S.flat[j])){n=S.flat[j];break;}}if(!n||n.b.t==null||e.b.t==null||Math.abs(n.b.t-e.b.t)>60)return null;return n;}
 function swapRow(id,d){if(!S.canWrite)return;const e=S.byId.get(id),n=swapNb(id,d);if(!e||!n){toast("1분 안에 친 바로 옆 줄과만 바꿀 수 있어요");return;}
   // 위로: 이웃 줄 앞 자리로 · 아래로: 이웃 줄 바로 뒤로 (조각이 달라도 이웃 줄이 있는 조각으로 옮겨요)
   let after;if(d<0){const arr=S.flat.filter(x=>x.ci===n.ci);const j=arr.indexOf(n);after=j>0?arr[j-1].b.id:null;}else after=n.b.id;

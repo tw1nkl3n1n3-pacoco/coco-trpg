@@ -424,8 +424,6 @@ document.addEventListener("keydown",e=>{
   if(!B.sel.size)return;
   if(k==="c"){e.preventDefault();bookSetBk(1,true);return;}
   if(k==="x"){e.preventDefault();bookSetBk(2,true);return;}
-  if(k==="b"&&B.sel.size===1){e.preventDefault();const x=B.flat.find(y=>B.sel.has(y.id));if(x)bookSetStart(x);return;}
-  if(k==="e"&&B.sel.size===1){e.preventDefault();const x=B.flat.find(y=>B.sel.has(y.id));if(x)bookSetEnd(x);return;}
   if(k==="g"&&B.sel.size&&B.ed){const xs=B.flat.filter(y=>B.sel.has(y.id));if(bookGmDir(xs)){e.preventDefault();bookGmToggle(xs);return;}}
   if(k==="m"&&B.sel.size===1&&B.ed){e.preventDefault();const x=B.flat.find(y=>B.sel.has(y.id));if(x)bookMergeUp(x);return;}
   if(k==="Enter"){e.preventDefault();bookEditAt(B.cur||B.anchor);return;}
