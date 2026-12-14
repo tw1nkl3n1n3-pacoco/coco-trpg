@@ -20,9 +20,12 @@ function parseCcfolia(text){
     return {sys:a.classList.contains("system"),ch:a.dataset.channel||"main",cn,sp:sp?sp.textContent.trim():"",c:col?col[1].trim():"",t,x,
       rc:rr?([...rr.classList].find(c=>c!=="roll-result")||""):null,rr:rr?rr.textContent.trim():null};
   }).filter(m=>m.t);
-  const use=msgs.filter(m=>m.ch!=="info");
+  // [정보] 탭(조사 결과·규칙 카드)은 회차 나누기에는 안 쓰고, 시간이 가장 가까운 회차에 '정보' 탭으로 넣어요
+  const use=msgs.filter(m=>m.ch!=="info"),info=msgs.filter(m=>m.ch==="info");
   const days=[];
   use.forEach(m=>{if(!days.length||m.t-days[days.length-1].at(-1).t>3*3600e3)days.push([]);days[days.length-1].push(m);});
+  if(days.length)info.forEach(m=>{if(!m.cn)m.cn="정보";let bi=0,bd=Infinity;days.forEach((d,i)=>{const a=d[0].t,b=d.at(-1).t,dist=m.t<a?a-m.t:m.t>b?m.t-b:0;if(dist<bd){bd=dist;bi=i;}});
+    const d=days[bi];let j=d.findIndex(x=>x.t>m.t);if(j<0)j=d.length;d.splice(j,0,m);});
   // PC 찾기: HP 말고도 침식률·로이스 같은 상태값을 2가지 이상 기록하는 캐릭터
   const st={},order=[];
   msgs.forEach(m=>{if(!m.sys)return;const g=m.x.match(/^\[\s*(.+?)\s*\]\s*(\S+)/);if(g){(st[g[1]]=st[g[1]]||new Set()).add(g[2]);if(!order.includes(g[1]))order.push(g[1]);}});
