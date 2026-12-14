@@ -285,11 +285,11 @@ const rulePH=()=>RULE_PH[themeOf(curScen())]||RULE_PH[""];
 const HSEC=/^(\s*[【\[]?(정보|비밀)[】\]]?\s*[:：]?\s*)/;
 function handLine(l){const m=l.match(HSEC);if(!m)return hl(l);const sec=m[2]==="비밀";
   return `<span class="hsecw${sec?" secret":""}" data-l="${sec?"비밀":"정보"}"><span class="mk">${esc(m[1])}</span></span>${hl(l.slice(m[1].length))}`;}
-function diceInner(b){
+function diceInner(b,noWho){
   const p=b.w?spBy(b.w):null;
   if(!p&&!b.r&&!b.o&&!b.x&&!b.sec)return '<span class="ph">🎲 주사위 — ✎를 눌러 입력</span>';
   const sk=skillCard(b.x);
-  return `<span class="dd">🎲</span>${b.a?`<b class="dw">${esc(b.a)}</b>`:p?`<b class="dw">${esc(p.ch||p.name)}</b>`:""}${sk?sk:b.x?`<span class="dl">${hl(b.x)}</span>`:""}${b.r?`<span class="dr">${hl(b.r)}</span>`:""}${b.sec?`<span class="dres secret">Secret Dice</span>`:""}${b.o&&OUT[b.o]?`<span class="dres ${b.o}">${outLabel(b.o)}</span>`:""}`;
+  return `<span class="dd">🎲</span>${noWho?"":b.a?`<b class="dw">${esc(b.a)}</b>`:p?`<b class="dw">${esc(p.ch||p.name)}</b>`:""}${sk?sk:b.x?`<span class="dl">${hl(b.x)}</span>`:""}${b.r?`<span class="dr">${hl(b.r)}</span>`:""}${b.sec?`<span class="dres secret">Secret Dice</span>`:""}${b.o&&OUT[b.o]?`<span class="dres ${b.o}">${outLabel(b.o)}</span>`:""}`;
 }
 // 줄 옆 ⋯ 메뉴: 그 줄에서 할 수 있는 일 + 단축키
 function rowMenu(id,btn){
@@ -339,9 +339,11 @@ function rowHTML(e,prev){
     <div class="body"><div class="hlab">📜 ${b.ti?`<b class="hti">${esc(b.ti)}</b>`:"핸드아웃"}</div><div class="tx">${b.x?`<span>${b.x.split("\n").map(l=>`<span class="ln">${handLine(l)}</span>`).join("<br>")}</span>`:'<span class="ph">핸드아웃 내용 · [정보] / [비밀]로 시작하는 줄은 라벨이 붙어요</span>'}</div></div>
     <div class="act">${cmBtn()}<button class="w more" data-act="more" title="고치기·화자·넣기·지우기… (단축키는 ?)">⋯</button></div></div>`;}
   if(e.b.s===DICE){const b=e.b,p=b.w?spBy(b.w):null;
-    return `<div class="row${bkOf(b)===2?" bk-cut":""} dice${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}" style="--c:${p?fixC(p.c):"#8a8178"}">
+    // 스킬 카드는 굴린 사람을 일반 대사처럼 상자 위에
+    const skw=p&&skillCard(b.x)?(()=>{const gm=isGM(p.k),q=pcSplit(p.name);return `<div class="who skwho${gm?" gm":""}">${gm&&!p.chr?gmTag:q.n?`<span class="pcn">${q.n}</span>`:""}${esc(q.name)}${(b.a||p.ch)?`<small>${esc(b.a||p.ch)}</small>`:""}</div>`;})():"";
+    return `<div class="row${bkOf(b)===2?" bk-cut":""} dice${skw?" skrow":""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}" style="--c:${p?fixC(p.c):"#8a8178"}">
     <button class="ts" data-act="seek" title="여기서 재생">${fmtLog(b.t)}</button>
-    <div class="body"><div class="tx">${diceInner(b)}</div></div>
+    <div class="body">${skw}<div class="tx">${diceInner(b,!!skw)}</div></div>
     <div class="act">${cmBtn()}<button class="w more" data-act="more" title="고치기·화자·넣기·지우기… (단축키는 ?)">⋯</button></div></div>`;}
   if(e.b.s===NOTE){const b=e.b;
     return `<div class="row${bkOf(b)===2?" bk-cut":""} note${b.st?" stat":""}${b.tab?" tabbed":""}${S.startId===b.id?" bstart":""}${S.endId===b.id?" bend":""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}">

@@ -1603,3 +1603,5 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 .row.dice .skc .skt+.skt{margin-top:-4px}
 .row.dice .skc .skd+.skd{border-top:0;padding-top:0}
 .row.dice .skc .skd{white-space:pre-line}
+.row.dice.skrow .skwho{display:flex;margin:0 0 3px -6px}.row.dice.skrow .skwho.gm{color:#5a3a1e}
+.row.dice.skrow .tx>.dd{display:none}
