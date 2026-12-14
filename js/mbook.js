@@ -13,7 +13,7 @@ function mbSource(key){
   if(key.startsWith("g-")){const c=campById(key.slice(2));if(!c)return null;const es=campEps(c);
     return {kind:"g",name:c.name,back:"#g-"+c.id,camp:c.id,units:es.map(e=>({t:"sc",id:e.id,on:true})),cover:(c.bookCv&&c.bookCv.u)||(campCover(c,es)||{}).u||"",sub:"캠페인"+(c.system?" · "+sysLabel(c.system):"")};}
   return null;}
-function mbInit(key){S.mbook={key,step:"pick",src:null,size:(()=>{try{return localStorage.getItem("trpg-booksize")||"a5";}catch(e){return "a5";}})(),opt:{cast:true,rev:true},cover:null,prog:"",err:""};}
+function mbInit(key){S.mbook={key,step:"pick",src:null,size:(()=>{try{const v=localStorage.getItem("trpg-booksize");return BOOK_SIZES[v]?v:"a5";}catch(e){return "a5";}})(),opt:{cast:true,rev:true},cover:null,prog:"",err:""};}
 function mbEnsure(){const M=S.mbook;if(M&&!M.src){M.src=mbSource(M.key);if(M.src){M.cover=M.src.cover;mbScens().forEach(sc=>watchRevs(sc.id));}}return M&&M.src;}
 // 고른 순서대로 펼친 목록: [{sc, unit, ep?}]
 function mbFlat(onlyOn){const M=S.mbook,out=[];(M.src?M.src.units:[]).forEach(u=>{if(onlyOn&&!u.on)return;

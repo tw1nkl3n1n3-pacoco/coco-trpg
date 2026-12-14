@@ -28,6 +28,7 @@ async function buildDayHTML(scen,day){
     const out=[];let i=0;
     while(i<bl.length){
       const b=bl[i];
+      if(b.s===NOTE&&b.img){out.push(`<figure><img src="${esc(b.img.u)}" style="max-width:100%">${b.x?`<figcaption>${esc(b.x)}</figcaption>`:""}</figure>`);i++;continue;}
       if(b.s===NOTE){out.push(b.st?`<p class="stat">📊 ${esc(b.x)}</p>`:`<p class="note">${xEm(b.x)}</p>`);i++;continue;}
       if(b.s===SEC){const l=secLv(b);out.push(l===1?`<h3 class="sec">${esc(b.x)}</h3>`:l===2?`<h4 class="sub">${esc(b.x)}</h4>`:`<h5 class="sub3">${esc(b.x)}</h5>`);i++;continue;}
       if(b.s===HAND){out.push(`<div class="hand"><div class="hlab">핸드아웃${b.ti?" · "+esc(b.ti):""}</div>${b.x.split("\n").map(l=>{const m=l.match(HSEC);return m?`<span class="hsec${m[2]==="비밀"?" secret":""}">${m[2]==="비밀"?"비밀":"정보"}</span>${xEm(l.slice(m[1].length))}`:xEm(l);}).join("<br>")}</div>`);i++;continue;}

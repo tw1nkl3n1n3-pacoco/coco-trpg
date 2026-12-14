@@ -568,6 +568,6 @@ function delBlock(id){
 }
 function setText(id,x){
   const e=S.byId.get(id);if(!e)return;x=x.replace(/\n{2,}/g,"\n").trim();
-  if(!x){delBlock(id);return;}
-  if(x===e.b.x)return;doOps([{ci:e.ci,op:{t:"set",id,f:{x}}}],"텍스트 수정");
+  if(!x&&!e.b.img){delBlock(id);return;}
+  if(x===(e.b.x||""))return;doOps([{ci:e.ci,op:{t:"set",id,f:{x}}}],"텍스트 수정");
 }

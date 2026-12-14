@@ -1,12 +1,12 @@
 // 코코 로그방 · 리플레이북 (#b-세션id): 로그를 책처럼 · 표지·등장인물·차례·본문·후기 · 책 고치기(본문/잡담/빼기)
 // (js/ 파일들은 한 덩어리처럼 이어서 읽어요 · 순서는 index.html)
 // 줄마다 bk 값으로 책에 어떻게 들어갈지 정해요: 0 본문 · 1 잡담(플레이어 이름으로 작게) · 2 빼기 (bkOf, log.js)
-const BOOK_SIZES={a5:{n:"A5",w:559,h:794,lab:"A5 (148×210)"},b6:{n:"B6",w:484,h:688,lab:"B6 (128×182)"},a6:{n:"A6",w:397,h:559,lab:"A6 문고 (105×148)"}};
+const BOOK_SIZES={b6:{n:"B6",w:484,h:688,lab:"B6 (128×182)"},a5:{n:"A5",w:559,h:794,lab:"A5 (148×210)"},b5:{n:"B5",w:687,h:971,lab:"B5 (182×257)"}};
 const BOOK_ACC={wa:"#b0101a",deco:"#8a2a12",dx:"#e0263d",plain:"#1c1c1b"};
 
 function bookCan(sc){return !!sc&&(S.canAdmin||isOpen(sc.id)&&!isExt(sc.id));}
 function bookOpen(scid){
-  S.book={scid,mode:"view",size:(()=>{try{return localStorage.getItem("trpg-booksize")||"a5";}catch(e){return "a5";}})(),parts:null,sel:new Set(),anchor:null,editing:null,err:""};
+  S.book={scid,mode:"view",size:(()=>{try{const v=localStorage.getItem("trpg-booksize");return BOOK_SIZES[v]?v:"a5";}catch(e){return "a5";}})(),parts:null,sel:new Set(),anchor:null,editing:null,err:""};
   render();bookLoad();
 }
 // 세션의 모든 회차·부 로그를 순서대로 불러와요
@@ -64,7 +64,9 @@ function bookBlocks(sc,edit){
     const en=endIdOf(its.map(e=>e.b));
     its.forEach(e=>{const b=e.b,bk=bkOf(b);if(st&&b.id===st&&edit)out.push({k:"start",sid:P.sid,day});
       if(bk===2&&!edit)return;const base={id:b.id,ci:e.ci,sid:e.sid,bk,day};
+      if(sceneEndTx(b)&&!b.st&&bk!==1&&(b.s===NOTE||(bookSp(sc,b.s)||{}).k===gk)){out.push({...base,k:"scend"});return;}
       if(b.s===SEC){if(secLv(b)<=1)out.push({...base,k:"chap",label:"CHAPTER "+(++n),title:b.x||"단락"});else out.push({...base,k:"scene",text:b.x||"",lv:secLv(b)});return;}
+      if(b.s===NOTE&&b.img){out.push({...base,k:"img",u:b.img.u,w:b.img.w||4,h:b.img.h||3,text:b.x||""});return;}
       if(b.s===NOTE){if(!b.x)return;out.push({...base,k:"nar",text:qfix(b.x)});out.push(...(edit?[]:noteFor(b.x)));return;}
       if(b.s===HAND){out.push({...base,k:"hand",title:b.ti||"핸드아웃",text:b.x||""});return;}
       if(b.s===DICE){const p=b.w?bookSp(sc,b.w):null;out.push({...base,k:"dice",who:b.a||(p?(p.ch||pcSplit(p.name).name):""),text:b.x||"",res:b.r||"",sec:!!b.sec});return;}
@@ -104,6 +106,8 @@ function blockHTML(x,edit){
     case "dice":{const sk=!x.res&&!x.sec&&typeof skillCard==="function"?skillCard(x.text):"";/* 굴림 없는 상자(스킬·정보)는 '판정' 라벨 없이 · 스킬 선언은 카드로 */
       if(sk)return `<div class="bdice bsk${sel}${cut}"${dat}>${x.who?`<b class="w">${esc(x.who)}</b>`:""}${sk}${tag}</div>`;
       return `<div class="bdice${sel}${cut}"${dat}>${x.res||x.sec?'<b class="t">판정</b>':""}<span>${esc([x.who,x.text].filter(Boolean).join(" · "))}</span>${x.sec?'<span class="r">Secret Dice</span>':x.res?`<span class="r">${esc(x.res)}</span>`:""}${tag}</div>`;}
+    case "img":return `<figure class="bimg${sel}${cut}"${dat}><img src="${esc(x.u)}" style="aspect-ratio:${x.w}/${x.h};width:min(100%,calc(var(--ph)*.42*${x.w}/${x.h}))">${x.text?`<figcaption>${esc(x.text)}</figcaption>`:""}${tag}</figure>`;
+    case "scend":return `<div class="bscend${sel}${cut}"${dat}>${edit?"― 장면 종료 ―":"◇"}${tag}</div>`;
     case "note":return `<div class="bmemo"><b>${esc(x.n)}</b>${esc(x.d)}</div>`;
     case "line":
       if(x.ooc)return `<div class="bln ooc${x.same||x.cont?" same":""}${sel}${cut}"${dat}><span class="sp">${x.cont||x.same?"":esc(x.player)}</span><span class="tx">${tbox||esc(x.text).replace(/\n/g,"<br>")}</span>${tag}</div>`;

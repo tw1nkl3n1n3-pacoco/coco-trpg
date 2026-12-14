@@ -2318,3 +2318,9 @@ body[data-theme=nf] #log .row.dice .skc .lv{color:#888}
 body[data-theme=nf] #log .row.sec.l2 .tx{border-left-color:#e50914;color:#141414}
 body[data-theme=nf] #log .row.sec.l3 .tx{border-bottom-color:#dedede;color:#333}
 body[data-theme=nf] #log .row.dice .dr .drd{color:#9a9a9a}
+/* 짭플릭스: 상황 묘사는 연회색 바탕 + 진한 세로줄 (흐린 잡담과 구분) */
+body[data-theme=nf] #log:not(.tai) .row.note:not(.stat) .tx{border-left:3px solid #222!important;background:#f2f2f2;color:#1f1f1f!important;padding:7px 14px!important;font-size:14.5px}
+body[data-theme=nf] #log:not(.tai) .row.note:not(.stat):has(+.row.note:not(.stat)) .tx{padding-bottom:3px!important}
+body[data-theme=nf] #log:not(.tai) .row.note:not(.stat)+.row.note:not(.stat) .tx{padding-top:3px!important;margin-top:-2px}
+body[data-theme=nf] #log:not(.tai) .row.note:not(.stat)+.row.note:not(.stat){margin-top:0!important;padding-top:0!important}
+body[data-theme=nf] #log .row.scend .tx{color:#8a8a8a!important}

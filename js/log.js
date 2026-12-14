@@ -255,6 +255,13 @@ function hl0(text){text=qfix(text);
   return h;
 }
 const NOTE="__note",DICE="__dice",HAND="__hand",SEC="__sec";
+// 장면 종료: "-장면 종료-" · "【장면 끝】" 같은 짧은 줄 (상황 묘사 또는 GM 줄 · 잡담 채널 제외) → 로그는 얇은 구분선, 책은 ◇
+const SCEND=/^[\s\-–—―─=~*·•◆◇【\[(（〈<「『]*장면\s*(?:종료|끝|마침|엔드|end)[\s\-–—―─=~*·•◆◇】\])）〉>」』.!。]*$/i;
+function sceneEndTx(b){return !!(b&&b.x&&!b.img&&b.x.length<=24&&![SEC,DICE,HAND].includes(b.s)&&!(b.tab&&CHAT_TAB.test(b.tab))&&SCEND.test(b.x.trim()));}
+function isSceneEnd(b){if(!sceneEndTx(b))return false;if(b.s===NOTE)return true;const s=spBy(b.s);return !!(s&&isGM(s.k));}
+function addSceneEnd(afterId){if(!S.canWrite)return;const e=S.byId.get(afterId);if(!e)return;
+  const nb={id:rid(),s:NOTE,t:e.b.t,x:"장면 종료",...(e.b.tab&&!CHAT_TAB.test(e.b.tab)?{tab:e.b.tab}:{})};
+  doOps([{ci:e.ci,op:{t:"ins",after:e.b.id,b:nb}}],"장면 종료 넣기");renderAllRows(true);select(nb.id,false);}
 // 리플레이북 표시: bk 0=본문 1=잡담 2=빼기 · 코코포리아 잡담 채널은 따로 안 고르면 잡담
 const CHAT_TAB=/잡담|雑談|chat|other/i;
 // 본세션 시작 줄: 직접 고른 줄(bstart) · 없으면 코코포리아처럼 0:00 앞 줄이 있을 때 0:00 첫 줄 · 그것도 없으면 처음부터
@@ -305,9 +312,9 @@ function rowMenu(id,btn){
   let h=many?`<div class="tip" style="padding:2px 10px 4px">${ids.length}줄 고름</div>`:"";
   if(k==="sec")h+=it("edit","✎ 이름 고치기","Enter")+hr+[1,2,3].map(l=>it("lv"+l,["대","중","하"][l-1]+"단락","",secLv(b)===l)).join("")+`<div class="tip" style="padding:0 10px 4px">고른 채로 <kbd>S</kbd>를 누르면 대→중→하</div>`+hr+it("del","🗑 지우기","Del");
   else{
-    if(!many)h+=it("edit","✎ 고치기","Enter");
+    if(!many)h+=it("edit",b.img?"✎ 이미지 설명 고치기":"✎ 고치기","Enter");
     if(k==="line")h+=it("who","👤 화자 바꾸기","1~9");else if(k!=="dice"&&!many)h+=it("who","👤 대사로 바꾸기","");
-    if(!many){h+=hr+it("note","＋ 아래에 상황 묘사","N")+it("dice","＋ 아래에 주사위","D")+it("hand","＋ 아래에 핸드아웃","H")+it("sec","＋ 위에 단락","S");if(k==="line"||k==="note")h+=it("up","⤒ 위 줄과 합치기","M");}
+    if(!many){h+=hr+it("note","＋ 아래에 상황 묘사","N")+it("dice","＋ 아래에 주사위","D")+it("hand","＋ 아래에 핸드아웃","H")+it("img","🖼 아래에 이미지","")+it("scend","― 아래에 장면 종료","")+it("sec","＋ 위에 단락","S");if(k==="line"||k==="note")h+=it("up","⤒ 위 줄과 합치기","M");}
     // 스킬·이펙트 정보처럼 주사위 단락과 같은 상자로 묶기 (굴림 결과 없는 주사위 줄로 바꿔요)
     if(k==="line")h+=hr+it("box","▣ 상자로 묶기 (스킬·정보)","");else if(k==="dice"&&!b.r&&!b.o&&b.w)h+=hr+it("unbox","💬 상자 풀기 (대사로)","");
     h+=hr+(k==="line"?it("ooc","잡담 (책에 작게)","C",bk===1):"")+it("cut","빼기 (책에서 빼기)","X",bk===2);
@@ -315,7 +322,7 @@ function rowMenu(id,btn){
     h+=hr+it("del","🗑 지우기","Del");
   }
   popAt(btn,`<div class="rmenu">${h}</div>`,p=>{p.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{const a=x.dataset.m;closePop();
-    if(a==="edit")editRow(id);else if(a==="who")whoMenu(btn,id);else if(a==="note")addNote(id);else if(a==="dice")addDice(id);else if(a==="hand")addHand(id);
+    if(a==="edit")editRow(id);else if(a==="who")whoMenu(btn,id);else if(a==="note")addNote(id);else if(a==="dice")addDice(id);else if(a==="hand")addHand(id);else if(a==="scend")addSceneEnd(id);else if(a==="img")logImgPick(id);
     else if(a==="sec"){select(id,false);addSec(1);}else if(a==="up")mergePrev(id);else if(a==="ooc")bkToggle(ids,1);else if(a==="cut")bkToggle(ids,2);
     else if(a==="box"||a==="unbox")boxToggle(ids,a==="box");else if(a==="start")setStart(id);else if(a==="end")setEnd(id);else if(a==="del")delMany(ids);
     else if(/^lv\d$/.test(a)){const l=+a[2];if(secLv(b)!==l){doOps([{ci:e.ci,op:{t:"set",id,f:{lv:l}}}],"단락 단계 바꾸기");updateRow(id);renderSide();loadSecs(true);}}});});
@@ -352,6 +359,16 @@ function rowHTML(e,prev){
     return `<div class="row${bkOf(b)===2?" bk-cut":""} dice${skw?" skrow":""}${skw&&skw!==" "?" first":""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}" style="--c:${p?fixC(p.c):"#8a8178"}">
     <button class="ts" data-act="seek" title="여기서 재생">${fmtLog(b.t)}</button>
     <div class="body">${skw}<div class="tx">${diceInner(b,!!skw,chat)}</div></div>
+    <div class="act">${cmBtn()}<button class="w more" data-act="more" title="고치기·화자·넣기·지우기… (단축키는 ?)">⋯</button></div></div>`;}
+  if(isSceneEnd(e.b)&&!e.b.st){const b=e.b;
+    return `<div class="row scend${bkOf(b)===2?" bk-cut":""}${S.startMk===b.id?" bstart":""}${S.endId===b.id?" bend":""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}">
+    <button class="ts" data-act="seek" title="여기서 재생">${fmtLog(b.t)}</button>
+    <div class="body"><div class="tx"><span class="ln">장면 종료</span></div></div>
+    <div class="act">${cmBtn()}<button class="w more" data-act="more" title="고치기·화자·넣기·지우기… (단축키는 ?)">⋯</button></div></div>`;}
+  if(e.b.s===NOTE&&e.b.img){const b=e.b,m=b.img;
+    return `<div class="row limgrow${bkOf(b)===2?" bk-cut":""}${b.tab?" tabbed":""}${S.startMk===b.id?" bstart":""}${S.endId===b.id?" bend":""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}">
+    <button class="ts" data-act="seek" title="여기서 재생">${fmtLog(b.t)}</button>
+    <div class="body"><figure class="limg"><a href="${esc(m.o||m.u)}" target="_blank" rel="noopener" title="원본 크게 보기"><img src="${esc(m.u)}" loading="lazy" alt="${esc(b.x||"")}"${m.w&&m.h?` width="${m.w}" height="${m.h}"`:""}></a></figure><div class="tx">${b.x?`<span class="ln">${hl(b.x)}</span>`:'<span class="ph">이미지 설명 (⋯ → 고치기)</span>'}</div></div>
     <div class="act">${cmBtn()}<button class="w more" data-act="more" title="고치기·화자·넣기·지우기… (단축키는 ?)">⋯</button></div></div>`;}
   if(e.b.s===NOTE){const b=e.b;
     return `<div class="row${bkOf(b)===2?" bk-cut":""} note${b.st?" stat":""}${b.tab?" tabbed":""}${S.startMk===b.id?" bstart":""}${S.endId===b.id?" bend":""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}">
@@ -543,7 +560,7 @@ function editRow(id){
   const hlab=isHand&&r.querySelector(".hlab");
   if(hlab)hlab.innerHTML=`<input type="text" class="htin" placeholder="핸드아웃 제목 (예: 열차 탑승권)" value="${esc(e.b.ti||"")}">`;
   const hti=hlab&&hlab.querySelector("input");
-  tx.innerHTML=`<textarea placeholder="${isSec?rulePH().sec[secLv(e.b)-1]:isNote?"예: 아래층에서 소음이 들린다":isHand?"핸드아웃 내용":""}">${esc(e.b.x)}</textarea><div class="edhint">${isNote||isHand?"Enter 저장 · Shift+Enter 줄바꿈 · Esc 취소":"Enter 저장 · Shift+Enter 줄바꿈 · Esc 취소 · 글자를 드래그하면 그 부분만 다른 사람 대사로 떼어내요 · **글자**로 감싸면 굵게"}</div>`;
+  tx.innerHTML=`<textarea placeholder="${isSec?rulePH().sec[secLv(e.b)-1]:e.b.img?"이미지 설명 (비워도 돼요)":isNote?"예: 아래층에서 소음이 들린다":isHand?"핸드아웃 내용":""}">${esc(e.b.x)}</textarea><div class="edhint">${isNote||isHand?"Enter 저장 · Shift+Enter 줄바꿈 · Esc 취소":"Enter 저장 · Shift+Enter 줄바꿈 · Esc 취소 · 글자를 드래그하면 그 부분만 다른 사람 대사로 떼어내요 · **글자**로 감싸면 굵게"}</div>`;
   const ta=tx.querySelector("textarea");ta.style.height=Math.max(isNote?44:60,ta.scrollHeight+4)+"px";ta.focus();
   let done=false;
   const finish=save=>{if(done)return;done=true;
@@ -552,7 +569,7 @@ function editRow(id){
       if(x!==e.b.x||ti!==(e.b.ti||""))doOps([{ci:e.ci,op:{t:"set",id,f:{x,ti}}}],"핸드아웃 수정");
       loadSecs(true);renderSide();}
     else if(save){setText(id,isSec?ta.value.replace(/\n/g," "):ta.value);if(isSec)loadSecs(true);}
-    else if((isNote||isHand)&&!e.b.x&&!e.b.ti){const x=S.byId.get(id);if(x){S.undo.pop();doOps([{ci:x.ci,op:{t:"del",id}}],null);renderAllRows(true);}return;}
+    else if((isNote||isHand)&&!e.b.x&&!e.b.ti&&!e.b.img){const x=S.byId.get(id);if(x){S.undo.pop();doOps([{ci:x.ci,op:{t:"del",id}}],null);renderAllRows(true);}return;}
     if(S.byId.has(id)){updateRow(id);select(id,false);}};
   // 어디서든 Enter 저장 · Shift+Enter 줄바꿈 · Esc 취소
   ta.onkeydown=ev=>{if(ev.key==="Escape"){ev.preventDefault();finish(false);}if(ev.key==="Enter"&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();finish(true);}ev.stopPropagation();};
@@ -1021,3 +1038,30 @@ function diceRes(b){const parts=String(b.r).split(/\s*→\s*/);
   if(parts.length<2)return `<span class="dr"><b class="drt">${hl(b.r)}</b></span>`;
   const det=parts[0],tot=parts[1],ext=parts.slice(2).join(" → ");
   return `<span class="dr${det.length>24?" drl":""}">${det!==tot?`<span class="drd">${esc(det)}</span>`:""}<b class="drt">${esc(tot)}</b>${ext&&!(b.o&&OUT[b.o])?`<span class="drx">${esc(ext)}</span>`:""}</span>`;}
+
+// 로그에 이미지: ⋯ → 아래에 이미지 · 줄을 고른 채로 붙여넣기(Ctrl+V) · 줄 위로 파일 끌어다 놓기
+// 상황 묘사 줄에 img를 달아요 (x는 설명) · 파일은 후기 사진과 같은 저장소(img/시나리오/내 칸)에, 큰 사진은 1600px JPG로 줄여요
+function logImgPick(afterId){if(!S.canWrite)return;const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=true;
+  i.onchange=()=>logImgAdd(afterId,[...i.files]);i.click();}
+async function logImgShrink(f){const gif=/gif/i.test(f.type||"");const img=await galImg(f);const w0=img.naturalWidth,h0=img.naturalHeight;
+  if(gif||(Math.max(w0,h0)<=1600&&f.size<=900*1024&&/png|jpe?g|webp/i.test(f.type||""))){URL.revokeObjectURL(img.src);return {blob:f,w:w0,h:h0,type:f.type||"image/jpeg"};}
+  const r=Math.min(1,1600/Math.max(w0,h0)),w=Math.round(w0*r),h=Math.round(h0*r);const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);URL.revokeObjectURL(img.src);
+  const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.86));return {blob,w,h,type:"image/jpeg"};}
+async function logImgAdd(afterId,files){if(!S.canWrite||!S.storage)return;files=(files||[]).filter(f=>/^image\//.test(f.type||"")&&!/svg/i.test(f.type));if(!files.length){toast("이미지 파일만 넣을 수 있어요");return;}
+  const sc=curScen(),uid=myUid();if(!sc||!uid){toast("이미지를 올리려면 다시 로그인해 주세요");return;}
+  let prev=afterId;
+  for(const f of files){toast("이미지 올리는 중…");
+    try{const {blob,w,h,type}=await logImgShrink(f);if(blob.size>=4*1024*1024){toast("4MB가 넘는 이미지(움짤)는 넣을 수 없어요");continue;}
+      const id=rid(),ext=type==="image/gif"?"gif":type==="image/png"?"png":type==="image/webp"?"webp":"jpg",ref=S.storage.ref(`img/${sc.id}/${uid}/log_${S.sid}_${id}.${ext}`);
+      await ref.put(blob,{contentType:type,cacheControl:"public,max-age=31536000"});const u=await ref.getDownloadURL();
+      const e=S.byId.get(prev);if(!e)break;const nb={id,s:NOTE,t:e.b.t,x:"",img:{u,p:ref.fullPath,w,h},...(e.b.tab&&!CHAT_TAB.test(e.b.tab)?{tab:e.b.tab}:{})};
+      doOps([{ci:e.ci,op:{t:"ins",after:e.b.id,b:nb}}],"이미지 넣기");prev=id;renderAllRows(true);select(id,false);toast("이미지를 넣었어요 · ⋯에서 설명을 달 수 있어요");}
+    catch(err){toast("이미지를 올리지 못했어요: "+(err.code||err.message||err));}}}
+document.addEventListener("paste",ev=>{if(!S.canWrite||!document.querySelector("#log"))return;const t=ev.target;if(t&&(t.tagName==="TEXTAREA"||t.tagName==="INPUT"||t.isContentEditable))return;
+  const fs=[...(ev.clipboardData&&ev.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));if(!fs.length)return;
+  const ids=selIds();if(!ids.length){toast("이미지를 넣을 줄을 먼저 하나 골라 주세요");return;}ev.preventDefault();logImgAdd(ids[ids.length-1],fs);});
+document.addEventListener("dragover",ev=>{if(!S.canWrite)return;const r=ev.target.closest&&ev.target.closest("#log>.row");if(!r||![...(ev.dataTransfer.types||[])].includes("Files"))return;ev.preventDefault();
+  document.querySelectorAll("#log>.row.imgdrop").forEach(x=>x!==r&&x.classList.remove("imgdrop"));r.classList.add("imgdrop");});
+document.addEventListener("dragleave",ev=>{const r=ev.target.closest&&ev.target.closest("#log>.row");if(r&&!r.contains(ev.relatedTarget))r.classList.remove("imgdrop");});
+document.addEventListener("drop",ev=>{const r=ev.target.closest&&ev.target.closest("#log>.row");document.querySelectorAll("#log>.row.imgdrop").forEach(x=>x.classList.remove("imgdrop"));
+  if(!S.canWrite||!r||!ev.dataTransfer.files.length)return;ev.preventDefault();logImgAdd(r.dataset.id,[...ev.dataTransfer.files]);});
