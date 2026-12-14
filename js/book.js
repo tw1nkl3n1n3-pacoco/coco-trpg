@@ -102,7 +102,7 @@ function blockHTML(x,edit,ed){
   const B=S.book,on=edit||ed,sel=on&&B&&B.sel&&B.sel.has(x.id)?" sel":"",cut=x.bk===2?" cut":"",dat=on&&x.id?` data-bid="${esc(x.id)}"`:"";
   const tag=edit||(ed&&B&&B.show)?(x.bk===1?'<span class="btag ooc">잡담</span>':x.bk===2?'<span class="btag cut">빼기</span>':""):"";
   const editing=on&&B&&B.editing===x.id&&!x.cont;
-  const tbox=editing?`<textarea class="bked" id="bked">${esc(x.full!=null?x.full:x.text)}</textarea><div class="bkhint">Enter 저장 · Shift+Enter 줄바꿈 · Esc 취소 · 로그에도 그대로 반영돼요</div>`:null;
+  const tbox=editing?`<textarea class="bked" id="bked">${esc(x.full!=null?x.full:x.text)}</textarea><div class="bkhint">Enter 저장 · Shift+Enter 줄바꿈 · <b>Ctrl+Enter 커서 자리에서 대사 나누기</b> · Esc 취소 · 로그에도 그대로 반영돼요</div>`:null;
   switch(x.k){
     case "chap":return `<div class="bchap"${ed&&x.id?` data-bhead="${esc(x.id)}"`:""}><small>${esc(x.label)}</small><b>${esc(x.title)}</b></div>`;
     case "day":return edit?`<div class="bday">${esc(x.text)} 회차</div>`:"";
@@ -208,7 +208,7 @@ function bookHTML(){
     ${bookCan(sc)?`<label class="bkshow" title="뺀 줄을 흐리게 보여 주고, 본세션 시작·끝 표시도 보여요 · 눌러서 다시 넣을 수 있어요"><input type="checkbox" id="bkshow"${B.show?" checked":""}> 뺀 줄·표시 보기</label>${BOOK_ZB?`<label class="bkshow" title="말하는 사람이 바뀔 때마다 회색 띠를 번갈아 깔아요"><input type="checkbox" id="bkzb"${B.zebra?" checked":""}> 줄무늬</label>`:""}<button class="ghost" id="bkinfobtn">📝 소개·설명</button>`:""}
     <select id="bksize">${Object.entries(BOOK_SIZES).map(([k,v])=>`<option value="${k}"${k===B.size?" selected":""}>${v.lab}</option>`).join("")}</select>
     <span class="sp"></span><span class="cnt" id="bkcnt"></span><button class="pri" id="bkprint">PDF로 저장 · 인쇄</button></div>
-    ${bookCan(sc)?`<div class="bktip">줄을 눌러 고르면 고치기·잡담·빼기를 할 수 있어요 · 더블클릭 고치기 · <kbd>C</kbd> 잡담 <kbd>X</kbd> 빼기 <kbd>M</kbd> 위 대사와 합치기 · <kbd>Shift</kbd>+클릭 여러 줄 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 · 단락 제목을 누르면 단락 통째로 빼기</div>`:""}`;
+    ${bookCan(sc)?`<div class="bktip">줄을 눌러 고르면 고치기·잡담·빼기를 할 수 있어요 · 더블클릭 고치기 · <kbd>C</kbd> 잡담 <kbd>X</kbd> 빼기 <kbd>M</kbd> 위 대사와 합치기 · 고치는 중 <kbd>Ctrl</kbd>+<kbd>Enter</kbd> 대사 나누기 · <kbd>Shift</kbd>+클릭 여러 줄 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 · 단락 제목을 누르면 단락 통째로 빼기</div>`:""}`;
   if(B.err)return `<div class="bookwrap" style="--acc:${acc}">${bar}<div class="notice">${esc(B.err)}</div></div>`;
   if(!B.parts)return `<div class="bookwrap" style="--acc:${acc}">${bar}${loaderHTML()}</div>`;
   if(!B.parts.length)return `<div class="bookwrap" style="--acc:${acc}">${bar}<div class="notice">이 세션에는 아직 로그가 없어요.</div></div>`;
@@ -495,6 +495,13 @@ function bindBookPages(sc){
     if(!ta){cancel();return;}
     ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);const fit=()=>{ta.style.height="auto";ta.style.height=ta.scrollHeight+"px";};fit();ta.oninput=fit;
     ta.onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Escape"){ev.preventDefault();cancel();}
+      else if(ev.key==="Enter"&&(ev.ctrlKey||ev.metaKey)&&!ev.isComposing){ev.preventDefault();
+        // 대사 나누기: 커서 앞은 이 줄, 뒤는 같은 화자의 새 줄로 (고친 글도 같이 저장)
+        const v=ta.value,pos=ta.selectionStart,a=v.slice(0,pos).replace(/\s+$/,""),b=v.slice(pos).replace(/^\s+/,"").replace(/\s+$/,"");
+        if(!a||!b){toast("나눌 자리에 커서를 두고 눌러 주세요 (앞뒤에 글자가 있어야 해요)");return;}
+        const raw=bookRaw(x.sid,x.ci,x.id);if(!raw)return;const nb={...clone(raw),id:rid(),x:b};
+        B.editing=null;done();B.sel=new Set([nb.id]);B.anchor=B.cur=nb.id;
+        bookOps([{sid:x.sid,ci:x.ci,op:{t:"set",id:x.id,f:{x:a}}},{sid:x.sid,ci:x.ci,op:{t:"ins",after:x.id,b:nb}}]);return;}
       else if(ev.key==="Enter"&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();const v=ta.value.replace(/\s+$/,"");
         if(v===x.text||!v){cancel();return;}B.editing=null;done();bookSet([{sid:x.sid,ci:x.ci,id:x.id,f:{x:v}}]);}};
     ta.onblur=()=>{setTimeout(()=>{if(B.editing===x.id&&document.activeElement!==ta)cancel();},150);};};
