@@ -1574,3 +1574,9 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
   .rv-body.rich figure.pf.two .pr{flex-direction:column!important;align-items:stretch;gap:6px}
   .rv-body.rich figure.pf.two .pr img.pic{flex:none!important;width:100%!important;height:auto!important}
 }
+/* 스킬·이펙트 카드 (상자로 묶은 줄 · 리플레이북) */
+.skc{display:block;flex-basis:100%;background:#fff;border:1px solid #e6e1d6;border-left:3px solid var(--c,#8a8178);border-radius:6px;margin:2px 0 4px;overflow:hidden}
+.skc .skh{display:flex;align-items:baseline;gap:8px;padding:8px 12px 5px}.skc .skh b{font-weight:700;font-size:1.02em;color:#1c1c1c}.skc .lv{font-size:.82em;color:#8a857c}
+.skc .skt{display:flex;flex-wrap:wrap;gap:4px;padding:0 12px 8px}.skc .skt i{font-style:normal;font-size:.8em;background:#f1efea;color:#5c5852;border-radius:3px;padding:1px 7px}
+.skc .skd{display:block;border-top:1px solid #eeece6;padding:7px 12px 9px;font-size:.93em;color:#3a3833;line-height:1.65}
+.bdice.bsk{display:block}.bdice.bsk>.w{display:block;font-size:.85em;margin-bottom:3px}
