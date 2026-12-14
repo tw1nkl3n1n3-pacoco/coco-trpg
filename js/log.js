@@ -89,7 +89,9 @@ function render(){try{bkAuto();}catch(e){}
   if(S.mbook){app.innerHTML=mbHTML();bindMbook();return;}
   if(S.year!=null&&!S.sid&&!S.cid){app.innerHTML=yearHTML(S.year);bindYear();return;}
   if(S.book){const ae=document.activeElement;if(S.book.mode==="edit"&&ae&&ae.closest&&ae.closest("#bksheet")&&$("#bksheet"))return;
-    app.innerHTML=bookHTML();bindBook();return;}
+    // 다른 데이터가 바뀌어 다시 그릴 때: 책 화면 틀이 그대로면 쪽은 건드리지 않아요 (스크롤이 맨 위로 튀거나 고치던 줄이 날아가지 않게)
+    const h=bookHTML();if(S.book.ed&&S.book._h===h&&$("#bkpages")&&app.querySelector(".bookwrap")){if(!S.book.editing)setTimeout(bookRender,0);return;}
+    S.book._h=h;app.innerHTML=h;bindBook();return;}
   if(S.revPage){app.innerHTML=revPageHTML();return;}
   if(S.postPage){app.innerHTML=postPageHTML();bindPostPage();return;}
   if(S.up&&!S.sid&&!S.cid){app.innerHTML=upHTML();bindUp();return;}

@@ -1692,3 +1692,29 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 /* 완성본의 장면 종료는 ◇ 하나 (진하고 크게) · 책 고치기에선 선+글자 */
 .bpg .bscend{display:block;margin:1.2em 0 1.4em;font:400 1.25em/1 "Noto Sans KR",sans-serif;letter-spacing:0;color:#555}
 .bpg .bscend::before,.bpg .bscend::after{display:none}
+/* 완성본에서 바로 고치기 */
+.bkpages{position:relative}
+.bkpages .bpg{content-visibility:auto;contain-intrinsic-size:var(--pw) var(--ph)}
+.bkpages.ed [data-bid]{cursor:pointer;border-radius:2px}
+.bkpages.ed [data-bid]:hover{background:rgba(0,0,0,.035);box-shadow:0 0 0 2px rgba(0,0,0,.035)}
+.bkpages.ed [data-bid].sel{background:#fdebd9;box-shadow:0 0 0 2px #fdebd9}
+.bkpages.ed [data-bhead]{cursor:pointer}
+.bkpages.ed [data-bhead]:hover{opacity:.75}
+.bkpages .cut{opacity:.35;text-decoration:line-through;text-decoration-color:rgba(0,0,0,.3)}
+.bkpages .btag{position:static;margin-left:.5em;font:600 .7em/1 "Pretendard";padding:.15em .4em;border-radius:3px;vertical-align:.15em}
+.bkpages .btag.ooc{background:#e9eefc;color:#3a55a8}.bkpages .btag.cut{background:#fbe1e1;color:#b33}
+.bpg.editing,.bpg.editing .bbody{overflow:visible!important;z-index:5}
+.bkpages .bked{display:block;width:100%;box-sizing:border-box;font:inherit;line-height:1.6;padding:.3em .4em;border:1px solid #e8b893;border-radius:3px;background:#fffdf5;resize:none}
+.bkpages .bkhint{font:11px "Pretendard",sans-serif;color:#999;margin-top:2px}
+.bkpages .bselpop{position:absolute;z-index:20}
+.bkshow{display:inline-flex;align-items:center;gap:4px;font-size:13px;cursor:pointer;white-space:nowrap}
+.bktip{font:12px/1.6 "Pretendard",sans-serif;color:#777;margin:-4px 0 12px;text-align:center}
+.bktip kbd{font-size:10.5px}
+.bkinfopop{max-width:720px;margin:0 auto 18px;background:#fff;border:1px solid #e3e3e3;border-radius:8px;padding:12px 18px 16px}
+.bkinfopop[hidden]{display:none}
+.bkpages .bstartmk{margin:.6em 0;font-size:.72em}
+@media print{.bkpages .bpg{content-visibility:visible}.bktip,.bkinfopop,.bselpop{display:none!important}.bkpages [data-bid].sel{background:none;box-shadow:none}}
+.bkpages .bselpop{right:auto}
+#bkpages{overflow-anchor:none}
+.bkpages [data-bid]{position:relative}
+.bkpages [data-bid]>.btag{position:absolute;right:-.2em;top:.2em;margin:0;z-index:1}
