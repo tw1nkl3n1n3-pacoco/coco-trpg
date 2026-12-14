@@ -1750,3 +1750,8 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 .bpg .bln:not(.ooc) .tx{font-family:"Pretendard","Noto Sans KR",sans-serif;font-size:1.3em}
 .bpg .bln:not(.ooc) .tx .bq{font-family:"Noto Serif CJK KR","Noto Serif KR","Nanum Myeongjo",serif;font-size:calc(1.38em / 1.3)}
 .bpg .bln:not(.ooc) .tx .ba{font-size:calc(1.2em / 1.3)}
+/* 리플레이북 잡담: 이름 뒤 글칸에 맞춰 들여쓰기 (이어지는 줄·줄바꿈도 같은 자리에서) · 같은 사람이 이어 말하면 이름은 자리만 차지 */
+.bpg .bln.ooc{display:flex;align-items:baseline}
+.bpg .bln.ooc .sp{flex:none}
+.bpg .bln.ooc .tx{flex:1;min-width:0}
+.bpg .bln.ooc.same .sp{visibility:hidden}
