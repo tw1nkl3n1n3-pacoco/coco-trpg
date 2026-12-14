@@ -200,7 +200,7 @@ function renderSide(){
           if(x.par&&!S.secOpen.has(x.par))return h;
           const k=kids[x.id],open=S.secOpen.has(x.id);
           return h+`<div class="secr"><button class="secb l${x.lv}${x.sid===S.sid?"":" other"}" data-sec="${x.sid}|${x.id}">${pieceTag(x.day,x.part)?`<span class="sp">${pieceTag(x.day,x.part)}</span>`:""}${esc(x.x||"(이름 없음)")}</button>${k?`<button class="sectog${open?" open":""}" data-sectog="${x.id}" title="'하' 단락 ${k}개 ${open?"접기":"펼치기"}"><span class="car">▸</span>${k}</button>`:""}</div>`;}).join("")})()||'<div class="tip" style="padding:2px 4px 6px">아직 나눈 단락이 없어요</div>'}</div>
-      ${S.canWrite?`<div class="secadd"><span>대사를 골라 두고 누르면, 그 대사 위에 단락이 생겨요</span><button class="ghost" id="addsec" data-lv="1" title="큰 단락 (예: 메인 페이즈)">＋ 상</button><button class="ghost" data-lv="2" title="중간 단락 (예: 1사이클)">＋ 중</button><button class="ghost" data-lv="3" title="작은 단락 (예: 씬)">＋ 하</button></div>`:""}
+      ${S.canWrite?`<div class="secadd"><span>대사를 골라 두고 누르면, 그 대사 위에 단락이 생겨요</span><button class="ghost" id="addsec" data-lv="1" title="큰 단락 (예: 메인 페이즈)">＋ 상</button><button class="ghost" data-lv="2" title="중간 단락 (예: 1사이클)">＋ 중</button><button class="ghost" data-lv="3" title="작은 단락 (예: 씬)">＋ 하</button><button class="ghost" data-lv="4" title="소제목: 굵은 글씨 한 줄 (이 목록엔 안 나와요)">＋ 소제목</button></div>`:""}
     </div>`;})()}
     ${curScen()?`<button class="foldh${S.openNoun?" open":""}" data-fold="openNoun"><span class="car">▸</span>고유명사 <span class="fc">${nounGroups().length}</span><span class="fsub">글자를 드래그해서 바꿔요</span></button>
     <div class="fold${S.openNoun?" open":""}">
@@ -291,9 +291,9 @@ const OUT={success:"Success",failure:"Failure",critical:"Critical",fumble:"Fumbl
 // 룰에 맞춘 표기: 인세인은 크리티컬 대신 스페셜
 const outLabel=(o,sc)=>o==="critical"&&themeOf(sc===undefined?curScen():sc)==="wa"?"Special":OUT[o];
 const RULE_PH={
-  wa:{sec:["예: 메인 페이즈","예: 1사이클","예: ○○의 씬"],judge:"판정 (선택) 예: 〈추적〉",res:"결과 예: 2D6 → 8 (목표 5)"},
-  deco:{sec:["예: 1장 · 모험의 시작","예: 마을 조사","예: 전투 1라운드"],judge:"판정 (선택) 예: 지각(WIS)",res:"결과 예: 1d20+5 → 18 (DC 15)"},
-  "":{sec:["예: 메인 페이즈","예: 1사이클","예: 씬 1"],judge:"판정 (선택) 예: 지각",res:"결과 예: 1d20+3 → 17"}};
+  wa:{sec:["예: 메인 페이즈","예: 1사이클","예: ○○의 씬","예: 조사 결과"],judge:"판정 (선택) 예: 〈추적〉",res:"결과 예: 2D6 → 8 (목표 5)"},
+  deco:{sec:["예: 1장 · 모험의 시작","예: 마을 조사","예: 전투 1라운드","예: 상자를 열다"],judge:"판정 (선택) 예: 지각(WIS)",res:"결과 예: 1d20+5 → 18 (DC 15)"},
+  "":{sec:["예: 메인 페이즈","예: 1사이클","예: 씬 1","예: 조사 결과"],judge:"판정 (선택) 예: 지각",res:"결과 예: 1d20+3 → 17"}};
 const rulePH=()=>RULE_PH[themeOf(curScen())]||RULE_PH[""];
 // 핸드아웃의 '[정보]', '[비밀]'로 시작하는 줄은 라벨로 (원문 글자는 그대로 둬요)
 const HSEC=/^(\s*[【\[]?(정보|비밀)[】\]]?\s*[:：]?\s*)/;
@@ -312,7 +312,7 @@ function rowMenu(id,btn){
   const many=selIds().length>1&&isSel(id),ids=many?selIds():[id],bk=bkOf(b);
   const it=(a,label,key,on)=>`<button data-m="${a}"${on?' class="on"':""}><span>${label}</span>${key?`<kbd>${key}</kbd>`:""}</button>`,hr='<hr>';
   let h=many?`<div class="tip" style="padding:2px 10px 4px">${ids.length}줄 고름</div>`:"";
-  if(k==="sec")h+=it("edit","✎ 이름 고치기","Enter")+hr+[1,2,3].map(l=>it("lv"+l,["대","중","하"][l-1]+"단락","",secLv(b)===l)).join("")+`<div class="tip" style="padding:0 10px 4px">고른 채로 <kbd>S</kbd>를 누르면 대→중→하</div>`+hr+it("del","🗑 지우기","Del");
+  if(k==="sec")h+=it("edit","✎ 이름 고치기","Enter")+hr+[1,2,3,4].map(l=>it("lv"+l,["대단락","중단락","하단락","소제목 (목록엔 안 나와요)"][l-1],"",secLv(b)===l)).join("")+`<div class="tip" style="padding:0 10px 4px">고른 채로 <kbd>S</kbd>를 누르면 대→중→하</div>`+hr+it("del","🗑 지우기","Del");
   else{
     if(!many)h+=it("edit",b.img?"✎ 이미지 설명 고치기":"✎ 고치기","Enter");
     if(k==="line")h+=it("who","👤 화자 바꾸기","1~9");else if(k!=="dice"&&!many)h+=it("who","👤 대사로 바꾸기","");
@@ -650,12 +650,12 @@ async function loadSecs(force){
   if(!force&&S.secKey===key)return;S.secKey=key;
   const out=[],hands=[];
   for(const x of sib){try{const snap=await S.db.collection(`sessions/${x.id}/chunks`).get();
-    snap.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i).forEach(c=>(c.b||[]).forEach(b=>{if(b.s===SEC)out.push({sid:x.id,day:x.day,part:x.part,id:b.id,x:b.x,lv:secLv(b)});else if(b.s===HAND)hands.push({sid:x.id,day:x.day,part:x.part,id:b.id,ti:b.ti||"",x:b.x});}));}catch(e){}}
+    snap.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i).forEach(c=>(c.b||[]).forEach(b=>{if(b.s===SEC&&secLv(b)<4)out.push({sid:x.id,day:x.day,part:x.part,id:b.id,x:b.x,lv:secLv(b)});else if(b.s===HAND)hands.push({sid:x.id,day:x.day,part:x.part,id:b.id,ti:b.ti||"",x:b.x});}));}catch(e){}}
   if(S.secKey===key){S.secOther=out;S.handOther=hands;renderSide();}
 }
 function allSecs(){
   const me=S.meta?info(S.meta):{day:"",part:1};
-  const here=S.flat.filter(e=>e.b.s===SEC).map(e=>({sid:S.sid,day:me.day,part:me.part,id:e.b.id,x:e.b.x,lv:secLv(e.b)}));
+  const here=S.flat.filter(e=>e.b.s===SEC&&secLv(e.b)<4).map(e=>({sid:S.sid,day:me.day,part:me.part,id:e.b.id,x:e.b.x,lv:secLv(e.b)}));
   // 안정 정렬: 같은 녹음 안에서는 로그 순서 그대로
   return [...(S.secOther||[]),...here].map((x,i)=>({...x,i})).sort((a,b)=>String(a.day).localeCompare(String(b.day))||a.part-b.part||a.i-b.i);
 }
@@ -673,7 +673,8 @@ function tryGotoSec(){
   const id=S.gotoSec;S.gotoSec=null;setFollow(false);
   [50,400,1000].forEach(ms=>setTimeout(()=>{const r2=document.querySelector(`.row[data-id="${id}"]`);if(r2){r2.scrollIntoView({block:"start"});if(ms===50)select(id,false);}},ms));
 }
-const secLv=b=>b.lv===2||b.lv===3?b.lv:1;
+const secLv=b=>b.lv===2||b.lv===3||b.lv===4?b.lv:1;
+// 4단계 = 소제목: 굵은 글씨 한 줄 · 사이드바 단락 목록·차례에는 안 나와요
 function nextSecName(lv){
   const list=allSecs().filter(x=>x.lv===lv);const last=list[list.length-1];
   const m=last&&last.x.match(/^(\D*)(\d+)(.*)$/);
@@ -869,7 +870,7 @@ function bindSession(){
   const q=$("#q");q.oninput=()=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{S.q=q.value.trim();renderAllRows();},200);};
   q.onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Escape"){q.value="";S.q="";renderAllRows();q.blur();}};
   $("#copyAll").onclick=async()=>{
-    const txt=S.flat.filter(visible).map(e=>e.b.s===SEC?["\n== "+e.b.x+" ==\n","\n- "+e.b.x+" -\n","\n  · "+e.b.x+"\n"][secLv(e.b)-1]:e.b.s===HAND?`\n[핸드아웃${e.b.ti?": "+e.b.ti:""}]\n${e.b.x}\n`:e.b.s===DICE?`🎲 ${e.b.w?(spBy(e.b.w).ch||spBy(e.b.w).name):""} ${e.b.x||""} ${e.b.r||""} ${e.b.sec?"Secret Dice":""} ${e.b.o?outLabel(e.b.o):""}`.replace(/\s+/g," ").trim():e.b.s===NOTE?`\n— ${e.b.x.replace(/\n/g," ")} —\n`:`[${fmt(e.b.t)}] ${spBy(e.b.s).name}: ${e.b.x.replace(/\n/g," ")}`).join("\n");
+    const txt=S.flat.filter(visible).map(e=>e.b.s===SEC?["\n== "+e.b.x+" ==\n","\n- "+e.b.x+" -\n","\n  · "+e.b.x+"\n","\n["+e.b.x+"]"][secLv(e.b)-1]:e.b.s===HAND?`\n[핸드아웃${e.b.ti?": "+e.b.ti:""}]\n${e.b.x}\n`:e.b.s===DICE?`🎲 ${e.b.w?(spBy(e.b.w).ch||spBy(e.b.w).name):""} ${e.b.x||""} ${e.b.r||""} ${e.b.sec?"Secret Dice":""} ${e.b.o?outLabel(e.b.o):""}`.replace(/\s+/g," ").trim():e.b.s===NOTE?`\n— ${e.b.x.replace(/\n/g," ")} —\n`:`[${fmt(e.b.t)}] ${spBy(e.b.s).name}: ${e.b.x.replace(/\n/g," ")}`).join("\n");
     try{await navigator.clipboard.writeText((S.meta?.title?S.meta.title+"\n\n":"")+txt);toast("복사했어요");}catch(e){toast("복사가 막혔어요. 브라우저 권한을 확인해 주세요");}
   };
   $("#log").onclick=ev=>{

@@ -109,7 +109,8 @@ function blockHTML(x,edit,ed){
     case "start":return edit||x.vis?`<div class="bstartmk">▶ 본세션 시작 · 책은 여기서부터</div>`:"";
     case "endmk":return edit||x.vis?`<div class="bstartmk end">■ 본세션 끝 · 책은 여기까지</div>`:"";
     case "scene":return edit?"":`<div class="bscene l${x.lv}"${ed&&x.id?` data-bhead="${esc(x.id)}"`:""}>${esc(x.text||"")}</div>`;
-    case "nar":return `<p class="bnar${sel}${cut}"${dat}>${tbox||esc(x.text).replace(/\n/g,"<br>")}${tag}</p>`;
+    case "nar":// 소설책 문단처럼: 줄바꿈마다 새 문단, 첫 줄 들여쓰기 (쪽에 걸쳐 이어지는 조각의 첫 줄은 안 들여써요)
+      return `<p class="bnar${x.cont?" cont":""}${sel}${cut}"${dat}>${tbox||x.text.split("\n").map(t=>`<span class="np">${esc(t)||"&nbsp;"}</span>`).join("")}${tag}</p>`;
     case "hand":return `<div class="bhand${sel}${cut}"${dat}>${x.cont?"":`<b>HANDOUT · ${esc(x.title)}</b>`}${tbox||esc(x.text).replace(/\n/g,"<br>")}${tag}</div>`;
     case "dice":{const sk=!x.res&&!x.sec&&typeof skillCard==="function"?skillCard(x.text):"";/* 굴림 없는 상자(스킬·정보)는 '판정' 라벨 없이 · 스킬 선언은 카드로 */
       const bw=x.who&&!x.same?`<span class="bw">${esc(x.who)}${x.wsub?`<small>${esc(x.wsub)}</small>`:""}</span>`:"";

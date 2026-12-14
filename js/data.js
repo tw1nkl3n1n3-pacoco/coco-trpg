@@ -495,7 +495,7 @@ function delMany(ids){
   doOps(es.map(e=>({ci:e.ci,op:{t:"del",id:e.b.id}})),"삭제");renderAllRows(true);renderSideCounts();if(nxt)select(nxt.b.id);toast(`${es.length}줄 삭제했어요 · Ctrl+Z로 되돌리기`);
 }
 // 단락 단계 돌리기: 대 → 중 → 하 → 대
-function cycleSec(id){const e=S.byId.get(id);if(!e||e.b.s!==SEC)return;const l=secLv(e.b)%3+1;doOps([{ci:e.ci,op:{t:"set",id,f:{lv:l}}}],"단락 단계 바꾸기");updateRow(id);renderSide();if(typeof loadSecs==="function")loadSecs(true);toast(["대","중","하"][l-1]+"단락");}
+function cycleSec(id){const e=S.byId.get(id);if(!e||e.b.s!==SEC)return;const l=secLv(e.b)%4+1;doOps([{ci:e.ci,op:{t:"set",id,f:{lv:l}}}],"단락 단계 바꾸기");updateRow(id);renderSide();if(typeof loadSecs==="function")loadSecs(true);toast(["대","중","하"][l-1]+"단락");}
 function shownSp(){
   const c=counts();
   const L=spList().filter(s=>s.k!==ALL&&(S.showZero||(c[s.k]||0)>0||isGM(s.k)||S.fresh.has(s.k)));

@@ -1729,3 +1729,24 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 .bookwrap.zebra .bpg .bln.ooc{margin-left:0;padding-left:5.42em}
 .bookwrap.zebra .bpg .bdice{margin-top:.45em;margin-bottom:.45em}
 @media print{.bookwrap.zebra .bpg .bln.zb{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* 소제목(4단계): 굵은 글씨 한 줄 · 단락 목록·차례엔 안 나와요 */
+#log .row.sec.l4{margin:12px 0 2px}
+#log .row.sec.l4 .tx{font:700 15.5px/1.6 "Noto Sans KR",sans-serif!important;color:#222!important;border:0!important;background:none!important;padding:0 2px!important;letter-spacing:0!important;text-transform:none!important;box-shadow:none!important}
+#log .row.sec.l4 .tx::before,#log .row.sec.l4 .tx::after,#log .row.sec.l4 .tx .ln::before,#log .row.sec.l4::before,#log .row.sec.l4::after{display:none!important;content:none!important}
+.bscene.l4{display:block;font:700 1em/1.6 "Pretendard",sans-serif;color:#1c1c1b;margin:1.1em 0 .35em;padding:0;border:0}
+.bscene.l4::before{display:none}
+.bpg .bscene.l4{font-size:1.3em;margin-left:calc(6.5em / 1.3);margin-top:1em;margin-bottom:.2em}
+/* 리플레이북: 「대사」 밖의 행동 묘사는 잡담과 같은 글꼴(고딕·회색·같은 크기) */
+.bpg .bln .tx .ba{font-family:"Pretendard","Noto Sans KR",sans-serif;font-size:calc(1.2em / 1.38);color:#7a7a7a}
+/* 리플레이북 상황 묘사: 소설책 문단처럼 (본문 폭 가득 · 첫 줄 들여쓰기 · 양끝 맞춤 · 세로줄 없음) */
+.bpg .bnar{font-size:1.38em;line-height:1.8;color:#1c1c1b;border:0;padding:0;margin:.55em 0;text-align:justify;word-break:keep-all}
+.bpg .bnar .np{display:block;text-indent:1em}
+.bpg .bnar.cont .np:first-child{text-indent:0}
+.bpg .bnar+.bnar{margin-top:0}
+.bpg:not(.bcover) .bnar{border-left:0;color:#1c1c1b}
+.bpg .bnar:has(+.bnar){margin-bottom:0}
+.bpg .bscene.l4{margin-left:0}
+/* 리플레이북 대사: 기본은 고딕 · 「」 안은 명조 · 「」와 같은 줄의 그 밖 글(행동 묘사)은 작은 회색 고딕 */
+.bpg .bln:not(.ooc) .tx{font-family:"Pretendard","Noto Sans KR",sans-serif;font-size:1.3em}
+.bpg .bln:not(.ooc) .tx .bq{font-family:"Noto Serif CJK KR","Noto Serif KR","Nanum Myeongjo",serif;font-size:calc(1.38em / 1.3)}
+.bpg .bln:not(.ooc) .tx .ba{font-size:calc(1.2em / 1.3)}
