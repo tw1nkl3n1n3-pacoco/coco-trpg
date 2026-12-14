@@ -963,14 +963,14 @@ function boxToggle(ids,on){const ops=[];ids.forEach(id=>{const e=S.byId.get(id);
 // 스킬·이펙트 선언 카드: "《이름》 Lv1 | 메이저 | 자동 | … | 설명 | 침식치 +" 처럼 《》/【】로 시작하고 | 로 나뉜 글
 function skillCard(x){let s=String(x||"").trim();if(!/[《【「]/.test(s)||!/[|│]/.test(s))return "";
   // 사람마다 쓰는 형식이 달라도: 앞의 굴림 명령(1d10·99↓ 등) / 제목(별칭·《》+《》 조합·Lv) / | 또는 │ 로 나뉜 칸 / 칸 안의 " / " 는 칩, "키: 값"은 키를 작게, 긴 문장·"효과:"는 설명으로
-  let pre="";const pm=s.match(/^(\S*(?:\d*[dD]\d+|\d+↓|[dD][xX])\S*)\s+(?=\S*[《【「])/);if(pm){pre=pm[1];s=s.slice(pm[0].length);}
+  let pre="";const pm=s.match(/^(\S*(?:\d*[dD]\d+|\d+↓|[dD][xX])\S*)\s+(?=[^|│]*[《【「])/);if(pm){pre=pm[1];s=s.slice(pm[0].length);}
   const segs=s.split(/\s*[|│]\s*/);let head=segs.shift().trim();
   const hm=head.match(/^([\s\S]*[》】」])\s*((?:lv\.?\s*)?\d+)?\s*$/i);let title=head,lv="";if(hm){title=hm[1];lv=hm[2]||"";}
   if(/^\d+$/.test(lv))lv="Lv"+lv;
   const rows=[],descs=[];
   segs.forEach(sg=>{sg=sg.trim();if(!sg)return;const kv=sg.match(/^(효과|설명|내용)\s*[:：]\s*([\s\S]+)$/);if(kv){descs.push(kv[2]);return;}
     const parts=sg.split(/\s+\/\s+/).map(c=>c.trim()).filter(c=>c&&c!=="-");
-    if(parts.length===1&&(sg.length>=26||(sg.length>=12&&/[.。다요]\s*$/.test(sg)))){descs.push(sg);return;}
+    if(parts.some(c=>c.length>=26)||(parts.length===1&&sg.length>=12&&/[.。다요]\s*$/.test(sg))){descs.push(parts.join("\n"));return;}
     if(parts.length)rows.push(parts);});
   const chip=c=>{const m=c.match(/^([^:：]{1,8})\s*[:：]\s*(.+)$/);return m?`<i><u>${esc(m[1])}</u>${esc(m[2])}</i>`:`<i>${esc(c)}</i>`;};
   return `<span class="skc"><span class="skh">${pre?`<em class="pre">${esc(pre)}</em>`:""}<b>${esc(title)}</b>${lv?`<span class="lv">${esc(lv)}</span>`:""}</span>${rows.map(r=>`<span class="skt">${r.map(chip).join("")}</span>`).join("")}${descs.map(d=>`<span class="skd">${esc(d)}</span>`).join("")}</span>`;}

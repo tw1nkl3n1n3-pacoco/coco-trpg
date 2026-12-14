@@ -1602,3 +1602,4 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 .skc .skt i u{text-decoration:none;opacity:.65;margin-right:4px;font-size:.92em}
 .row.dice .skc .skt+.skt{margin-top:-4px}
 .row.dice .skc .skd+.skd{border-top:0;padding-top:0}
+.row.dice .skc .skd{white-space:pre-line}
