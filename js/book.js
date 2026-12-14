@@ -24,6 +24,7 @@ async function bookLoad(){
     }
   }catch(e){B.err=e.code==="permission-denied"?"로그가 잠겨 있어요. 세션 비밀번호로 들어와 주세요.":"로그를 불러오지 못했어요: "+(e.code||e.message);render();return;}
   if(S.book!==B)return;
+  B.cache=await bookCacheGet(sc.id);if(S.book!==B)return;
   B.parts=parts;B.ver=(B.ver||0)+1;watchRevs(sc.id);render();
 }
 function bookItems(P){const out=[];Object.keys(P.chunks).map(Number).sort((a,b)=>a-b).forEach(ci=>P.chunks[ci].forEach(b=>out.push({b,ci,sid:P.sid})));return out;}
@@ -241,12 +242,14 @@ function bookPages(sc){
   if(B.pc&&B.pc.key===key)return B.pc;
   const m=$("#bkmeasure");if(!m)return B.pc||null;
   m.innerHTML="";const blocks=bookBlocks(sc,false);
-  const old=B.pc&&B.pc.base===base?B.pc:null;let pages=null;
+  let old=B.pc&&B.pc.base===base?B.pc:null,pages=null;
+  // 처음 열 때: 이 브라우저에 저장해 둔 지난 쪽 나누기가 있으면 그걸 '예전 결과'로 삼아요 → 그 뒤로 바뀐 쪽만 다시 나눠요
+  if(!old&&B.cache){if(B.cache.key===bookCacheKey(sc,base))old=bookCacheRestore(B.cache);B.cache=null;}
   // 고친 곳만: 예전 블록과 앞·뒤에서부터 견줘 바뀐 구간을 찾고, 그 앞 쪽부터만 다시 나눠요 · 뒤쪽이 예전과 같은 자리에서 새 쪽을 시작하면 거기서 멈추고 예전 쪽을 이어 붙여요
-  if(old){const sig=x=>x.k+"\u0001"+(x.id||"")+"\u0001"+(x.text||x.title||"")+"\u0001"+(x.bk||0)+"\u0001"+(x.who||"")+(x.res||"")+(x.char||"")+(x.sub||"")+(x.player||"")+(x.c||"")+(x.n||"")+(x.d||"")+(x.lv||"")+(x.u||"");
-    const O=old.blocks,N=blocks;let i0=0;while(i0<O.length&&i0<N.length&&sig(O[i0])===sig(N[i0]))i0++;
+  const NS=blocks.map(bookSig);
+  if(old){const O=old.sigs||old.blocks.map(bookSig),N=blocks;let i0=0;while(i0<O.length&&i0<N.length&&O[i0]===NS[i0])i0++;
     if(i0===O.length&&i0===N.length){pages=old.pages;}
-    else{let e=0;while(e<O.length-i0&&e<N.length-i0&&sig(O[O.length-1-e])===sig(N[N.length-1-e]))e++;
+    else{let e=0;while(e<O.length-i0&&e<N.length-i0&&O[O.length-1-e]===NS[N.length-1-e])e++;
       const d=N.length-O.length,nTail=N.length-e;/* 새 블록 nTail부터는 예전 (nTail-d)와 같아요 */
       let k=0;old.pages.forEach((p,i)=>{if(p.bi>=0&&p.bi<=i0&&!p.cont)k=i;});
       const startOld=new Map();old.pages.forEach((p,i)=>{if(p.bi>=0&&!p.cont)startOld.set(p.bi,i);});
@@ -256,7 +259,7 @@ function bookPages(sc){
       pages=[...old.pages.slice(0,k),...fresh,...tail];bookFolios(pages,4);}}
   if(!pages){pages=bookPaginate(blocks,m,4,{ed:B.ed,zebra:!!B.zebra});pages.forEach(p=>p.el.remove());}
   const pageOf={};pages.forEach((p,i)=>p.ids.forEach(id=>{if(!pageOf[id])pageOf[id]=4+i;}));
-  B.pc={key,base,spk,blocks,pages,pageOf};return B.pc;
+  const same=old&&pages===old.pages;B.pc={key,base,spk,blocks,sigs:NS,pages,pageOf};if(!same)bookCacheSave(sc);return B.pc;
 }
 // 쪽 나누기에 영향을 주는 시나리오 정보 (등장인물 한 줄 소개는 등장인물 쪽에만 나와서 빼요)
 function bookSpKey(sc){return JSON.stringify((sc.sp||[]).map(p=>[p.k,p.name,p.ch,p.c]))+JSON.stringify(sc.nouns||[]);}
@@ -617,3 +620,17 @@ function bookGmDir(xs){if(!xs||!xs.length)return null;const sc=scenById(S.book.s
 function bookGmToggle(xs){const d=bookGmDir(xs);if(!d)return;const gk=gmKey(scenById(S.book.scid));
   bookOps(xs.map(x=>({sid:x.sid,ci:x.ci,op:{t:"set",id:x.id,f:d==="note"?{s:NOTE,a:undefined}:{s:gk}}})));
   toast(d==="note"?"상황 묘사로 바꿨어요 · Ctrl+Z로 되돌리기":"GM 대사로 바꿨어요 · Ctrl+Z로 되돌리기");}
+
+// ---------- 쪽 나누기 저장 (이 브라우저 IndexedDB) ----------
+// 큰 책은 처음 쪽 나누기가 수십 초 걸려서, 나눈 결과(쪽 HTML)를 저장해 두고 다음에 열 때 다시 써요
+// 판형·보기 설정·테마·사이트 버전이 같을 때만 쓰고, 로그가 바뀌었으면 바뀐 쪽만 다시 나눠요
+function bookSig(x){return x.k+"\u0001"+(x.id||"")+"\u0001"+(x.text||x.title||"")+"\u0001"+(x.bk||0)+"\u0001"+(x.who||"")+(x.wsub||"")+(x.res||"")+(x.char||"")+(x.sub||"")+(x.player||"")+(x.c||"")+(x.n||"")+(x.d||"")+(x.lv||"")+(x.u||"");}
+const BOOK_APPV=(()=>{try{const m=(document.querySelector('script[src*="js/book.js"]')||{}).src.match(/v=(\d+)/);return m?m[1]:"0";}catch(e){return "0";}})();
+function bookCacheKey(sc,base){return [sc.id,base,themeOf(sc)||"plain",BOOK_APPV].join("|");}
+function bookIDB(){if(bookIDB.p)return bookIDB.p;bookIDB.p=new Promise((ok,no)=>{try{const r=indexedDB.open("cocolog-book",1);r.onupgradeneeded=()=>r.result.createObjectStore("pc");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}catch(e){no(e);}});return bookIDB.p;}
+async function bookCacheGet(scid){try{const db=await bookIDB();return await new Promise(ok=>{const q=db.transaction("pc").objectStore("pc").get(scid);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null);});}catch(e){return null;}}
+function bookCacheRestore(c){const pages=c.pages.map(p=>{const t=document.createElement("div");t.innerHTML=p.html;const el=t.firstElementChild;el.classList.remove("editing");return {el,ids:p.ids,bi:p.bi,cont:p.cont,chap:p.chap,day:p.day};});return {sigs:c.sigs,pages};}
+function bookCacheSave(sc){const B=S.book;clearTimeout(bookCacheSave.t);bookCacheSave.t=setTimeout(async()=>{
+  try{if(S.book!==B||!B.pc)return;const pc=B.pc,val={key:bookCacheKey(sc,pc.base),sigs:pc.sigs,at:Date.now(),
+      pages:pc.pages.map(p=>({html:p.el.outerHTML,ids:p.ids,bi:p.bi,cont:p.cont,chap:p.chap,day:p.day}))};
+    const db=await bookIDB();db.transaction("pc","readwrite").objectStore("pc").put(val,sc.id);}catch(e){}},2500);}
