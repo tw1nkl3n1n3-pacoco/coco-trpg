@@ -1588,3 +1588,13 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 .bdice.bsk{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25em .6em}.bdice.bsk>.w{display:inline;margin:0;font-size:1em}
 .bdice.bsk .skc{display:contents}.bdice.bsk .skh{padding:0}.bdice.bsk .skh b{font-size:1em}.bdice.bsk .skt{flex-basis:100%;padding:0}
 .bdice.bsk .skt i{background:#f1f1f1;color:#555}.bdice.bsk .skd{flex-basis:100%;border-top:1px dashed #ccc;padding:.35em 0 0;font-size:1em;color:inherit}
+/* 로그 맨 아래: 다음 회차·다음 세션 */
+#lognext{max-width:760px;margin:26px 0 40px}
+.lognext{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.lognext .ln-go{flex:1;min-width:240px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 14px;text-decoration:none;color:inherit;background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:14px 18px;transition:border-color .15s,transform .15s}
+.lognext .ln-go:hover{border-color:#b9ab93;transform:translateY(-1px)}
+.lognext .ln-go small{grid-column:1;color:#8a7a68;font-size:12px}.lognext .ln-go b{grid-column:1;font-size:16.5px;font-weight:700;color:#1c1c1c}
+.lognext .ln-go .ar{grid-column:2;grid-row:1/span 2;font-size:22px;color:#8a7a68}
+.lognext .ln-end{flex:1;min-width:240px;display:flex;align-items:center;color:#8a7a68;font-size:13.5px;padding:14px 18px;border:1px dashed #d8d0c2;border-radius:10px}
+.lognext .ln-back{display:flex;align-items:center;padding:0 16px;border:1px solid #e3ddd2;border-radius:10px;text-decoration:none;color:#5a4a3a;font-size:13.5px;background:#fff}
+.lognext .ln-back:hover{border-color:#b9ab93}
