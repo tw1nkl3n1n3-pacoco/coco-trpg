@@ -113,10 +113,11 @@ function render(){try{bkAuto();}catch(e){}
       ${S.err?`<div class="notice bad">${esc(S.err)}</div>`:""}
       ${S.local?`<div class="notice">미리보기 모드예요. 여기서 고친 내용은 저장되지 않아요.</div>`:""}
       <div class="logbox"><div id="log"></div><div id="cmcol"></div></div>
+      <div id="lognext"></div>
     </main>
   </div>
   <footer id="pbar"></footer>`;
-  renderHeader();renderSide();renderAllRows();bindSession();
+  renderHeader();renderSide();renderAllRows();renderLogNext();bindSession();
 }
 
 function renderHeader(){
@@ -389,6 +390,16 @@ function renderAllRows(keepScroll){
   if(same)for(let i=0;i<hs.length;i++){if(kids[i].dataset.id!==vis[i].b.id){same=false;break;}}
   if(same){const t=document.createElement("div");
     for(let i=0;i<hs.length;i++){const r=kids[i];if(r._h===hs[i]||r.classList.contains("editing"))continue;t.innerHTML=hs[i];const nr=t.firstElementChild;nr._h=hs[i];r.replaceWith(nr);}
+  }else if(hs.length&&kids.length&&kids[0].dataset&&kids[0].dataset.id&&Math.abs(kids.length-hs.length)<200){
+    // 줄이 끼어들거나 빠졌을 때(단락 나누기·지우기 등): 그대로인 줄은 두고 바뀐 자리만 넣고 빼요
+    const keep=new Set(vis.map(e=>e.b.id)),old=new Map();for(const r of kids)if(r.dataset&&r.dataset.id)old.set(r.dataset.id,r);
+    const t=document.createElement("div");let cur=log.firstElementChild;
+    const skip=()=>{while(cur&&!(cur.dataset&&keep.has(cur.dataset.id))){const n=cur.nextElementSibling;cur.remove();cur=n;}};
+    for(let i=0;i<hs.length;i++){skip();const id=vis[i].b.id;let r=old.get(id);
+      if(!(r&&(r._h===hs[i]||r.classList.contains("editing")))){t.innerHTML=hs[i];const nr=t.firstElementChild;nr._h=hs[i];if(r){if(r===cur)cur=cur.nextElementSibling;r.remove();}r=nr;}
+      old.delete(id);if(r===cur)cur=cur.nextElementSibling;else log.insertBefore(r,cur);}
+    while(cur){const n=cur.nextElementSibling;cur.remove();cur=n;}
+    same=true;/* 고치는 줄은 그대로 남았어요 */
   }else{
     log.innerHTML=hs.join("")||`<div class="notice">조건에 맞는 대사가 없어요.</div>`;
     if(hs.length)for(let i=0;i<kids.length&&i<hs.length;i++)kids[i]._h=hs[i];
@@ -955,3 +966,18 @@ function skillCard(x){const m=String(x||"").trim().match(/^([《【][^》】]+[�
   let di=-1,dl=0;rest.forEach((v,i)=>{if(v.length>dl&&v.length>=14){dl=v.length;di=i;}});
   const chips=rest.filter((v,i)=>i!==di),desc=di>=0?rest[di]:"";
   return `<span class="skc"><span class="skh"><b>${esc(m[1])}</b>${lv?`<span class="lv">${esc(lv)}</span>`:""}</span>${chips.length?`<span class="skt">${chips.map(v=>`<i>${esc(v)}</i>`).join("")}</span>`:""}${desc?`<span class="skd">${esc(desc)}</span>`:""}</span>`;}
+
+// 로그 맨 아래: 다음 조각·회차 → 없으면 같은 캠페인/고정탁의 다음 세션
+function logNextOf(){if(!S.meta)return null;const me={...S.meta,...info(S.meta)};
+  const mine=S.sessions.map(s=>({...s,...info(s)})).filter(i=>i.scen===me.scen).sort((a,b)=>(a.day||"").localeCompare(b.day||"")||(a.part||1)-(b.part||1)||(a.created||0)-(b.created||0));
+  const i=mine.findIndex(x=>x.id===S.sid);
+  if(i>=0&&i<mine.length-1){const n=mine[i+1],days=[...new Set(mine.filter(x=>!x.label).map(x=>x.day))];
+    const ep=n.label?n.label:(days.indexOf(n.day)+1)+"회차";const same=n.day===me.day&&n.dk===me.dk;
+    return {href:"#s-"+n.id,k:same?"이어서":"다음 회차",t:same?`${ep} · ${pieceNo(mine.filter(x=>x.dk===n.dk).findIndex(x=>x.id===n.id)+1)}`:`${ep} · ${fmtDay(n.day)}`};}
+  const sc=curScen();if(!sc)return null;const grp=sc.camp?S.scens.filter(x=>x.camp===sc.camp):sc.fix?S.scens.filter(x=>x.fix===sc.fix):[];
+  const first=x=>(x.pdays||[])[0]||x.lastDay||"";const L=grp.filter(x=>first(x)).sort((a,b)=>first(a).localeCompare(first(b)));const j=L.findIndex(x=>x.id===sc.id);
+  if(j>=0&&j<L.length-1){const n=L[j+1];const ss=S.sessions.map(s=>({...s,...info(s)})).filter(x=>x.scen===n.name).sort((a,b)=>(a.day||"").localeCompare(b.day||"")||(a.part||1)-(b.part||1));
+    return {href:ss.length?"#s-"+ss[0].id:"#c-"+n.id,k:"다음 세션",t:n.name.replace(/\u2060/g,""),sub:sc.camp?(S.camps.find(c=>c.id===sc.camp)||{}).name||"":sc.fix||""};}
+  return null;}
+function renderLogNext(){const el=$("#lognext");if(!el)return;const n=logNextOf(),sc=curScen();
+  el.innerHTML=`<div class="lognext">${n?`<a class="ln-go" href="${esc(n.href)}"><small>${esc(n.k)}${n.sub?` · ${esc(n.sub)}`:""}</small><b>${esc(n.t)}</b><span class="ar">→</span></a>`:`<div class="ln-end">마지막 로그예요</div>`}${sc?`<a class="ln-back" href="#c-${esc(sc.id)}">세션 페이지로</a>`:""}</div>`;}
