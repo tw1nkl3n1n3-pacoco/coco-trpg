@@ -70,7 +70,10 @@ function bookBlocks(sc,edit){
       if(b.s===NOTE&&b.st){if(!b.x)return;out.push({...base,k:"stat",text:b.x});return;}
       if(b.s===NOTE){if(!b.x)return;out.push({...base,k:"nar",text:qfix(b.x)});out.push(...(edit?[]:noteFor(b.x)));return;}
       if(b.s===HAND){out.push({...base,k:"hand",title:b.ti||"핸드아웃",text:b.x||""});return;}
-      if(b.s===DICE){const p=b.w?bookSp(sc,b.w):null;out.push({...base,k:"dice",who:bookNm(b.a||(p?(p.k===gk?gmw:(p.ch||pcSplit(p.name).name)):"")),text:b.x||"",res:b.r||"",sec:!!b.sec});return;}
+      if(b.s===DICE){const p=b.w?bookSp(sc,b.w):(b.a?bookSp(sc,gk):null),q=p?pcSplit(p.name||""):{name:""};
+        // 굴린 사람: 대사와 같은 이름 규칙 (캐릭터 이름 + 아래 작게 플레이어 닉네임 · GM은 GM/닉네임)
+        let who="",wsub="";if(p){if(p.k===gk){const gn=q.name&&!isAnon(p)?q.name:gmw;who=bookNm(b.a||gmw);wsub=gn!==gmw?gn:"";}else{who=bookNm(b.a||p.ch||q.name);wsub=p.ch?q.name:"";}}else if(b.a)who=bookNm(b.a);
+        out.push({...base,k:"dice",who,wsub,text:b.x||"",res:b.r||"",sec:!!b.sec});return;}
       const p=bookSp(sc,b.s)||{name:"?",c:"#888"},gm=p.k===gk,q=pcSplit(p.name||""),ch=b.a||p.ch||"";
       // GM 줄은 'GM'을 캐릭터 이름처럼, 아래 회색으로 닉네임 · GM 캐릭터로 한 말은 그 캐릭터 이름
       const gn=q.name&&!isAnon(p)?q.name:gmw;
@@ -91,7 +94,6 @@ function bookBlocks(sc,edit){
     keep[i]=has;});
   const res=out.filter((x,i)=>keep[i]);
   // 판정 상자: 굴린 사람 이름은 상자 밖 왼쪽(대사 이름 자리)에 · 바로 앞이 같은 사람이면 생략
-  let last="";res.forEach(x=>{if(x.k==="line"&&!x.ooc){last=x.char;}else if(x.k==="dice"){x.whoSame=!!x.who&&x.who===last;if(x.who)last=x.who;}else if(x.k!=="note"&&x.k!=="stat")last="";});
   return res;
 }
 function blockHTML(x,edit,ed){
@@ -109,7 +111,7 @@ function blockHTML(x,edit,ed){
     case "nar":return `<p class="bnar${sel}${cut}"${dat}>${tbox||esc(x.text).replace(/\n/g,"<br>")}${tag}</p>`;
     case "hand":return `<div class="bhand${sel}${cut}"${dat}>${x.cont?"":`<b>HANDOUT · ${esc(x.title)}</b>`}${tbox||esc(x.text).replace(/\n/g,"<br>")}${tag}</div>`;
     case "dice":{const sk=!x.res&&!x.sec&&typeof skillCard==="function"?skillCard(x.text):"";/* 굴림 없는 상자(스킬·정보)는 '판정' 라벨 없이 · 스킬 선언은 카드로 */
-      const bw=x.who&&!x.whoSame?`<span class="bw">${esc(x.who)}</span>`:"";
+      const bw=x.who&&!x.same?`<span class="bw">${esc(x.who)}${x.wsub?`<small>${esc(x.wsub)}</small>`:""}</span>`:"";
       if(sk)return `<div class="bdice bsk${sel}${cut}"${dat}>${bw}${sk}${tag}</div>`;
       // 긴 굴림 결과(눈 목록)는 아래 줄로 내려 작게, 최종값만 굵게 · 판정 라벨은 한 줄로
       const lg=!x.sec&&x.res&&x.res.length>18,rm=lg&&x.res.match(/^([\s\S]*?)\s*(?:→|＞|>)\s*([^→＞>]+)$/);
@@ -146,13 +148,13 @@ function bookPaginate(blocks,host,startNo,opt){
     if(lo<=0||lo>=x.text.length)return lo;const h=x.text.slice(0,lo),br=Math.max(h.lastIndexOf("\n"),h.lastIndexOf(" "));return br>lo*.6?br+1:lo;};
   const place=el=>{body.appendChild(el);};
   // 바로 앞 줄과 같은 사람·같은 종류(본문/잡담)면 이름 생략 · 사이에 다른 종류가 끼거나 쪽이 바뀌면 다시 보여요
-  let st={m:null,o:null,pg:-1};const spk=x=>x.ooc?x.player:x.char+"|"+(x.sub||"");
-  const withSame=x=>{if(st.pg!==pages.length)st={m:null,o:null,pg:pages.length};if(x.k!=="line"||x.cont)return x;return {...x,same:spk(x)===(x.ooc?st.o:st.m)};};
-  const commit=x=>{if(x.k==="line"){if(x.ooc){st.o=spk(x);st.m=null;}else{st.m=spk(x);st.o=null;}}else if(x.k!=="note"){st.m=null;st.o=null;}};
+  let st={m:null,o:null,pg:-1};const spk=x=>x.k==="dice"?x.who+"|"+(x.wsub||""):x.ooc?x.player:x.char+"|"+(x.sub||"");
+  const withSame=x=>{if(st.pg!==pages.length)st={m:null,o:null,pg:pages.length};if(x.k==="dice"&&x.who)return {...x,same:spk(x)===st.m};if(x.k!=="line"||x.cont)return x;return {...x,same:spk(x)===(x.ooc?st.o:st.m)};};
+  const commit=x=>{if(x.k==="dice"&&x.who){st.m=spk(x);st.o=null;}else if(x.k==="line"){if(x.ooc){st.o=spk(x);st.m=null;}else{st.m=spk(x);st.o=null;}}else if(x.k!=="note"){st.m=null;st.o=null;}};
   newPage();
   // 빠른 길: 블록 높이를 한 번에 재 두고, 쪽에 넉넉히 들어갈 때는 넘침 검사(매번 레이아웃) 없이 넣어요
   const cap=body.clientHeight,est=[];{const col=document.createElement("div");col.className="bbody";col.style.cssText="position:absolute;left:0;top:0;bottom:auto;height:auto;overflow:visible;width:"+body.clientWidth+"px";pg().el.appendChild(col);
-    let st0={m:null,o:null};const MN=opt.stopAt?Math.min(blocks.length,from+500):blocks.length;const els=blocks.slice(0,MN).map((x,i)=>{if(i<from)return null;let y=x;if(x.k==="line"){const k=spk(x);y={...x,same:k===(x.ooc?st0.o:st0.m)};if(x.ooc){st0.o=k;st0.m=null;}else{st0.m=k;st0.o=null;}}else if(x.k!=="note"){st0.m=null;st0.o=null;}const el=mk(y);if(el)col.appendChild(el);return el;});
+    let st0={m:null,o:null};const MN=opt.stopAt?Math.min(blocks.length,from+500):blocks.length;const els=blocks.slice(0,MN).map((x,i)=>{if(i<from)return null;let y=x;if(x.k==="dice"&&x.who){const k=spk(x);y={...x,same:k===st0.m};st0.m=k;st0.o=null;}else if(x.k==="line"){const k=spk(x);y={...x,same:k===(x.ooc?st0.o:st0.m)};if(x.ooc){st0.o=k;st0.m=null;}else{st0.m=k;st0.o=null;}}else if(x.k!=="note"){st0.m=null;st0.o=null;}const el=mk(y);if(el)col.appendChild(el);return el;});
     const top0=col.getBoundingClientRect().top;let prevB=0;els.forEach((el,i)=>{if(!el){est[i]=0;return;}const r=el.getBoundingClientRect(),b=r.bottom-top0;est[i]=Math.max(0,b-prevB);prevB=b;});col.remove();}
   const SAFE=34;const usedNow=()=>{const l=body.lastElementChild;used=l?l.getBoundingClientRect().bottom-body.getBoundingClientRect().top:0;};
   const np0=newPage;

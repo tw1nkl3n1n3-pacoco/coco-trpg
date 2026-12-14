@@ -1718,3 +1718,8 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 #bkpages{overflow-anchor:none}
 .bkpages [data-bid]{position:relative}
 .bkpages [data-bid]>.btag{position:absolute;right:-.2em;top:.2em;margin:0;z-index:1}
+/* 판정 상자를 대사 글칸과 같은 너비로 (대사: 이름 5.6em + 사이 .9em 뒤부터 · 상자 글씨는 .86배라 나눠서) */
+.bpg .bdice{margin-left:calc(6.5em / .86);margin-right:0}
+.bpg .bdice>.bw{right:calc(100% + .9em / .86);width:calc(5.6em / .86);top:.45em;font-size:1em;line-height:1.3}
+.bdice>.bw small{display:block;font-weight:400;font-size:.82em;line-height:1.2;color:#999}
+.bpg .bstat{margin-left:calc(6.5em / .8);max-width:calc(100% - 6.5em / .8)}
