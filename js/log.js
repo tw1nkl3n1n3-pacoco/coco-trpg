@@ -287,7 +287,8 @@ function handLine(l){const m=l.match(HSEC);if(!m)return hl(l);const sec=m[2]==="
 function diceInner(b){
   const p=b.w?spBy(b.w):null;
   if(!p&&!b.r&&!b.o&&!b.x&&!b.sec)return '<span class="ph">🎲 주사위 — ✎를 눌러 입력</span>';
-  return `<span class="dd">${!b.r&&!b.o&&!b.sec&&p?"▣":"🎲"}</span>${b.a?`<b class="dw">${esc(b.a)}</b>`:p?`<b class="dw">${esc(p.ch||p.name)}</b>`:""}${b.x?`<span class="dl">${hl(b.x)}</span>`:""}${b.r?`<span class="dr">${hl(b.r)}</span>`:""}${b.sec?`<span class="dres secret">Secret Dice</span>`:""}${b.o&&OUT[b.o]?`<span class="dres ${b.o}">${outLabel(b.o)}</span>`:""}`;
+  const sk=skillCard(b.x);
+  return `<span class="dd">🎲</span>${b.a?`<b class="dw">${esc(b.a)}</b>`:p?`<b class="dw">${esc(p.ch||p.name)}</b>`:""}${sk?sk:b.x?`<span class="dl">${hl(b.x)}</span>`:""}${b.r?`<span class="dr">${hl(b.r)}</span>`:""}${b.sec?`<span class="dres secret">Secret Dice</span>`:""}${b.o&&OUT[b.o]?`<span class="dres ${b.o}">${outLabel(b.o)}</span>`:""}`;
 }
 // 줄 옆 ⋯ 메뉴: 그 줄에서 할 수 있는 일 + 단축키
 function rowMenu(id,btn){
@@ -947,3 +948,10 @@ function boxToggle(ids,on){const ops=[];ids.forEach(id=>{const e=S.byId.get(id);
   if(on&&b.s!==DICE&&b.s!==NOTE&&b.s!==HAND&&b.s!==SEC)ops.push({ci:e.ci,op:{t:"set",id,f:{s:DICE,w:b.s}}});
   else if(!on&&b.s===DICE&&b.w&&!b.r&&!b.o)ops.push({ci:e.ci,op:{t:"set",id,f:{s:b.w,w:undefined}}});});
   if(!ops.length)return;doOps(ops,on?"상자로 묶기":"상자 풀기");ids.forEach(updateRow);renderSide();}
+
+// 스킬·이펙트 선언 카드: "《이름》 Lv1 | 메이저 | 자동 | … | 설명 | 침식치 +" 처럼 《》/【】로 시작하고 | 로 나뉜 글
+function skillCard(x){const m=String(x||"").trim().match(/^([《【][^》】]+[》】])\s*([\s\S]*)$/);if(!m||!m[2].includes("|"))return "";
+  const parts=m[2].split("|").map(v=>v.trim()),lv=parts.shift()||"",rest=parts.filter(Boolean);
+  let di=-1,dl=0;rest.forEach((v,i)=>{if(v.length>dl&&v.length>=14){dl=v.length;di=i;}});
+  const chips=rest.filter((v,i)=>i!==di),desc=di>=0?rest[di]:"";
+  return `<span class="skc"><span class="skh"><b>${esc(m[1])}</b>${lv?`<span class="lv">${esc(lv)}</span>`:""}</span>${chips.length?`<span class="skt">${chips.map(v=>`<i>${esc(v)}</i>`).join("")}</span>`:""}${desc?`<span class="skd">${esc(desc)}</span>`:""}</span>`;}
