@@ -117,7 +117,7 @@ function nfModalOpen(f,n){const d=jgDoc(f),fields=d.fields&&d.fields.length?d.fi
         res.innerHTML=L.length?L.map(sc=>`<button type="button" data-ausa="${esc(sc.id)}"><b>${esc(sc.name)}</b><small>${esc([campOf(sc)?.name,sc.lastDay].filter(Boolean).join(" · "))}</small></button>`).join(""):`<small>맞는 세션이 없어요</small>`;
         res.querySelectorAll("[data-ausa]").forEach(b=>b.onclick=()=>{AD.ausc[au]=[...(AD.ausc[au]||[]),b.dataset.ausa];qi.value="";drawChips();find();qi.focus();});};
       qi.oninput=find;qi.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();res.querySelector("[data-ausa]")?.click();}};drawChips();
-      info.querySelector("[data-audel]").onclick=async()=>{if(!confirm(`"${A0?A0.name:"AU"}" AU를 지울까요? 멤버들의 이 AU 프로필도 함께 안 보이게 돼요.`))return;
+      info.querySelector("[data-audel]").onclick=async()=>{if(!await uiConfirm(`"${A0?A0.name:"AU"}" AU를 지울까요? 멤버들의 이 AU 프로필도 함께 안 보이게 돼요.`))return;
         try{await jgPut(f,{aus:AD.aus.filter(a=>a.id!==au),ausc:Object.fromEntries(Object.entries(AD.ausc).filter(([k])=>k!==au))});S.nfAu="";S.nfAuD=null;S.jgDraft=null;close(true);render();nfModalOpen(f,n);}catch(e){writeFail(e);}};}
     // 수정 중에는 아래 전신 줄에 ＋·이름·✕가 생겨요 (저장을 눌러야 남아요)
     const P=au?PA:B;const drawShots=()=>{el.querySelector(".pic .shots")?.remove();const h=nfShotsHTML(P,true);if(h){el.querySelector(".pic").insertAdjacentHTML("beforeend",h);nfShotsBind(el.querySelector(".pic .shots"),f,P,drawShots);const fl=[P.cut,...(P.cuts||[])].filter(x=>x&&x.u),im=el.querySelector(".pic>img.mainimg"),x=fl[Math.min(S.nfShot||0,fl.length-1)];if(im&&x)im.src=x.u;}};drawShots();

@@ -241,7 +241,7 @@ function bindEmoAdmin(){
       await S.db.doc("scenarios/_site").set({emo:list},{merge:true});S.site={...S.site,emo:list};
       S.emBlob=null;S.emPrev=null;toast(`:${n}: 를 등록했어요`);render();}
     catch(e){b.disabled=false;toast("등록하지 못했어요"+(e&&e.code?` (${e.code})`:""));}};
-  document.querySelectorAll("[data-emdel]").forEach(b=>b.onclick=async()=>{const n=b.dataset.emdel;if(!confirm(`:${n}: 이모티콘을 지울까요? 이미 쓴 글에서는 :${n}: 글자로 보이게 돼요.`))return;
+  document.querySelectorAll("[data-emdel]").forEach(b=>b.onclick=async()=>{const n=b.dataset.emdel;if(!await uiConfirm(`:${n}: 이모티콘을 지울까요? 이미 쓴 글에서는 :${n}: 글자로 보이게 돼요.`))return;
     const list=(site().emo||[]).filter(e=>e.n!==n),old=(site().emo||[]).find(e=>e.n===n);
     try{await S.db.doc("scenarios/_site").set({emo:list},{merge:true});S.site={...S.site,emo:list};if(old&&old.p)S.storage.ref(old.p).delete().catch(()=>{});render();}catch(e){writeFail(e);}});
 }

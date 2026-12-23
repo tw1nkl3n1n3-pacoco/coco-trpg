@@ -17,11 +17,20 @@
 <link rel="stylesheet" href="css/yearly.css?v=202612142105">
 </head>
 <body data-theme="plain">
+<div id="splash" aria-hidden="true"><div class="spi"></div><div class="spt"></div><div class="spd"><i></i><i></i><i></i></div></div>
+<script>
+// 첫 접속 로딩 화면: 지난번에 본 사이트 아이콘·이름(이 브라우저에 저장)으로 바로 채워요
+(function(){var s=null;try{s=JSON.parse(localStorage.getItem("trpg-site")||"null");}catch(e){}
+var sp=document.getElementById("splash"),ic=sp.querySelector(".spi"),t=sp.querySelector(".spt"),v=s&&s.icon||"";
+if(/^(data:image\/|https:\/\/)/.test(v)){var im=document.createElement("img");im.src=v;im.alt="";ic.appendChild(im);}else if(v){ic.textContent=v;}else{ic.textContent="📜";}
+t.textContent=(s&&s.title)||document.title||"";})();
+</script>
 <div id="app"></div>
 <div id="layer"></div>
 
 <script src="js/audio.js?v=202612142105"></script>
 <script src="js/core.js?v=202612142105"></script>
+<script src="js/motion.js?v=202612142105"></script>
 <script src="js/admin.js?v=202612142105"></script>
 <script src="js/yearly.js?v=202612142105"></script>
 <script src="js/yrimg.js?v=202612142105"></script>

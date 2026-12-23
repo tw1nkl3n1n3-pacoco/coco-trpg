@@ -15,27 +15,35 @@ async function bookLoad(){
   const B=S.book;if(!B)return;const sc=scenById(B.scid);
   if(!sc||!S.db||!S.loaded){B.tries=(B.tries||0)+1;if(B.tries<60)setTimeout(bookLoad,400);else render();return;}
   if(!bookCan(sc)){render();return;}
-  const g=groups().find(x=>x.scen===sc.name);const parts=[];
-  try{
-    for(const d of g?g.days:[])for(const s of d.parts){
-      const snap=await S.db.collection(`sessions/${s.id}/chunks`).get();
-      const chunks={};snap.docs.forEach(x=>{chunks[x.data().i]=x.data().b||[];});
-      parts.push({sid:s.id,day:d.day,part:s.part,chunks});
-    }
-  }catch(e){B.err=e.code==="permission-denied"?"로그가 잠겨 있어요. 세션 비밀번호로 들어와 주세요.":"로그를 불러오지 못했어요: "+(e.code||e.message);render();return;}
+  const g=groups().find(x=>x.scen===sc.name),list=[];
+  for(const d of g?g.days:[])for(const s of d.parts)list.push({s,d});
+  // 1) 기억해 둔 로그 묶음이 있으면 먼저 보여줘요 (최신본이 올 때까지 고치기는 잠가요)
+  const mem=NAVC.book.get(sc.id);
+  if(mem&&!B.parts){B.cache=await bookCacheGet(sc.id);if(S.book!==B)return;B.parts=mem;B.stale=true;B.ver=(B.ver||0)+1;watchRevs(sc.id);render();}
+  // 2) 회차들을 한꺼번에 새로 받아요
+  let parts;
+  try{parts=await Promise.all(list.map(async({s,d})=>{const snap=await S.db.collection(`sessions/${s.id}/chunks`).get();
+      const chunks={};snap.docs.forEach(x=>{chunks[x.data().i]=x.data().b||[];});return {sid:s.id,day:d.day,part:s.part,chunks};}));}
+  catch(e){if(B.parts){B.stale=false;return;}B.err=e.code==="permission-denied"?"로그가 잠겨 있어요. 세션 비밀번호로 들어와 주세요.":"로그를 불러오지 못했어요: "+(e.code||e.message);render();return;}
   if(S.book!==B)return;
+  const sig=P=>JSON.stringify(P.map(p=>[p.sid,p.day,p.part,p.chunks]));
+  if(B.parts&&B.stale){B.stale=false;if(sig(B.parts)===sig(parts)){NAVC.book.set(sc.id,B.parts);return;}
+    NAVC.book.set(sc.id,parts);B.parts=parts;B.ver=(B.ver||0)+1;render();return;}
+  NAVC.book.set(sc.id,parts);
   B.cache=await bookCacheGet(sc.id);if(S.book!==B)return;
   B.parts=parts;B.ver=(B.ver||0)+1;watchRevs(sc.id);render();
 }
 function bookItems(P){const out=[];Object.keys(P.chunks).map(Number).sort((a,b)=>a-b).forEach(ci=>P.chunks[ci].forEach(b=>out.push({b,ci,sid:P.sid})));return out;}
 // 고친 내용은 세션 로그(chunks)에 바로 저장해요 · 같은 줄을 로그 페이지에서도 보게 돼요
+function bookStaleNo(){if(S.book&&S.book.stale){toast("최신 로그를 받는 중이에요 · 잠깐 뒤에 다시 해 주세요");return true;}return false;}
 async function bookSet(changes,noUndo){
-  const B=S.book;if(!B||!B.parts)return;const by={},inv=[];
+  const B=S.book;if(!B||!B.parts||bookStaleNo())return;const by={},inv=[];
   changes.forEach(c=>{const P=B.parts.find(p=>p.sid===c.sid);if(!P)return;const arr=P.chunks[c.ci];const b=arr&&arr.find(x=>x.id===c.id);if(!b)return;
     const f0={};Object.keys(c.f).forEach(k=>{f0[k]=b[k];});inv.push({sid:c.sid,ci:c.ci,id:c.id,f:f0});
     Object.keys(c.f).forEach(k=>{if(c.f[k]===undefined)delete b[k];else b[k]=c.f[k];});B.ver=(B.ver||0)+1;(by[c.sid+"|"+c.ci]=by[c.sid+"|"+c.ci]||[]).push({t:"set",id:c.id,f:c.f});});
   if(!noUndo&&inv.length){(B.undo=B.undo||[]).push(inv);if(B.undo.length>100)B.undo.shift();}
   bookRender();
+  Object.keys(by).forEach(k=>NAVC.sess.delete(k.split("|")[0]));/* 책에서 고친 회차의 로그 기억은 비워요 */
   try{for(const key of Object.keys(by)){const [sid,ci]=key.split("|");const ref=S.db.doc(`sessions/${sid}/chunks/${ckey(+ci)}`);
     await S.db.runTransaction(async tx=>{const d=await tx.get(ref);const arr=d.exists?clone(d.data().b||[]):[];by[key].forEach(op=>applyOp(arr,op));tx.set(ref,{i:+ci,b:arr});});}
   }catch(e){writeFail(e);}
@@ -202,7 +210,7 @@ function bookFolios(pages,startNo){let d0=null;pages.forEach((p,i)=>{if(p.day)d0
 // ---------- 화면 ----------
 function bookHTML(){
   const B=S.book,sc=scenById(B.scid);
-  if(!sc)return `<div class="bookwrap">${loaderHTML()}</div>`;
+  if(!sc)return `<div class="bookwrap">${loaderHTML("book")}</div>`;
   if(!bookCan(sc))return `<div class="sc-page"><div class="notice">리플레이북은 세션 비밀번호로 들어온 사람만 볼 수 있어요.</div><button class="ghost" onclick="location.hash='c-${esc(sc.id)}'">← 세션 페이지</button></div>`;
   const th=themeOf(sc)||"plain",acc=BOOK_ACC[th]||BOOK_ACC.plain,Z=BOOK_SIZES[B.size]||BOOK_SIZES.a5;
   const bar=`<div class="bkbar"><a class="ghost" href="#c-${esc(sc.id)}">← 세션 페이지</a><b>📖 ${esc(sc.name)}</b>
@@ -211,7 +219,7 @@ function bookHTML(){
     <span class="sp"></span><span class="cnt" id="bkcnt"></span><button class="pri" id="bkprint">PDF로 저장 · 인쇄</button></div>
     ${bookCan(sc)?`<div class="bktip">줄을 눌러 고르면 고치기·잡담·빼기를 할 수 있어요 · 더블클릭 고치기 · <kbd>C</kbd> 잡담 <kbd>X</kbd> 빼기 <kbd>G</kbd> GM 대사↔상황 묘사 · <kbd>M</kbd> 위 대사와 합치기 · 고치는 중 <kbd>Ctrl</kbd>+<kbd>Enter</kbd> 대사 나누기 · <kbd>Shift</kbd>+클릭 여러 줄 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 · 단락 제목을 누르면 단락 통째로 빼기</div>`:""}`;
   if(B.err)return `<div class="bookwrap" style="--acc:${acc}">${bar}<div class="notice">${esc(B.err)}</div></div>`;
-  if(!B.parts)return `<div class="bookwrap" style="--acc:${acc}">${bar}${loaderHTML()}</div>`;
+  if(!B.parts)return `<div class="bookwrap" style="--acc:${acc}">${bar}${loaderHTML("book")}</div>`;
   if(!B.parts.length)return `<div class="bookwrap" style="--acc:${acc}">${bar}<div class="notice">이 세션에는 아직 로그가 없어요.</div></div>`;
   return `<div class="bookwrap mode-${B.mode}${B.zebra?" zebra":""}" style="--acc:${acc};--pw:${Z.w}px;--ph:${Z.h}px" data-size="${B.size}" data-th="${th}">${bar}
     ${B.mode==="edit"&&false?`<div class="bkedit"><div class="bkkeys"><span>클릭 고르기 · <kbd>Shift</kbd>+클릭/드래그 여러 줄</span><span><kbd>C</kbd>잡담</span><span><kbd>X</kbd>빼기</span><span><kbd>B</kbd>본세션 시작</span><span>더블클릭·<kbd>Enter</kbd> 고치기</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</span><span><kbd>?</kbd> 전체 조작</span></div><div class="bksheet" id="bksheet"></div></div>`:`<div class="bkinfopop" id="bkinfopop"${B.infoOpen?"":" hidden"}></div><div class="bkpages${bookCan(sc)?" ed":""}${B.show?" show":""}" id="bkpages"></div>`}
@@ -488,7 +496,7 @@ function bindBookPages(sc){
     if(B.editing)return;const id=el.dataset.bid;
     if(e.shiftKey&&B.anchor){bookRangeTo(id);window.getSelection&&window.getSelection().removeAllRanges();}else{B.sel=new Set([id]);B.anchor=id;B.cur=id;}
     bookPaint();};
-  host.ondblclick=e=>{const el=e.target.closest("[data-bid]");if(!el||B.editing)return;const x=B.flat.find(y=>y.id===el.dataset.bid);if(!x||!["line","nar","hand"].includes(x.k))return;
+  host.ondblclick=e=>{const el=e.target.closest("[data-bid]");if(!el||B.editing||bookStaleNo())return;const x=B.flat.find(y=>y.id===el.dataset.bid);if(!x||!["line","nar","hand"].includes(x.k))return;
     window.getSelection&&window.getSelection().removeAllRanges();
     // 그 줄(쪽에 나뉘어 있으면 첫 조각)만 고치는 칸으로 바꿔요 · 나머지 조각은 잠깐 숨겨요
     const pcs=[...host.querySelectorAll(`[data-bid="${CSS.escape(x.id)}"]`)];if(!pcs.length)return;
@@ -540,7 +548,7 @@ function bookMergeUp(x){const B=S.book,y=bookPrevOf(x);if(!y){toast("위에 합�
   B.sel=new Set([y.id]);B.anchor=B.cur=y.id;
   bookOps([{sid:y.sid,ci:y.ci,op:{t:"set",id:y.id,f:{x:(a.x||"").replace(/\s+$/,"")+" "+(b.x||"").replace(/^\s+/,"")}}},{sid:x.sid,ci:x.ci,op:{t:"del",id:x.id}}]);}
 // 여러 가지 고치기(set·del·ins)를 한 번에: 화면에 바로 · 되돌리기 쌓기 · 로그 조각에 저장
-async function bookOps(list,noUndo){const B=S.book;if(!B||!B.parts)return;const by={},inv=[];
+async function bookOps(list,noUndo){const B=S.book;if(!B||!B.parts||bookStaleNo())return;const by={},inv=[];
   list.forEach(({sid,ci,op})=>{const P=B.parts.find(p=>p.sid===sid);if(!P)return;const arr=P.chunks[ci]=P.chunks[ci]||[];
     if(op.t==="set"){const b=arr.find(z=>z.id===op.id);if(!b)return;const f0={};Object.keys(op.f).forEach(k=>{f0[k]=b[k];});inv.unshift({sid,ci,op:{t:"set",id:op.id,f:f0}});}
     else if(op.t==="del"){const i=arr.findIndex(z=>z.id===op.id);if(i<0)return;inv.unshift({sid,ci,op:{t:"ins",after:i?arr[i-1].id:null,b:clone(arr[i])}});}
@@ -548,6 +556,7 @@ async function bookOps(list,noUndo){const B=S.book;if(!B||!B.parts)return;const 
     applyOp(arr,op);(by[sid+"|"+ci]=by[sid+"|"+ci]||[]).push(op);});
   B.ver=(B.ver||0)+1;if(!noUndo&&inv.length){(B.undo=B.undo||[]).push({ops:inv});if(B.undo.length>100)B.undo.shift();}
   bookRender();
+  Object.keys(by).forEach(k=>NAVC.sess.delete(k.split("|")[0]));/* 책에서 고친 회차의 로그 기억은 비워요 */
   try{for(const key of Object.keys(by)){const [sid,ci]=key.split("|");const ref=S.db.doc(`sessions/${sid}/chunks/${ckey(+ci)}`);
     await S.db.runTransaction(async tx=>{const d=await tx.get(ref);const arr=d.exists?clone(d.data().b||[]):[];by[key].forEach(op=>applyOp(arr,op));tx.set(ref,{i:+ci,b:arr});});}
   }catch(e){writeFail(e);}}

@@ -1,13 +1,13 @@
 // 코코 로그방 · 세션 후기·로그 댓글·이모티콘·블로그식 편집기
 // (js/ 파일들은 한 덩어리처럼 이어서 읽어요 · 순서는 index.html)
 // ---------- 세션 후기 ----------
-async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(ok||"복사했어요");}catch(e){prompt("이 주소를 복사해 주세요",t);}}
+async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(ok||"복사했어요");}catch(e){uiPrompt("이 주소를 복사해 주세요",t,{ok:"닫기"});}}
 // reviews/{rid}: 누구나 읽기 · 시나리오를 연 멤버가 쓰고, 쓴 브라우저(uid)와 주인만 고쳐요
 S.revs={};S.revForm=null;S.revPage=null;
 function watchRevs(scid){
   if(!S.db||S.revs[scid]!==undefined)return;
   S.revs[scid]=null;
-  S.db.collection("reviews").where("scid","==",scid).onSnapshot(snap=>{
+  S.db.collection("reviews").where("scid","==",scid).onSnapshot(snap=>{NAVC.rev.clear();/* 후기가 바뀌면 기억해 둔 후기 페이지는 비워요 */
     S.revs[scid]=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.created||0)-(b.created||0));
     // 후기를 쓰는 중이면 다시 그리지 않아요 (쓰던 글이 지워지지 않게)
     if((S.cid===scid||S.gid===scid)&&!S.scEdit&&!S.campEdit&&!(S.revForm&&S.revForm.scid===scid))render();
@@ -59,7 +59,7 @@ function bindRevs(sc){
   document.querySelectorAll("[data-rvedit]").forEach(b=>b.onclick=async()=>{const r=byId(b.dataset.rvedit);if(!r)return;
     S.revForm={scid:sc.id,id:r.id,k:r.k,mode:r.url?"url":"text",text:r.text||"",html:r.html!=null?r.html:null,url:r.url||"",lpw:r.lpw||""};render();});
   document.querySelectorAll("[data-rvlpw]").forEach(b=>b.onclick=()=>{const r=byId(b.dataset.rvlpw);r&&copyText(r.lpw,"비밀번호를 복사했어요");});
-  document.querySelectorAll("[data-rvdel]").forEach(b=>b.onclick=async()=>{const r=byId(b.dataset.rvdel);if(!r||!confirm(`${revWho(sc,r).name} 님의 후기를 지울까요? 되돌릴 수 없어요.`))return;
+  document.querySelectorAll("[data-rvdel]").forEach(b=>b.onclick=async()=>{const r=byId(b.dataset.rvdel);if(!r||!await uiConfirm(`${revWho(sc,r).name} 님의 후기를 지울까요? 되돌릴 수 없어요.`))return;
     try{await S.db.doc("reviews/"+r.id).delete();}catch(e){writeFail(e);}});
   const f=S.revForm;if(!f||f.scid!==sc.id)return;
   const pull=()=>{const k=$("#rv-k");if(k)f.k=k.value;const w=$("#rv-wed");if(w)f.html=wedValue(w);const u=$("#rv-url");if(u)f.url=u.value.trim();const lp=$("#rv-lpw");if(lp)f.lpw=lp.value.trim();};
@@ -97,18 +97,19 @@ function bindRevs(sc){
 const rid4=()=>Math.random().toString(36).slice(2,6);
 // 후기 하나만 보는 페이지 (#r-후기id) — 비밀번호 없이 열려요
 async function openRevPage(rid){
-  S.revPage={rid,loading:true};render();
-  try{const d=await S.db.doc("reviews/"+rid).get();if(!d.exists){S.revPage={rid,err:"후기를 찾을 수 없어요."};render();return;}
+  const mem=NAVC.rev.get(rid);S.revPage=mem?{...mem}:{rid,loading:true};render();
+  try{const d=await S.db.doc("reviews/"+rid).get();if(!S.revPage||S.revPage.rid!==rid)return;if(!d.exists){NAVC.rev.delete(rid);S.revPage={rid,err:"후기를 찾을 수 없어요."};render();return;}
     const r={id:d.id,...d.data()};const s=await S.db.doc("scenarios/"+r.scid).get();
     let sc=s.exists?{id:s.id,...s.data()}:null;
     if(!sc){const g=await S.db.doc("camps/"+r.scid).get();if(g.exists){const c={id:g.id,...g.data()};sc={id:c.id,name:c.name,sp:[],isCampSc:true,place:c.place||"",when:campWhen(c)};}}
-    S.revPage={rid,r,sc};}
-  catch(e){S.revPage={rid,err:"후기를 불러오지 못했어요."};}
+    if(!S.revPage||S.revPage.rid!==rid)return;const nv={rid,r,sc};NAVC.rev.set(rid,nv);
+    if(mem&&JSON.stringify(mem)===JSON.stringify(nv))return;S.revPage={...nv};}
+  catch(e){if(mem)return;S.revPage={rid,err:"후기를 불러오지 못했어요."};}
   render();
 }
 function revPageHTML(){
   const P=S.revPage||{};
-  if(P.loading)return `<div class="rvpage">${loaderHTML()}</div>`;
+  if(P.loading)return `<div class="rvpage">${loaderHTML("post")}</div>`;
   if(P.err)return `<div class="rvpage"><div class="notice bad">${esc(P.err)}</div></div>`;
   return `<div class="rvpage">${revCardHTML(P.sc,P.r,true)}</div>`;
 }
@@ -135,7 +136,7 @@ async function importBuilt(built,pre="",cfg={}){
       if(gmK&&!(L.gm&&L.sp.some(x=>x.k===L.gm)))L.gm=gmK;if(cfg.system&&!L.system)L.system=cfg.system;if(cfg.orig&&!L.orig)L.orig=cfg.orig;if(cfg.camp&&!L.camp){L.camp=cfg.camp;if(cfg.gaiden)L.gaiden=true;}if(cfg.fix&&!L.fix&&!L.camp)L.fix=cfg.fix;if(meta.day&&meta.n){L.dn={...(L.dn||{})};L.dn[meta.day]=S.sessions.filter(x=>x.scid===sc.id&&x.day===meta.day&&x.id!==sid).reduce((t,x)=>t+(+x.n||0),0)+(+meta.n||0);}});
     if(cfg.camp){const c=campById(cfg.camp);if(c&&!(c.eps||[]).includes(sc.id)){const eps=[...campEps(c).map(e=>e.id).filter(x=>x!==sc.id),sc.id];await S.db.doc("camps/"+cfg.camp).update({eps});
       if(!cfg.gaiden){c.eps=eps;const ns=scenById(sc.id);if(ns)ns.camp=cfg.camp;await closePrevEps(cfg.camp,sc.id);}}}
-    await retry(()=>S.db.doc("sessions/"+sid).set(meta));
+    NAVC.bustScen(sc.id);await retry(()=>S.db.doc("sessions/"+sid).set(meta));
     for(let i=0;i<chunks.length;i++){
       setProg(prog,`${pre}대사 올리는 중… ${i+1}/${chunks.length}`,(i+1)/chunks.length);
       await retry(()=>S.db.doc(`sessions/${sid}/chunks/${ckey(i)}`).set({i,b:chunks[i]}));
@@ -156,7 +157,7 @@ async function recalcDC(scid,day,extra=[]){if(!S.canAdmin||!scid||!day)return;co
   const ids=[...new Set([...S.sessions.filter(x=>x.scid===scid&&x.day===day).map(x=>x.id),...extra])];let n=0;
   for(const id of ids){const snap=await S.db.collection(`sessions/${id}/chunks`).get();snap.forEach(d=>(d.data().b||[]).forEach(b=>{if(mk.has(b.s))n+=charsOf(b);}));}
   await mutateScen(scid,L=>{L.dc={...(L.dc||{}),[day]:n};});}
-async function deleteSession(sid){
+async function deleteSession(sid){NAVC.bustSess(sid);
   try{
     const snap=await S.db.collection(`sessions/${sid}/chunks`).get();
     for(const d of snap.docs){await retry(()=>S.db.doc(`sessions/${sid}/chunks/${d.id}`).delete());await sleep(100);}
@@ -273,7 +274,7 @@ function cmBind(root){
   root.querySelectorAll("[data-cmedx]").forEach(b=>b.onclick=()=>{S.cmEdit=null;cmRefreshForce();});
   root.querySelectorAll("[data-cmeds]").forEach(b=>b.onclick=async()=>{const id=b.dataset.cmeds,t=root.querySelector(`[data-cmedta="${CSS.escape(id)}"]`),text=(t?.value||"").trim();if(!text)return;
     try{await S.db.doc("comments/"+id).update({text:text.slice(0,2000),updated:Date.now()});S.cmEdit=null;t.blur();cmRefreshForce();}catch(e){toast("고치지 못했어요");}});
-  root.querySelectorAll("[data-cmdel]").forEach(b=>b.onclick=async()=>{if(!confirm("이 댓글을 지울까요?"))return;
+  root.querySelectorAll("[data-cmdel]").forEach(b=>b.onclick=async()=>{if(!await uiConfirm("이 댓글을 지울까요?"))return;
     try{await S.db.doc("comments/"+b.dataset.cmdel).delete();}catch(e){toast("지우지 못했어요");}});
 }
 function cmRefreshForce(){const a=document.activeElement;a&&a.blur&&a.matches("textarea")&&a.blur();cmRefresh();}
@@ -379,7 +380,7 @@ function bindWed(root,scid){
     else if(w==="quote"){if(block()==="BLOCKQUOTE"){const q=getSelection().anchorNode&&(getSelection().anchorNode.nodeType===1?getSelection().anchorNode:getSelection().anchorNode.parentElement).closest("blockquote");if(q&&q.classList.contains("say")){const d=document.createElement("div");d.textContent=q.querySelector(".sq")?.textContent||"";q.replaceWith(d);}else cmd("formatBlock","div");}else sayPop();}
     else if(w==="hr")cmd("insertHorizontalRule");
     else if(w==="center")cmd(document.queryCommandState("justifyCenter")?"justifyLeft":"justifyCenter");
-    else if(w==="link"){const u=prompt("링크 주소 (https://…)");if(u&&/^https?:\/\/\S+/.test(u.trim())){const s=getSelection();if(saved&&!saved.collapsed)cmd("createLink",u.trim());else ins(`<a href="${esc(u.trim())}">${esc(u.trim())}</a>&nbsp;`);}}
+    else if(w==="link"){uiPrompt("링크 주소","",{ph:"https://…"}).then(u=>{if(u&&/^https?:\/\/\S+/.test(u.trim())){if(saved&&!saved.collapsed)cmd("createLink",u.trim());else ins(`<a href="${esc(u.trim())}">${esc(u.trim())}</a>&nbsp;`);}});}
     else if(w==="img")file.click();
     else if(w==="emo")emoPop(root,n=>{const u=emoMap()[n];if(u)ins(emoImg(n,u)+"&#8203;");});
     else if(w==="color"){document.querySelectorAll(".wcolor").forEach(x=>x.remove());const p=document.createElement("div");p.className="wcolor";

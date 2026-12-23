@@ -5,6 +5,8 @@
 S.galCms={};S.galItems=[];S.galOpen=null;S.gEdit=null;S.fixDocs={};
 const _galSubs={};let _galKey="";const _fixSubs={};
 // 게시물 하나에 사진 여러 장 (imgs) · 예전 한 장짜리는 u/o를 그대로
+// 그림 크기를 알면 자리를 미리 잡아요 (다 받은 뒤 화면이 밀리지 않게)
+const imgWH=q=>q&&+q.w>0&&+q.h>0?` width="${+q.w}" height="${+q.h}"`:"";
 function galImgs(p){return p&&Array.isArray(p.imgs)&&p.imgs.length?p.imgs:p?[{u:p.u,o:p.o,p:p.p,op:p.op,w:p.w,h:p.h,fn:p.fn,sz:p.sz}]:[];}
 // 한 출처(시나리오 id · 고정탁 키)의 게시물: posts 컬렉션 + 아직 안 옮긴 예전 gal
 function galRaw(o,id){id=id||(o&&o.id)||"";const P=(S.posts||[]).filter(p=>p.src===id),ids=new Set(P.map(p=>p.id));
@@ -42,8 +44,8 @@ const galTitle=p=>galT(p)==="txt"?(p.title||""):(p.cap||p.title||"");
 function galLink(p){const c=p.kind==="fx"?fixCode(decodeURIComponent(String(p.src).slice(3))):"";return `${location.origin+location.pathname}#p-${c||p.src}~${p.id}`;}
 function galCardHTML(p){const t=galT(p),im=galImgs(p),lk=!!p.nolink;
   const media=t==="txt"?`<div class="txtc"><b>${esc(p.title||"제목 없음")}</b><p>${esc(String(p.body||"").slice(0,180))}</p></div>`
-    :im.length>1?`<div class="sl">${im.map(q=>`<img src="${esc(q.u||q.o)}" alt="" loading="lazy" decoding="async">`).join("")}</div><span class="pg"><b>1</b>/${im.length}</span><span class="dots">${im.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</span>`
-    :`<img src="${esc(im[0]?.u||im[0]?.o||"")}" alt="${esc(p.cap||"")}" loading="lazy" decoding="async">`;
+    :im.length>1?`<div class="sl">${im.map(q=>`<img src="${esc(q.u||q.o)}" alt=""${imgWH(q)} loading="lazy" decoding="async">`).join("")}</div><span class="pg"><b>1</b>/${im.length}</span><span class="dots">${im.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</span>`
+    :`<img src="${esc(im[0]?.u||im[0]?.o||"")}" alt="${esc(p.cap||"")}"${imgWH(im[0])} loading="lazy" decoding="async">`;
   return `<figure data-gal="${esc(p.id)}" class="gt-${t}${lk?" lock":""}"><div class="im">${media}${t==="txt"?`<span class="gk">텍스트</span>`:""}${lk?`<div class="lk"><b>LOCKED</b><span>링크 공유 안 함</span></div>`:`<button type="button" class="glnk" data-glink="${esc(p.id)}" title="이 게시물 링크 복사">🔗</button>`}${p.label?`<span class="from">${esc(p.label)}</span>`:""}</div>
       <figcaption><span class="t">${esc(galTitle(p))}</span><span class="c" data-galc="${esc(p.id)}"></span><span class="m">${esc(p.by||"")}${p.by?" · ":""}${galDate(p.at)}</span></figcaption></figure>`;}
 function galAll(srcs,newest){return srcs.flatMap(s=>s.list.map(p=>({...p,src:s.id,kind:s.kind,label:s.label}))).sort((a,b)=>newest?(b.at||0)-(a.at||0):(a.at||0)-(b.at||0));}
@@ -154,7 +156,7 @@ function galLBRefresh(force){
       ${p.nolink?`<span class="tb off" title="외부 링크를 막은 게시물">🔒 링크 막음</span>`:`<button type="button" class="tb" data-glb="link">🔗 링크</button>`}
       ${t==="img"?`<a id="glbo" href="${esc(q.o||q.u)}" target="_blank" rel="noopener" title="원본 열기">⤓ 원본</a>`:""}<button type="button" class="x" data-glb="x" title="닫기">✕</button></div>
     <div class="stage">${t==="txt"?`<article class="glpaper" style="--fs:${fs}px"><div class="tk">TEXT</div><h1>${esc(p.title||"제목 없음")}</h1><div class="pm">${esc(p.by||"")}${p.by?" · ":""}${p.at?new Date(p.at).toLocaleDateString("ko-KR"):""} · ${len.toLocaleString()}자</div>${galBodyHTML(p)}</article>`
-        :`<div class="col">${IM.map((x,k)=>`<img src="${esc(x.u||x.o)}" alt="" data-k="${k}"${k>1?' loading="lazy"':""} decoding="async">`).join("")}</div>`}
+        :`<div class="col">${IM.map((x,k)=>`<img src="${esc(x.u||x.o)}" alt=""${imgWH(x)} data-k="${k}"${k>1?' loading="lazy"':""} decoding="async">`).join("")}</div>`}
       ${IM.length>1?`<div class="ipg"><b>${S.galImg+1}</b><i></i>${IM.length}</div>`:""}</div>
     ${L.length>1?`<button type="button" class="nv l" data-glb="prev" title="이전 게시물">‹</button><button type="button" class="nv r" data-glb="next" title="다음 게시물">›</button>`:""}
     <div class="side"><div class="meta"><div class="k">#${n2(i+1)}${p.label?` · <a href="#c-${esc(p.src)}">${esc(p.label)}</a>`:""}</div>
@@ -288,7 +290,7 @@ function galPlain(html){const d=document.createElement("div");d.style.cssText="p
 function galBodyHTML(p){return p.html?`<div class="rich">${richView(p.html)}</div>`:galTxtHTML(p.body);}
 function galTxtHTML(b){return String(b||"").replace(/\r/g,"").split(/\n\s*\n+/).map(par=>/^\s*(\*\s*){3,}\s*$/.test(par)?`<div class="sep">◆ ◆ ◆</div>`:`<p>${esc(qfix(par.trim())).replace(/\n/g,"<br>")}</p>`).join("");}
 // ---------- 게시물 하나만 보는 페이지 (#p-출처~id) — 비밀번호 없이 · 댓글은 페이지로 들어가서 ----------
-async function openPostPage(key){let [src,id]=key.split("~");S.postPage={key,loading:true};render();
+async function openPostPage(key){let [src,id]=key.split("~");const mem=NAVC.post.get(key);S.postPage=mem?{...mem}:{key,loading:true};render();
   // 짧은 코드면 사이트 정보가 올 때까지 잠깐 기다렸다가 고정탁 키로
   if(!src.startsWith("fx_")){for(let i=0;i<40&&!S.scensLoaded;i++)await new Promise(r=>setTimeout(r,100));const n=fixByCode(src);if(n)src=fixKey(n);}
   if(!S.postPage||S.postPage.key!==key)return;
@@ -297,12 +299,15 @@ async function openPostPage(key){let [src,id]=key.split("~");S.postPage={key,loa
     if(!p)p=data&&(data.gal||[]).find(x=>x.id===id);
     if(!p){S.postPage={key,err:"게시물을 찾을 수 없어요."};render();return;}
     const name=fx?decodeURIComponent(src.slice(3)):(data.name||"");if(fx)S.fixDocs[src]={...(S.fixDocs[src]||{}),...data};
-    S.postPage={key,src,fx,name,sc:fx?null:{id:src,...data},p:{...p,src,kind:fx?"fx":"sc"}};}
-  catch(e){S.postPage={key,err:"게시물을 불러오지 못했어요."};}
-  render();window.scrollTo(0,0);}
+    if(!S.postPage||S.postPage.key!==key)return;
+    const np={key,src,fx,name,sc:fx?null:{id:src,...data},p:{...p,src,kind:fx?"fx":"sc"}};NAVC.post.set(key,np);
+    // 기억해 둔 것과 같으면 다시 그리지 않아요 (뒤에서 확인만)
+    if(mem&&JSON.stringify(mem)===JSON.stringify(np))return;S.postPage={...np};}
+  catch(e){if(mem)return;S.postPage={key,err:"게시물을 불러오지 못했어요."};}
+  render();if(!mem)window.scrollTo(0,0);}
 function postPageTheme(){const P=S.postPage||{};if(!P.p)return "plain";if(P.fx)return fixWord(P.name)==="페어"?"jg":"plain";return themeOf(P.sc)||"plain";}
 function postPageHTML(){const P=S.postPage||{};
-  if(P.loading)return `<div class="pstpage">${loaderHTML()}</div>`;
+  if(P.loading)return `<div class="pstpage">${loaderHTML("post")}</div>`;
   if(P.err)return `<div class="pstpage"><div class="notice bad">${esc(P.err)}</div></div>`;
   const p=P.p,t=galT(p),IM=galImgs(p),W=P.fx?fixWord(P.name):"세션",go=P.fx?fixHref(P.name):`#c-${P.src}`;
   const ft=`<div class="pstft"><a class="pri" href="${go}" data-pstgo>${esc(W)} 페이지로 →</a><span>${esc(W)} 비밀번호로 들어가면 이 게시물의 댓글을 보고 달 수 있어요</span></div>`;
@@ -311,7 +316,7 @@ function postPageHTML(){const P=S.postPage||{};
   const len=String(p.body||"").replace(/\s/g,"").length;
   return `<div class="pstpage">${head}
     ${t==="txt"?`<article class="glpaper" style="--fs:${S.grdFs||17}px"><div class="tk">TEXT</div><h1>${esc(p.title||"제목 없음")}</h1><div class="pm">${esc(p.by||"")}${p.by?" · ":""}${p.at?new Date(p.at).toLocaleDateString("ko-KR"):""} · ${len.toLocaleString()}자</div>${galBodyHTML(p)}</article>`
-      :`<div class="psth"><h2>${esc(galTitle(p)||"")}</h2><div class="pm">${esc(p.by||"")}${p.by?" · ":""}${p.at?new Date(p.at).toLocaleDateString("ko-KR"):""}${IM.length>1?` · ${IM.length}장`:""}</div></div><div class="pstimgs">${IM.map(q=>`<img src="${esc(q.u||q.o)}" alt="" loading="lazy" decoding="async">`).join("")}</div>`}
+      :`<div class="psth"><h2>${esc(galTitle(p)||"")}</h2><div class="pm">${esc(p.by||"")}${p.by?" · ":""}${p.at?new Date(p.at).toLocaleDateString("ko-KR"):""}${IM.length>1?` · ${IM.length}장`:""}</div></div><div class="pstimgs">${IM.map(q=>`<img src="${esc(q.u||q.o)}" alt=""${imgWH(q)} loading="lazy" decoding="async">`).join("")}</div>`}
     ${ft}</div>`;}
 function bindPostPage(){
   const a=document.querySelector("[data-pstgo]"),P=S.postPage;if(a&&P&&P.p)a.onclick=()=>{try{sessionStorage.setItem("galGo",JSON.stringify({src:P.src,id:P.p.id,at:Date.now()}));}catch(e){}};}

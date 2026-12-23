@@ -79,7 +79,7 @@ function bindPartEdit(){document.querySelectorAll("[data-edit]").forEach(b=>b.on
 // ---------- home & import ----------
 // 카드 이미지: 대표 이미지(갤러리에서 고른 것 · cover) 또는 올린 그림(og) · 링크 미리보기에도 같은 그림 · 원래 비율, 4:3보다 길면 고른 위치로 잘라요
 function coverOf(x){if(!x)return null;const c=x.cover;if(c&&c.og)return x.og?{u:x.og,y:c.y}:null;if(c&&c.u)return c;return x.og?{u:x.og,y:50}:null;}
-function coverHTML(x,cls){const c=coverOf(x);return c?`<div class="${cls} cv"><img src="${esc(c.u)}" alt="" loading="lazy" decoding="async" style="object-position:50% ${+c.y>=0?+c.y:50}%"></div>`:"";}
+function coverHTML(x,cls){const c=coverOf(x);return c?`<div class="${cls} cv"${x&&x.id?` data-vtc="${esc(x.id)}"`:""}><img src="${esc(c.u)}" alt="" loading="lazy" decoding="async" style="object-position:50% ${+c.y>=0?+c.y:50}%"></div>`:"";}
 function pwOf(sc){return sc&&sc.camp&&campById(sc.camp)?sc.camp:sc&&sc.id;}
 function scenSecHTML(g){return `
       <section class="scen">${coverHTML(g.sc,"ogtop")}
@@ -135,7 +135,7 @@ function homeHTML(){
   const ycnt={};items.forEach(x=>{const y=(x.k||"").slice(0,4);ycnt[y]=(ycnt[y]||0)+1;});
   let py="";const listHTML=items.map(x=>{const y=(x.k||"").slice(0,4);const sep=y&&y!==py?`<div class="hyear"><span>${esc(y)}</span>${hx?`<small class="hx-m">${ycnt[y]} records</small>`:""}</div>`:"";if(y)py=y;return sep+x.html;}).join("");
   const notices=`    ${S.err?`<div class="notice bad">${esc(S.err)}</div>`:""}
-    ${!S.ready||(S.db&&!S.loaded)?loaderHTML():""}
+    ${!S.ready||(S.db&&!S.loaded)?loaderHTML("home"):""}
     ${S.ready&&S.setupNeeded?`<div class="notice bad">아직 Firebase 설정이 비어 있어요. 저장소 <b>Settings → Secrets and variables → Actions → Variables</b>에 <b>FIREBASE_CONFIG</b>와 <b>OWNER_EMAIL</b>을 넣고 다시 배포해 주세요. 자세한 방법은 저장소의 README에 있어요. </div>`:""}
     ${S.ready&&S.db&&S.loaded&&!S.canAdmin&&S.scens.some(x=>!isOpen(x.id))?`<div class="notice">🔒 표시된 세션은 같이 플레이한 친구에게 받은 비밀번호를 넣어야 로그를 볼 수 있어요.</div>`:""}`;
   const search=`${S.loaded&&plainGs.length+S.camps.length>0?`<div class="hsearch${who?" haschip":""}"><svg class="hq-ic" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>${who?`<span class="hq-chip">👤 ${esc(who)}<button type="button" id="hq-who-x" title="풀기">✕</button></span>`:""}<input type="search" id="hq" value="${esc(S.homeQ||"")}" placeholder="${who?"더 좁혀 보기":"세션 · 룰 · 플레이어 · 캐릭터 검색"}" autocomplete="off">${terms.length||who?`<span class="hq-n">${live.length+items.length}개</span>`:""}${S.hqOpen&&tterms.length?hqDropHTML(tterms,nq):""}</div>`:""}`;

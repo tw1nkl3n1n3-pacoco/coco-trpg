@@ -39,7 +39,7 @@ function publish(){
   else if(!S.importing&&!S.scEdit)render();
   if(S.canAdmin)ownerMaintain();
 }
-function markLoaded(){if(!S.loaded){S.loaded=true;S.scensLoaded=true;clearTimeout(S.loadTimer);if(S.err&&S.err.startsWith("저장소"))S.err=null;}}
+function markLoaded(){if(!S.loaded){S.loaded=true;setTimeout(splashDone,0);S.scensLoaded=true;clearTimeout(S.loadTimer);if(S.err&&S.err.startsWith("저장소"))S.err=null;}}
 function clearSubs(){
   SUB.all.forEach(u=>{try{u()}catch(e){}});SUB.all=[];
   Object.values(SUB.scen).forEach(u=>{try{u()}catch(e){}});Object.values(SUB.sess).forEach(u=>{try{u()}catch(e){}});
@@ -53,7 +53,7 @@ function syncSubs(reset){
   if(reset||mode!==SUB.mode){clearSubs();SUB.mode=mode;}
   if(!SUB.camps)SUB.camps=S.db.collection("camps").onSnapshot(snap=>{S.camps=snap.docs.map(d=>({id:d.id,...d.data()}));publish();},()=>{});
   // 게시물(그림·텍스트)은 posts 컬렉션 하나에 · 규칙이 아직 옛날이면 예전처럼 시나리오 문서 안(gal)으로
-  if(!SUB.posts)SUB.posts=S.db.collection("posts").onSnapshot(snap=>{S.posts=snap.docs.map(d=>({...d.data(),id:d.id,_pd:1}));S.postsOn=true;publish();if(S.canAdmin)galMigrate();},()=>{S.postsOn=false;});
+  if(!SUB.posts)SUB.posts=S.db.collection("posts").onSnapshot(snap=>{NAVC.post.clear();/* 게시물이 바뀌면 기억해 둔 게시물 페이지는 비워요 */S.posts=snap.docs.map(d=>({...d.data(),id:d.id,_pd:1}));S.postsOn=true;publish();if(S.canAdmin)galMigrate();},()=>{S.postsOn=false;});
   if(S.canAdmin){
     if(SUB.all.length)return;
     SUB.all.push(S.db.collection("scenarios").onSnapshot(snap=>{SUB.scData={};snap.docs.forEach(d=>SUB.scData[d.id]=d.data());markLoaded();publish();},e=>{markLoaded();render();}));
@@ -117,7 +117,7 @@ async function _ownerMaintain(){
 function genPw(){const c="abcdefghjkmnpqrstuvwxyz23456789";let o="";const a=new Uint32Array(8);crypto.getRandomValues(a);a.forEach(n=>o+=c[n%c.length]);return o;}
 function refreshCanWrite(){
   const id=S.cid||(S.meta&&curScen()?.id)||null;
-  const v=S.sid||S.cid?canWriteScen(id):S.canAdmin;
+  const v=(S.sid||S.cid?canWriteScen(id):S.canAdmin)&&!(S.sid&&S.stale);
   if(v!==S.canWrite){S.canWrite=v;return true;}return false;
 }
 // ---------- login & permissions ----------
@@ -145,7 +145,7 @@ function renderAuth(){
   document.querySelectorAll("[data-login]").forEach(b=>b.onclick=login);
   document.querySelectorAll("[data-logout]").forEach(b=>b.onclick=()=>S.auth.signOut());
 }
-window.addEventListener("hashchange",route);
+window.addEventListener("hashchange",()=>navGo(route));
 
 function route(){
   const h=location.hash.slice(1);
@@ -187,16 +187,21 @@ function route(){
   if(S.up){S.up=null;S.bulkMsg="";if(!sid&&!cid){render();}}
   const adm=h==="admin";
   if(adm!==!!S.admin){S.admin=adm;if(!sid&&!cid&&!S.sid&&!S.cid){render();window.scrollTo(0,0);return;}}
-  if(sid!==S.sid||cid!==S.cid){if(cid)delete SCC[cid];S.cid=cid;S.lockPick=null;S.scEdit=!!cid&&S.pendingEdit===cid;S.pendingEdit=null;S.scDraft=null;openSession(sid);window.scrollTo(0,0);}
+  if(sid!==S.sid||cid!==S.cid){if(cid&&SCC[cid])SCC["_s"+cid]=1;/* 화자별 대사 수는 지난 값을 보여주고 뒤에서 다시 세요 */S.cid=cid;S.lockPick=null;S.scEdit=!!cid&&S.pendingEdit===cid;S.pendingEdit=null;S.scDraft=null;openSession(sid);window.scrollTo(0,0);}
 }
 
 // ---------- session load ----------
-function closeSession(){S.secOther=[];S.handOther=[];S.secKey=null;flushAll();S.ops={};S.dirty.clear();const a=document.getElementById("aud");if(a&&S.audioUrl){a.pause();a.removeAttribute("src");a.load();if(!S.audioCloud)URL.revokeObjectURL(S.audioUrl);S.audioUrl=null;S.playingId=null;}S.audioCloud=false;S.audioLoading=false;S.unsub.forEach(u=>{try{u()}catch(e){}});S.unsub=[];S.meta=null;S.chunks={};S.flat=[];S.chunksLoaded=false;S.ensured=false;S.byId.clear();S.sel=null;S.undo=[];S.spFilter=null;S.q="";}
+function closeSession(){S.secOther=[];S.handOther=[];S.secKey=null;flushAll();
+  // 떠나는 세션 로그를 기억해 둬요 (다시 열면 바로 보여주고 뒤에서 새로 받아요)
+  if(S.sid&&S.chunksLoaded&&S.meta&&!S.local&&!S.stale)NAVC.sess.set(S.sid,{meta:clone(S.meta),chunks:clone(S.chunks)});
+  S.stale=false;S.ops={};S.dirty.clear();const a=document.getElementById("aud");if(a&&S.audioUrl){a.pause();a.removeAttribute("src");a.load();if(!S.audioCloud)URL.revokeObjectURL(S.audioUrl);S.audioUrl=null;S.playingId=null;}S.audioCloud=false;S.audioLoading=false;S.unsub.forEach(u=>{try{u()}catch(e){}});S.unsub=[];S.meta=null;S.chunks={};S.flat=[];S.chunksLoaded=false;S.ensured=false;S.byId.clear();S.sel=null;S.undo=[];S.spFilter=null;S.q="";}
 function openSession(sid){
   if(S.local&&sid===null){/* leaving local view */S.local=false;}
   closeSession();S.sid=sid;
   if(!sid){render();return;}
   if(!S.db){render();return;}
+  // 기억해 둔 로그가 있으면 먼저 보여줘요 · 최신본이 올 때까지는 고치기를 잠가요 (옛 내용으로 덮어쓰지 않게)
+  {const c=NAVC.sess.get(sid);if(c){S.meta=clone(c.meta);S.chunks=clone(c.chunks);rebuild();S.stale=true;refreshCanWrite();}}
   render();
   const u1=S.db.doc("sessions/"+sid).onSnapshot(d=>{
     if(!d.exists){if(!d.metadata.fromCache){S.meta=null;S.err="이 세션을 찾을 수 없어요.";render();}return;}
@@ -213,7 +218,10 @@ function openSession(sid){
       const b=d.data().b||[];
       if(JSON.stringify(S.chunks[ci])!==JSON.stringify(b)){S.chunks[ci]=JSON.parse(JSON.stringify(b));changed=true;}
     });
-    if(!snap.metadata.fromCache)S.chunksLoaded=true;
+    if(!snap.metadata.fromCache){S.chunksLoaded=true;
+      // 기억해 둔 로그로 먼저 보여줬다면: 그사이 없어진 조각을 지우고, 이제 고치기를 풀어요
+      if(S.stale){const have=new Set(snap.docs.map(d=>d.data().i));Object.keys(S.chunks).map(Number).forEach(ci=>{if(!have.has(ci)&&!S.dirty.has(ci)&&!(S.ops[ci]||[]).length){delete S.chunks[ci];changed=true;}});
+        S.stale=false;if(refreshCanWrite()){if(changed)rebuild();render();changed=false;}else renderStatus();}}
     if(changed){rebuild();renderAllRows(true);renderSide();}
     if(S.chunksLoaded){tryGotoSec();loadSecs();}
     maybeEnsure();
@@ -279,6 +287,7 @@ async function recountDirty(){if(_dcBusy||!S.canAdmin||typeof recalcDC!=="functi
   try{for(const sc of S.scens){for(const day of Object.keys(sc.dcDirty||{})){try{await recalcDC(sc.id,day);await S.db.doc("scenarios/"+sc.id).update(new firebase.firestore.FieldPath("dcDirty",day),firebase.firestore.FieldValue.delete());}catch(e){}}}}finally{_dcBusy=false;}}
 async function flush(ci){
   if(S.inflight.has(ci))return;
+  {const sc=curScen();if(sc)NAVC.book.delete(sc.id);}/* 로그를 고쳤으면 그 시나리오 책 기억은 비워요 */
   const ops=S.ops[ci]||[];
   if(!ops.length){S.dirty.delete(ci);renderStatus();return;}
   const sid=S.sid,ref=S.db.doc(`sessions/${sid}/chunks/${ckey(ci)}`);
@@ -517,7 +526,7 @@ async function mergeSpeakerAll(from,to,alias){
   const sc=curScen();const al=e=>alias&&e.b.s===from&&!e.b.a?{a:alias}:{};
   doOps(S.flat.filter(e=>e.b.s===from||e.b.w===from).map(e=>({ci:e.ci,op:{t:"set",id:e.b.id,f:{...(e.b.s===from?{s:to}:{}),...(e.b.w===from?{w:to}:{}),...al(e)}}})),alias?"가명으로 합치기":"화자 합치기");
   if(S.spFilter===from)S.spFilter=null;renderAllRows();renderSide();
-  if(sc&&!S.local){const others=S.sessions.filter(x=>x.scid===sc.id&&x.id!==S.sid);let n=0;
+  if(sc&&!S.local){NAVC.bustScen(sc.id);const others=S.sessions.filter(x=>x.scid===sc.id&&x.id!==S.sid);let n=0;
     for(const ss of others){try{const q=await S.db.collection(`sessions/${ss.id}/chunks`).get();
       for(const d of q.docs){const b=d.data().b||[];let ch=false;const nb=b.map(x=>{if(x.s!==from&&x.w!==from)return x;ch=true;n++;return {...x,...(x.s===from?{s:to}:{}),...(x.w===from?{w:to}:{}),...(alias&&x.s===from&&!x.a?{a:alias}:{})};});
         if(ch)await retry(()=>d.ref.update({b:nb}));}}catch(e){toast("다른 녹음 일부를 옮기지 못했어요",4000);}}

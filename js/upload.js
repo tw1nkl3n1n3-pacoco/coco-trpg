@@ -61,7 +61,7 @@ function bindUp(){
   document.querySelectorAll("[data-upm]").forEach(b=>b.onclick=()=>{pull();const m=b.dataset.upm,ck=m==="camp"?"camp":"";if(ck!==(u.ck||""))u.gid="";u.ck=ck;u.mode=m==="camp"?"next":m;render();});
   document.querySelectorAll("[data-ups]").forEach(b=>b.onclick=()=>{u.src=b.dataset.ups;u.picked=false;S.bulkMsg="";if(u.src==="none"&&!u.dates.length)u.dates=[new Date(Date.now()+9*3600e3).toISOString().slice(0,10)];render();});
   const sc=$("#up-sc");if(sc)sc.onchange=()=>{pull();render();};
-  const ugs=$("#up-g");if(ugs)ugs.onchange=async()=>{if(ugs.value==="__newcamp"){const n=(prompt("새 캠프 이름")||"").trim();if(!n){ugs.value=u.gid||"";return;}
+  const ugs=$("#up-g");if(ugs)ugs.onchange=async()=>{if(ugs.value==="__newcamp"){const n=(await uiPrompt("새 캠프 이름")||"").trim();if(!n){ugs.value=u.gid||"";return;}
     try{const id=await newCamp(n,"","camp");S.camps.push({id,name:n,system:"",kind:"camp",eps:[]});u.gid=id;toast("캠프를 만들었어요. 날짜·장소는 캠프 페이지에서 넣어요",3500);render();}catch(e){writeFail(e);}return;}
     pull();render();};
   const nm=$("#up-name");if(nm)nm.oninput=()=>{pull();const b=$("#up-next");if(b)b.disabled=!u.name.trim()||(u.mode==="next"&&!u.gid);};
@@ -70,9 +70,9 @@ function bindUp(){
   $("#up-back").onclick=()=>{pull();u.picked=false;
     if(u.step===0){location.hash=u.fixedCamp?"g-"+u.gid:u.fixed?"c-"+u.scid:u.fix?fixHref(u.fix).slice(1):"";return;}
     u.step=u.step===2&&u.fixed?0:u.step-1;go();};
-  const nx=$("#up-next");if(nx)nx.onclick=()=>{pull();
+  const nx=$("#up-next");if(nx)nx.onclick=async()=>{pull();
     if(u.step===1&&(u.mode==="new"||u.mode==="next")){const n=u.name.trim();const ex=findScen(n);if(ex){/* 같은 시나리오를 다시 간 판: 보이는 이름은 같게, 안쪽 이름만 보이지 않는 글자로 달리해요 */
-      const when=ex.lastDay||(ex.pdays||[]).at(-1)||"";if(!confirm(`'${ex.name.replace(/\u2060/g,"")}'${when?` (${when.slice(0,7).replace("-",".")})`:""}이 이미 있어요.\n\n다시 간 판이면 [확인]을 눌러 따로 새로 올려요. 이어서 올리려면 [취소] 후 '이어서 하는 세션'에서 골라 주세요.`))return;
+      const when=ex.lastDay||(ex.pdays||[]).at(-1)||"";if(!await uiConfirm(`'${ex.name.replace(/\u2060/g,"")}'${when?` (${when.slice(0,7).replace("-",".")})`:""}이 이미 있어요.\n\n다시 간 판이면 [확인]을 눌러 따로 새로 올려요. 이어서 올리려면 [취소] 후 '이어서 하는 세션'에서 골라 주세요.`))return;
       let m=n;while(S.scens.some(x=>x.name===m||normName(x.name)===normName(m)))m+="\u2060";u.name=m;}}
     u.step=u.step===0&&u.fixed?2:u.step+1;go();};
   const opt=()=>{const s=upScen();return {scen:upName(),system:s?"":u.system||"",orig:s?"":u.orig||"",camp:u.mode==="next"?u.gid:"",gaiden:u.mode==="next"&&!!u.gaiden&&!isCamp(upCamp()),fix:u.fix||""};};
@@ -100,7 +100,7 @@ function bindUp(){
 
 // ---------- 로딩 화면 (테마별) · 로그 뼈대 · 진행 막대 ----------
 // 0.3초 안에 끝나는 로딩에는 안 보이게 CSS에서 살짝 늦게 나타나요
-function loaderHTML(){return `<div class="ldr" role="status" aria-label="불러오는 중"><div class="ldots"><i></i><i></i><i></i></div><div class="lbl">불러오는 중</div></div>`;}
+// 로딩 뼈대는 motion.js의 loaderHTML(kind)
 // 올리기 진행 막대: label · 0~1
 function setProg(el,label,f){if(!el)return;let b=el.querySelector(".upbar");
   if(!b){el.innerHTML=`<div class="upbar"><div class="top"><span class="l"></span><b class="p"></b></div><div class="pbar"><i></i></div></div>`;b=el.querySelector(".upbar");}

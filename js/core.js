@@ -43,7 +43,7 @@ const cssC=(c,d="#888")=>{c=String(c??"").trim();return /^(#[0-9a-f]{3,8}|rgba?\
 const safeU=u=>{u=String(u??"");return /^(data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+|https:\/\/[^\s"'<>()\\]+)$/.test(u)?u:"";};
 const fixC=c=>{const i=OLDC.indexOf(c);const v=i>=0?COLORS[i]:cssC(c,"#7a6a5a");return document.body&&document.body.dataset.theme==="dx"&&DXC[v]||v;};
 const ckey=i=>"c"+String(i).padStart(3,"0");
-function toast(msg,ms=2200){const d=document.createElement("div");d.className="toast";d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),ms);}
+// 알림(toast)은 motion.js (뜰 때·사라질 때 움직임)
 async function retry(fn){
   for(let a=0;;a++){
     try{return await fn();}
@@ -74,16 +74,16 @@ const boot=async()=>{
     }catch(e){S.db=null;S.err="Firebase 설정을 읽지 못했어요: "+(e.message||e);}
   }else S.setupNeeded=true;
   S.ready=true;
-  if(!S.db)render();
+  if(!S.db){render();splashDone();}
   if(S.db){
     S.loadTimer=setTimeout(()=>{if(!S.loaded){S.err="저장소에 아직 연결되지 않았어요. 잠시 후 다시 확인해 주세요.";render();}},10000);
     S.auth.onAuthStateChanged(u=>{
-      S.authUser=u;
+      S.authUser=u;NAVC.auth(u?u.uid:"");
       if(!u){S.auth.signInAnonymously().catch(()=>{S.loaded=true;render();});return;}
       updatePerms();syncSubs(true);
     });
   }
-  route();
+  navMark();route();
 };
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else setTimeout(boot,0);
 // ---------- data subscriptions (권한에 따라 읽을 수 있는 것만) ----------

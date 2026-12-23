@@ -38,7 +38,7 @@ async function roomSave(id){const r=S.roomDraft;S.roomDraft=null;if(!r||!S.canAd
 function scenHTML(){
   const sc=scenById(S.cid);
   if(!sc){
-    if(!S.loaded||!S.authUser)return `<div class="sc-page">${loaderHTML()}</div>`;
+    if(!S.loaded||!S.authUser)return `<div class="sc-page">${loaderHTML("scen")}</div>`;
     return `<div class="sc-page"><button class="ghost ownonly" id="scback">← 목록</button><div class="notice">이 세션을 찾을 수 없어요.</div></div>`;
   }
   // 비밀번호를 넣기 전에는 시나리오 페이지 대신 잠금 화면만: 누구로 들어갈지 고르고 비밀번호
@@ -190,7 +190,7 @@ function bindScen(){
     if(k)S.scDraft.theme=k;else delete S.scDraft.theme;
     document.querySelectorAll("[data-theme-set]").forEach(x=>x.classList.toggle("on",x===b));
     if(k)document.body.dataset.theme=k;else delete document.body.dataset.theme;});
-  {const sc0=scenById(S.cid);if(sc0&&S.canWrite&&sessionsReady(sc0.id)&&!SCC[sc0.id]&&!SCC["_l"+sc0.id]){SCC["_l"+sc0.id]=1;loadScenCounts(sc0).then(()=>{delete SCC["_l"+sc0.id];if(S.cid===sc0.id){if(S.scEdit){const pl=window.__scPull;pl&&pl();}render();}}).catch(()=>{delete SCC["_l"+sc0.id];});}}
+  {const sc0=scenById(S.cid);if(sc0&&S.canWrite&&sessionsReady(sc0.id)&&(!SCC[sc0.id]||SCC["_s"+sc0.id])&&!SCC["_l"+sc0.id]){SCC["_l"+sc0.id]=1;delete SCC["_s"+sc0.id];loadScenCounts(sc0).then(()=>{delete SCC["_l"+sc0.id];if(S.cid===sc0.id){if(S.scEdit){const pl=window.__scPull;pl&&pl();}render();}}).catch(()=>{delete SCC["_l"+sc0.id];});}}
   document.querySelectorAll(".lkwrap [data-mek]").forEach(b=>b.onclick=()=>{S.lockPick=b.dataset.mek;render();});
   const uf=$("#unlockf");if(uf){const inp=$("#unlockpw");setTimeout(()=>inp.focus(),0);uf.onsubmit=async ev=>{ev.preventDefault();const pw=inp.value.trim();if(!pw)return;const msg=$("#unlockmsg");msg.textContent="확인하는 중…";
     const id=S.cid,pick=S.lockPick;
@@ -214,7 +214,7 @@ function bindScen(){
     const g=document.querySelector("[data-gm]:checked");if(g){if(g.dataset.gm)d.gm=g.dataset.gm;else delete d.gm;}
     if(document.querySelector(".plays"))d.plays=[...document.querySelectorAll("[data-play]")].map(i=>i.value);
     const ec=$("#e-camp");if(ec&&!/^__new/.test(ec.value))d.camp=ec.value;const ea=$("#e-campafter");if(ea)d.campAfter=ea.value;const eg=$("#e-gaiden");if(eg)d.gaiden=eg.checked;if(isCamp(campById(d.camp)))d.gaiden=false;};
-  {const ec=$("#e-camp");if(ec)ec.onchange=async()=>{if(ec.value==="__new"||ec.value==="__newcamp"){const cm=ec.value==="__newcamp";const n=(prompt(cm?"새 캠프 이름":"새 캠페인 이름")||"").trim();if(!n){ec.value=d.camp||"";return;}
+  {const ec=$("#e-camp");if(ec)ec.onchange=async()=>{if(ec.value==="__new"||ec.value==="__newcamp"){const cm=ec.value==="__newcamp";const n=(await uiPrompt(cm?"새 캠프 이름":"새 캠페인 이름")||"").trim();if(!n){ec.value=d.camp||"";return;}
       if(cm){try{pull();const id=await newCamp(n,"","camp");d.camp=id;d.campAfter="";d.gaiden=false;S.camps.push({id,name:n,system:"",kind:"camp",eps:[]});toast("캠프를 만들었어요");render();}catch(e){writeFail(e);}return;}
       try{pull();const id=await newCamp(n,d.system||"");d.camp=id;d.campAfter="";d.system="";S.camps.push({id,name:n,system:sc.system||"",eps:[]});toast("캠페인을 만들었어요. 캠페인 룰은 캠페인 페이지에서 바꿀 수 있어요",3500);render();}catch(e){writeFail(e);}return;}
     pull();d.campAfter="";render();};}

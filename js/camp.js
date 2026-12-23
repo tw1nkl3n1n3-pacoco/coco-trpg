@@ -134,7 +134,7 @@ function campViewHTML(c,es,rows,open){const W=campWord(c),dt=d=>(d||"").replace(
 function campPageHTML(){
   const c=campById(S.gid);
   if(c&&isCamp(c))return campPgHTML(c);
-  if(!c)return S.loaded?`<div class="sc-page"><div class="notice">캠페인·캠프를 찾을 수 없어요.</div><button class="ghost ownonly" onclick="location.hash=''">← 목록</button></div>`:`<div class="sc-page">${loaderHTML()}</div>`;
+  if(!c)return S.loaded?`<div class="sc-page"><div class="notice">캠페인·캠프를 찾을 수 없어요.</div><button class="ghost ownonly" onclick="location.hash=''">← 목록</button></div>`:`<div class="sc-page">${loaderHTML("page")}</div>`;
   const cm=isCamp(c),W=campWord(c),es=campEps(c),open=campOpen(c),ed=S.campEdit&&S.canAdmin;
   const rows=cm?[]:campRuns(c);
   // 페어·고정탁에 묶인 캠페인이면 누구에게나 그 페이지로 돌아가는 버튼 (목록으로는 주인만)

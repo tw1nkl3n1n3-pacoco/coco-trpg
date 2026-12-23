@@ -131,7 +131,7 @@ function renderHeader(){
       <div class="crumb"><h1 title="세션 페이지 보기"><a class="scl" href="#c-${esc(curScen()?.id||"")}">${esc(i.scen)}</a></h1>
         <span class="status">${n?n+"회차 · ":i.label?`<b class="slbl">${esc(i.label)}</b> · `:""}${esc(fmtDay(i.day))}</span></div>
       ${sib.length>1?`<div class="pnav" title="같은 회차의 녹음 조각">${sib.map((p,j)=>`<a class="pchip${p.id===S.sid?" on":""}" href="#s-${esc(p.id)}">${pieceNo(j+1)}</a>`).join("")}</div>`:""}
-`;})():`<h1>${S.local?"미리보기":"불러오는 중…"}</h1>`}
+`;})():(S.local?`<h1>미리보기</h1>`:`<h1 class="skel" aria-label="불러오는 중"><i class="sk" style="width:min(240px,40vw);height:22px;margin:4px 0"></i></h1>`)}
       <span class="sp"></span>
       <span class="status" id="save"></span>
       <button class="ghost" id="help">단축키</button>
@@ -160,6 +160,7 @@ function renderHeader(){
 function renderStatus(){
   const el=$("#save");if(!el)return;
   if(S.local){el.textContent="저장 안 됨(미리보기)";el.className="status";return;}
+  if(S.stale){el.textContent="최신 내용 확인 중…";el.className="status";return;}
   if(!S.canWrite){el.textContent="읽기 전용";el.className="status";return;}
   const busy=S.dirty.size||S.inflight.size||S.metaBusy||Object.values(S.scBusy).some(Boolean);
   if(S.err&&!busy){el.textContent="⚠ 저장 실패";el.className="status bad";return;}
@@ -407,7 +408,7 @@ function renderAllRows(keepScroll){
   let anchor=null,off=0;
   if(keepScroll){for(const r of log.children){const rc=r.getBoundingClientRect();if(rc.bottom>130){anchor=r.dataset.id;off=rc.top;break;}}}
   if(!S.flat.length){
-    log.innerHTML=S.local||!S.db||(S.loaded&&S.chunksLoaded)?`<div class="notice">아직 대사가 없어요.</div>`:loaderHTML();
+    log.innerHTML=S.local||!S.db||(S.loaded&&S.chunksLoaded)?`<div class="notice">아직 대사가 없어요.</div>`:loaderHTML("log");
     $("#qcount")&&($("#qcount").textContent="");return;
   }
   log.classList.remove("tai");/* 상황 묘사는 타이만도 왼쪽 정렬 (가운데 정렬 없앰) */
@@ -476,7 +477,7 @@ function moveSel(d,extend){
   let i=rows.findIndex(r=>r.dataset.id===S.sel);
   i=i<0?0:Math.min(rows.length-1,Math.max(0,i+d));if(extend&&S.sel)selRange(rows[i].dataset.id);else select(rows[i].dataset.id);
 }
-function closePop(){$("#layer").innerHTML="";}
+function closePop(){const l=$("#layer");if(!l)return;[...l.children].forEach(c=>c.classList.contains("pop")?c.remove():c.parentNode.removeChild(c));}/* 메뉴는 짧게 사라지며 닫혀요 (motion.js) */
 function popAt(anchor,html,bind){
   closePop();const rc=anchor.getBoundingClientRect();
   const p=document.createElement("div");p.className="pop";p.innerHTML=html;$("#layer").appendChild(p);

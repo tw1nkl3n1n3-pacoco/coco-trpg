@@ -20,14 +20,14 @@ function mbFlat(onlyOn){const M=S.mbook,out=[];(M.src?M.src.units:[]).forEach(u=
   if(u.t==="cp"){const c=campById(u.id);u.eps.forEach(e=>{if(onlyOn&&!e.on)return;const sc=scenById(e.id);if(sc)out.push({sc,u,c,ep:e});});}
   else{const sc=scenById(u.id);if(sc)out.push({sc,u});}});return out;}
 function mbScens(){return mbFlat(false).map(x=>x.sc);}
-function mbHTML(){const M=S.mbook;if(!mbEnsure())return `<div class="bookwrap">${S.loaded?`<div class="notice">합본으로 묶을 시나리오를 찾을 수 없어요.</div>`:loaderHTML()}</div>`;
+function mbHTML(){const M=S.mbook;if(!mbEnsure())return `<div class="bookwrap">${S.loaded?`<div class="notice">합본으로 묶을 시나리오를 찾을 수 없어요.</div>`:loaderHTML("book")}</div>`;
   const src=M.src,Z=BOOK_SIZES[M.size]||BOOK_SIZES.a5;
   const bar=`<div class="bkbar"><a class="ghost" href="${esc(src.back)}">← 돌아가기</a><b>📖 ${esc(src.name)} 리플레이북 합본</b>
     ${M.step==="view"?`<button class="ghost" id="mbpick">← 시나리오 다시 고르기</button>`:`<span class="tip">· 시나리오를 고르고 순서를 정해요</span>`}
     <select id="bksize">${Object.entries(BOOK_SIZES).map(([k,v])=>`<option value="${k}"${k===M.size?" selected":""}>${v.lab}</option>`).join("")}</select>
     <span class="sp"></span><span class="cnt" id="bkcnt">${esc(M.prog||"")}</span>${M.step==="view"?`<button class="pri" id="bkprint">PDF로 저장 · 인쇄</button>`:M.step==="pick"?`<button class="pri" id="mbgo">📖 책 만들기</button>`:""}</div>`;
   if(M.step==="view")return `<div class="bookwrap mode-view mbook" style="--acc:${BOOK_ACC.plain};--pw:${Z.w}px;--ph:${Z.h}px" data-size="${M.size}" data-th="plain">${bar}<div class="bkpages" id="bkpages"></div><div class="bkmeasure" id="bkmeasure"></div></div>`;
-  if(M.step==="build")return `<div class="bookwrap">${bar}<div class="mbbuild">${loaderHTML()}<div class="tip">${esc(M.prog||"로그를 불러오는 중…")}</div></div></div>`;
+  if(M.step==="build")return `<div class="bookwrap">${bar}<div class="mbbuild">${loaderHTML("book")}<div class="tip">${esc(M.prog||"로그를 불러오는 중…")}</div></div></div>`;
   const row=(sc,meta,ext,on,ok)=>`<span class="t"><b>${ext||""}${esc(sc.name)}</b><small>${esc(meta)}${ok?"":" · 🔒 잠겨 있어서 넣을 수 없어요"}${on?"":" · 빼기"}</small></span>`;
   const meta=sc=>{const n=sc.nDays||(sc.pdays||[]).length||0;return [jgDot(mbDate(sc)),n?`${n}세션`:""].filter(Boolean).join(" · ");};
   const th=sc=>{const v=coverOf(sc);return `<span class="th"${v?` style="background-image:url('${esc(v.u)}')"`:""}></span>`;};
