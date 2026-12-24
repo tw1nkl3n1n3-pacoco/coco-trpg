@@ -214,7 +214,7 @@ function bookHTML(){
   if(!bookCan(sc))return `<div class="sc-page"><div class="notice">리플레이북은 세션 비밀번호로 들어온 사람만 볼 수 있어요.</div><button class="ghost" onclick="location.hash='c-${esc(sc.id)}'">← 세션 페이지</button></div>`;
   const th=themeOf(sc)||"plain",acc=BOOK_ACC[th]||BOOK_ACC.plain,Z=BOOK_SIZES[B.size]||BOOK_SIZES.a5;
   const bar=`<div class="bkbar"><a class="ghost" href="#c-${esc(sc.id)}">← 세션 페이지</a><b>📖 ${esc(sc.name)}</b>
-    ${bookCan(sc)?`<label class="bkshow" title="뺀 줄을 흐리게 보여 주고, 본세션 시작·끝 표시도 보여요 · 눌러서 다시 넣을 수 있어요"><input type="checkbox" id="bkshow"${B.show?" checked":""}> 뺀 줄·표시 보기</label>`:""}<label class="bkshow" title="잡담 줄을 책에서 숨겨요 (인쇄·PDF에도 빠져요)"><input type="checkbox" id="bknoooc"${B.noOoc?" checked":""}> 잡담 숨기기</label>${bookCan(sc)?`${BOOK_ZB?`<label class="bkshow" title="말하는 사람이 바뀔 때마다 회색 띠를 번갈아 깔아요"><input type="checkbox" id="bkzb"${B.zebra?" checked":""}> 줄무늬</label>`:""}<button class="ghost" id="bkinfobtn">📝 소개·설명</button>`:""}
+    ${bookCan(sc)?`<label class="bkshow" title="뺀 줄을 흐리게 보여 주고, 본세션 시작·끝 표시도 보여요 · 눌러서 다시 넣을 수 있어요"><input type="checkbox" id="bkshow"${B.show?" checked":""}> 뺀 줄·표시 보기</label>`:""}<label class="bkshow" title="잡담 줄을 책에서 숨겨요 (인쇄·PDF에도 빠져요)"><input type="checkbox" id="bknoooc"${B.noOoc?" checked":""}> 잡담 숨기기</label>${bookCan(sc)?`${BOOK_ZB?`<label class="bkshow" title="말하는 사람이 바뀔 때마다 회색 띠를 번갈아 깔아요"><input type="checkbox" id="bkzb"${B.zebra?" checked":""}> 줄무늬</label>`:""}<button class="ghost" id="bkqt" title="모든 회차 캐릭터 대사의 큰따옴표 &quot;…&quot;를 「…」로 한꺼번에 바꿔요">「」 따옴표</button><button class="ghost" id="bkinfobtn">📝 소개·설명</button>`:""}
     <select id="bksize">${Object.entries(BOOK_SIZES).map(([k,v])=>`<option value="${k}"${k===B.size?" selected":""}>${v.lab}</option>`).join("")}</select>
     <span class="sp"></span><span class="cnt" id="bkcnt"></span><button class="pri" id="bkprint">PDF로 저장 · 인쇄</button></div>
     ${bookCan(sc)?`<div class="bktip">줄을 눌러 고르면 고치기·잡담·빼기를 할 수 있어요 · 더블클릭 고치기 · <kbd>C</kbd> 잡담 <kbd>X</kbd> 빼기 <kbd>G</kbd> GM 대사↔상황 묘사 · <kbd>M</kbd> 위 대사와 합치기 · 고치는 중 <kbd>Ctrl</kbd>+<kbd>Enter</kbd> 대사 나누기 · <kbd>Shift</kbd>+클릭 여러 줄 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 · 단락 제목을 누르면 단락 통째로 빼기</div>`:""}`;
@@ -411,6 +411,7 @@ function bindBook(){
   const shw=$("#bkshow");if(shw)shw.onchange=()=>{B.show=shw.checked;B.sel=new Set();B.editing=null;toast("쪽을 다시 나누는 중…");setTimeout(render,30);};
   const nox=$("#bknoooc");if(nox)nox.onchange=()=>{B.noOoc=nox.checked;try{localStorage.setItem("trpg-booknoooc",B.noOoc?"1":"0");}catch(e){}B.sel=new Set();toast("쪽을 다시 나누는 중…");setTimeout(render,30);};
   const zbx=$("#bkzb");if(zbx)zbx.onchange=()=>{B.zebra=zbx.checked;try{localStorage.setItem("trpg-bookzb",B.zebra?"1":"0");}catch(e){}toast("쪽을 다시 나누는 중…");setTimeout(render,30);};
+  const qb=$("#bkqt");if(qb)qb.onclick=bookQuoteConv;
   const ib=$("#bkinfobtn");if(ib)ib.onclick=()=>{B.infoOpen=!B.infoOpen;const p=$("#bkinfopop");if(p){p.hidden=!B.infoOpen;if(B.infoOpen)bookInfoFill();}};
   if(B.infoOpen)setTimeout(bookInfoFill,0);
   const sz=$("#bksize");if(sz)sz.onchange=()=>{B.size=sz.value;try{localStorage.setItem("trpg-booksize",B.size);}catch(e){}render();};
@@ -643,3 +644,11 @@ function bookCacheSave(sc){const B=S.book;clearTimeout(bookCacheSave.t);bookCach
   try{if(S.book!==B||!B.pc)return;const pc=B.pc,val={key:bookCacheKey(sc,pc.base),sigs:pc.sigs,at:Date.now(),
       pages:pc.pages.map(p=>({html:p.el.outerHTML,ids:p.ids,bi:p.bi,cont:p.cont,chap:p.chap,day:p.day}))};
     const db=await bookIDB();db.transaction("pc","readwrite").objectStore("pc").put(val,sc.id);}catch(e){}},2500);}
+
+// 모든 회차 대사의 큰따옴표 → 「」 (로그 페이지의 '「」 따옴표'와 같은 규칙) · Ctrl+Z로 한 번에 되돌려요
+async function bookQuoteConv(){const B=S.book;if(!B||!B.parts||bookStaleNo())return;const ops=[];let ex=null;
+  B.parts.forEach(P=>Object.keys(P.chunks).forEach(ci=>(P.chunks[ci]||[]).forEach(b=>{if(!quoteConvOk(b))return;const y=quoteConvText(b.x);if(y==null)return;if(!ex)ex=[b.x,y];ops.push({sid:P.sid,ci:+ci,op:{t:"set",id:b.id,f:{x:y}}});})));
+  if(!ops.length){toast("바꿀 큰따옴표 대사가 없어요");return;}
+  const cut=s=>s.length>60?s.slice(0,60)+"…":s,ns=new Set(ops.map(o=>o.sid)).size;
+  if(!await uiConfirm(`회차 ${ns}개, 캐릭터 대사 ${ops.length}줄의 큰따옴표를 「」로 바꿀까요?\n\n예) ${cut(ex[0])}\n→ ${cut(ex[1])}\n\n잡담·상황 묘사는 그대로예요 · Ctrl+Z로 한 번에 되돌릴 수 있어요`,{ok:"바꾸기",danger:false}))return;
+  await bookOps(ops);toast(`${ops.length}줄을 「」로 바꿨어요 · Ctrl+Z로 되돌리기`);}

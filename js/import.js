@@ -230,12 +230,14 @@ function ccForm(cc,box,opt={}){
     if(!pick.length){$("#iprog").innerHTML=`<span style="color:var(--bad)">올릴 회차를 하나 이상 골라 주세요</span>`;return;}
     const cfg={scen:resolveScen($("#cc-scen").value.trim()||cc.title),system:$("#cc-sys").value.trim(),orig:opt.orig||"",camp:opt.camp||"",gaiden:!!opt.gaiden,fix:opt.fix||"",gmNick:$("#cc-gm").value.trim()||"GM",roles,players,src:cc.src||"ccfolia",tai};
     if(!(S.db&&S.canWrite)){const b=ccBuild(pick[0],cfg);closeSession();S.local=true;S.sid="local";S.meta=b.meta;b.chunks.forEach((c,i)=>S.chunks[i]=c);rebuild();render();return;}
-    let first=null;S.importing=true;
+    let first=null;S.importing=true;const made=[];
     try{for(let i=0;i<pick.length;i++){
       const d=kst((pick[i].find(m=>m.ch==="main")||pick[i][0]).t);
       const b=ccBuild(pick[i],{...cfg,part:nextPart(cfg.scen,d)});
-      const sid=await importBuilt(b,`(${i+1}/${pick.length}) `,cfg);if(!sid)return;first=first||sid;
-    }}finally{S.importing=false;}
+      const sid=await importBuilt(b,`(${i+1}/${pick.length}) `,cfg);if(!sid)return;first=first||sid;made.push({sid,di:cc.days.indexOf(pick[i])});
+    }
+    // 올린 원본 HTML을 따로 보관해 둬요 (나중에 '원본으로 되돌리기')
+    setProg($("#iprog"),"원본 HTML 보관하는 중…",1);await rawSave(cc,cfg,made);}finally{S.importing=false;}
     location.hash="s-"+first;
   };
 }

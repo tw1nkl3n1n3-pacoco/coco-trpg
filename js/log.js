@@ -110,6 +110,7 @@ function render(){try{bkAuto();}catch(e){}
       <div class="tools">
         <input type="search" id="q" placeholder="검색 (예: NPC 이름, 단서)" value="${esc(S.q)}">
         <span class="status" id="qcount"></span>
+        ${S.canWrite?`<button class="ghost" id="qtconv" title="캐릭터 대사의 큰따옴표 &quot;…&quot;를 「…」로 한꺼번에 바꿔요">「」 따옴표</button>`:""}
         <button class="ghost" id="copyAll" title="보이는 로그를 텍스트로 복사">텍스트 복사</button>
       </div>
       ${S.err?`<div class="notice bad">${esc(S.err)}</div>`:""}
@@ -218,7 +219,7 @@ function renderSide(){
       <kbd>N</kbd> 묘사 · <kbd>G</kbd> GM↔묘사 · <kbd>D</kbd> 주사위 · <kbd>H</kbd> 핸드아웃 · <kbd>S</kbd> 단락 · <kbd>M</kbd> 위와 합치기 · <kbd>Del</kbd> 지우기<br>
       글자를 드래그하면 떼어내기·고유명사 메뉴 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기
     </div>
-    <div class="homefoot sidefoot"><button class="ghost ownonly" id="back" title="세션 목록">← 목록</button><span style="flex:1"></span><span class="authbox"></span></div>`;
+    <div class="homefoot sidefoot"><button class="ghost ownonly" id="back" title="세션 목록">← 목록</button>${S.canAdmin&&S.meta&&S.meta.raw?`<button class="ghost" id="rawreset" title="처음 올린 원본 HTML로 이 회차를 다시 만들어요 (고친 것은 사라져요)">↺ 원본으로</button>`:""}<span style="flex:1"></span><span class="authbox"></span></div>`;
   bindSide();
 }
 // 같은 날 녹음 조각이 여럿일 때만 ①② 표시
@@ -871,6 +872,7 @@ let qTimer;
 function bindSession(){
   const q=$("#q");q.oninput=()=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{S.q=q.value.trim();renderAllRows();},200);};
   q.onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Escape"){q.value="";S.q="";renderAllRows();q.blur();}};
+  {const qb=$("#qtconv");if(qb)qb.onclick=quoteConvSession;}
   $("#copyAll").onclick=async()=>{
     const txt=S.flat.filter(visible).map(e=>e.b.s===SEC?["\n== "+e.b.x+" ==\n","\n- "+e.b.x+" -\n","\n  · "+e.b.x+"\n","\n["+e.b.x+"]"][secLv(e.b)-1]:e.b.s===HAND?`\n[핸드아웃${e.b.ti?": "+e.b.ti:""}]\n${e.b.x}\n`:e.b.s===DICE?`🎲 ${e.b.w?(spBy(e.b.w).ch||spBy(e.b.w).name):""} ${e.b.x||""} ${e.b.r||""} ${e.b.sec?"Secret Dice":""} ${e.b.o?outLabel(e.b.o):""}`.replace(/\s+/g," ").trim():e.b.s===NOTE?`\n— ${e.b.x.replace(/\n/g," ")} —\n`:`[${fmt(e.b.t)}] ${spBy(e.b.s).name}: ${e.b.x.replace(/\n/g," ")}`).join("\n");
     try{await navigator.clipboard.writeText((S.meta?.title?S.meta.title+"\n\n":"")+txt);toast("복사했어요");}catch(e){toast("복사가 막혔어요. 브라우저 권한을 확인해 주세요");}
@@ -1087,3 +1089,16 @@ function gmNoteDir(ids){const es=ids.map(i=>S.byId.get(i)).filter(Boolean);if(!e
 function gmNoteToggle(ids){if(!S.canWrite)return;const d=gmNoteDir(ids);if(!d)return;const gk=curScen().gm;
   doOps(ids.map(i=>S.byId.get(i)).filter(Boolean).map(e=>({ci:e.ci,op:{t:"set",id:e.b.id,f:d==="note"?{s:NOTE,a:undefined}:{s:gk}}})),d==="note"?"상황 묘사로 바꾸기":"GM 대사로 바꾸기");
   renderAllRows(true);renderSideCounts();toast(d==="note"?"상황 묘사로 바꿨어요 · Ctrl+Z로 되돌리기":"GM 대사로 바꿨어요 · Ctrl+Z로 되돌리기");}
+
+// ---------- 대사 따옴표 → 「」 한꺼번에 ----------
+// 캐릭터 대사(잡담·상황 묘사·판정·단락·핸드아웃 빼고)에서 짝이 맞는 큰따옴표 "…" · “…”만 「…」로 바꿔요
+function quoteConvText(x){if(!x||!/["“”]/.test(x))return null;let y=x;
+  if(((y.match(/"/g)||[]).length%2)===0)y=y.replace(/"([^"\n]+?)"/g,"「$1」");
+  y=y.replace(/“([^“”\n]+?)”/g,"「$1」");return y!==x?y:null;}
+function quoteConvOk(b){return b&&b.x&&![NOTE,SEC,DICE,HAND].includes(b.s)&&bkOf(b)!==1&&!(b.tab&&CHAT_TAB.test(b.tab));}
+async function quoteConvSession(){if(!S.canWrite)return;
+  const ops=[];let ex=null;S.flat.forEach(e=>{if(!quoteConvOk(e.b))return;const y=quoteConvText(e.b.x);if(y==null)return;if(!ex)ex=[e.b.x,y];ops.push({ci:e.ci,op:{t:"set",id:e.b.id,f:{x:y}}});});
+  if(!ops.length){toast("바꿀 큰따옴표 대사가 없어요");return;}
+  const cut=s=>s.length>60?s.slice(0,60)+"…":s;
+  if(!await uiConfirm(`이 회차 캐릭터 대사 ${ops.length}줄의 큰따옴표를 「」로 바꿀까요?\n\n예) ${cut(ex[0])}\n→ ${cut(ex[1])}\n\n잡담·상황 묘사는 그대로예요 · Ctrl+Z로 한 번에 되돌릴 수 있어요`,{ok:"바꾸기",danger:false}))return;
+  doOps(ops,"따옴표를 「」로");renderAllRows(true);toast(`${ops.length}줄을 「」로 바꿨어요 · Ctrl+Z로 되돌리기`);}

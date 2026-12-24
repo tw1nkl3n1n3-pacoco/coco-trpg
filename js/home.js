@@ -334,7 +334,7 @@ function bindHome(){
 async function takeFiles(all,opt){
     if(!all.length)return;
     const htm=all.find(f=>/\.html?$/i.test(f.name)||f.type==="text/html");
-    if(htm){const box=$("#imp");S.bulkMsg="";$("#bulkres").innerHTML="";const text=await htm.text();const cc=parseCcfolia(text)||parseRoll20(text);
+    if(htm){const box=$("#imp");S.bulkMsg="";$("#bulkres").innerHTML="";const text=await htm.text();const cc=parseCcfolia(text)||parseRoll20(text);if(cc){cc.raw=text;cc.fname=htm.name;}
       if(!cc||!cc.days.length){box.innerHTML=`<div class="notice bad">로그에서 대사를 찾지 못했어요. 코코포리아는 방 메뉴 → 로그 출력, 롤20은 게임의 Chat Archive 페이지를 저장한 html이 맞는지 확인해 주세요.</div>`;return;}
       ccForm(cc,box,opt);return;}
     const isTxt=f=>/\.txt$/i.test(f.name)||f.type==="text/plain";

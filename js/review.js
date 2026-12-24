@@ -122,6 +122,40 @@ function attachToScen(meta,chunks){
   chunks.forEach(c=>c.forEach(b=>{if(remap[b.s])b.s=remap[b.s];if(b.w&&remap[b.w])b.w=remap[b.w];}));
   meta.sp=[];return sc;
 }
+// ---------- 올린 원본 HTML 보관 · 원본으로 되돌리기 ----------
+// sources/{key}: 파일 이름·올릴 때 고른 설정(cfg)·회차 목록 · sources/{key}/parts/{i}: gzip으로 줄인 원본을 70만 자씩 (문서 하나 1MB 한도)
+// 세션 메타의 raw:{key,di} = 원본에서 몇 번째 회차인지
+async function gzB64(text){const cs=new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));const u=new Uint8Array(await new Response(cs).arrayBuffer());
+  let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);}
+async function gunB64(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"));return await new Response(ds).text();}
+async function rawSave(cc,cfg,made){if(!cc||!cc.raw||!S.canAdmin||!made.length||!window.CompressionStream)return;
+  try{const key="r"+Date.now().toString(36)+rid().slice(0,3),b64=await gzB64(cc.raw),N=700000,parts=[];for(let i=0;i<b64.length;i+=N)parts.push(b64.slice(i,i+N));
+    for(let i=0;i<parts.length;i++)await retry(()=>S.db.doc(`sources/${key}/parts/${ckey(i)}`).set({i,d:parts[i]}));
+    const sc=scenByName(cfg.scen)||findScen(cfg.scen);
+    await retry(()=>S.db.doc("sources/"+key).set({fname:cc.fname||"",at:Date.now(),kind:cc.src||"ccfolia",cfg:clone(cfg),n:parts.length,size:cc.raw.length,days:made,scid:sc?sc.id:""}));
+    for(const m of made)await retry(()=>S.db.doc("sessions/"+m.sid).update({raw:{key,di:m.di}}));
+  }catch(e){console.warn("원본 보관 실패",e);toast(e&&e.code==="permission-denied"?"원본 HTML은 보관하지 못했어요 · 관리 페이지에서 Firestore 규칙을 새로 붙여넣어 주세요":"원본 HTML은 보관하지 못했어요: "+(e.code||e.message),5000);}}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#rawreset"))rawReset();});
+async function rawLoad(key){const ps=await S.db.collection(`sources/${key}/parts`).get();const b64=ps.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i).map(x=>x.d).join("");return gunB64(b64);}
+// 이 회차를 처음 올린 원본으로 다시 만들어요 · 그동안 고친 것은 사라져서, 되돌리기 전 지금 로그를 파일로 받아 둬요
+async function rawReset(){const sid=S.sid,m=S.meta,sc=curScen();if(!S.canAdmin||!m||!m.raw||!sc)return;
+  if(!await uiConfirm("이 회차를 처음 올린 원본 HTML로 되돌릴까요?\n\n그동안 고친 것(대사 고치기, 화자 바꾸기·합치기, 잡담·빼기, 단락, 핸드아웃, 묘사 바꾸기 등)이 이 회차에서 모두 사라져요.\n되돌리기 전에 지금 로그를 백업 파일로 받아 둘게요.",{ok:"원본으로 되돌리기",danger:true,title:"원본으로 되돌리기"}))return;
+  try{toast("원본을 받는 중…",8000);
+    // 지금 로그 백업 파일 (JSON)
+    {const bak={sid,meta:clone(S.meta),chunks:clone(S.chunks),at:Date.now()};const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(bak)],{type:"application/json"}));
+      a.download=`되돌리기전_${(sc.name||"").replace(/[\u2060\\/:*?"<>|]/g,"")}_${m.day||""}.json`;document.body.appendChild(a);a.click();a.remove();}
+    const src=await S.db.doc("sources/"+m.raw.key).get();if(!src.exists)throw new Error("보관한 원본을 찾지 못했어요");
+    const info=src.data(),html=await rawLoad(m.raw.key),cc=parseCcfolia(html)||parseRoll20(html),day=cc&&cc.days[m.raw.di];if(!day)throw new Error("원본에서 이 회차를 찾지 못했어요");
+    const b=ccBuild(day,{...info.cfg,scen:sc.name,part:m.part||1});b.meta.scen=sc.name;
+    const at=attachToScen(b.meta,b.chunks);
+    await mutateScen(sc.id,L=>{at.sp.forEach(e=>{if(!L.sp.some(x=>x.k===e.k))L.sp.push(clone(e));});});
+    Object.values(S.tmr||{}).forEach(t=>clearTimeout(t));S.ops={};S.dirty.clear();/* 고치던 것은 버려요 (원본으로 덮어써요) */const old=Object.keys(S.chunks).map(Number);
+    for(let i=0;i<b.chunks.length;i++)await retry(()=>S.db.doc(`sessions/${sid}/chunks/${ckey(i)}`).set({i,b:b.chunks[i]}));
+    for(const ci of old)if(ci>=b.chunks.length)await retry(()=>S.db.doc(`sessions/${sid}/chunks/${ckey(ci)}`).delete());
+    await retry(()=>S.db.doc("sessions/"+sid).set({t0:b.meta.t0,n:b.meta.n,start:firebase.firestore.FieldValue.delete(),end:firebase.firestore.FieldValue.delete()},{merge:true}));
+    S.chunksLoaded=false;NAVC.bustSess(sid);S.undo=[];toast("원본으로 되돌렸어요");setTimeout(()=>{S.chunksLoaded=false;openSession(sid);},300);
+  }catch(e){toast("되돌리지 못했어요: "+(e.code||e.message),5000);}}
 async function importSession(r,inf,pre="",cfg={}){return importBuilt(buildSession(r,inf),pre,cfg);}
 async function importBuilt(built,pre="",cfg={}){
   const {meta,chunks}=built;

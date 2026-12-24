@@ -41,7 +41,14 @@ service cloud.firestore {
     }
     // 규칙 버전 확인용 (사이트가 규칙이 최신인지 확인해요 · 숫자를 바꾸지 마세요)
     match /rulesv/{v} {
-      allow get: if v == "7";
+      allow get: if v == "8";
+    }
+    // 올린 원본 HTML 보관 (주인만 읽고 써요) · 나중에 '원본으로 되돌리기'에 써요
+    match /sources/{key} {
+      allow read, write: if isOwner();
+      match /parts/{p} {
+        allow read, write: if isOwner();
+      }
     }
     // 세션 후기 — 누구나 읽고, 시나리오를 연 사람이 써요. 쓴 브라우저(uid)와 주인만 고치고 지워요
     // (예전 후기는 그때 정한 '후기 비밀번호'를 한 번 넣으면 쓴 브라우저가 이 브라우저로 옮겨와요)
