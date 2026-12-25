@@ -95,10 +95,6 @@ function scenHTML(){
         <div class="tip" style="margin-top:8px">동그라미를 누르면 인장을 올려요(정사각형으로 잘려요). ×로 지우면 GM은 GM 그림, 나머지는 캐릭터 이름 첫 글자가 나와요. ↑↓로 바꾼 순서가 로그 화면의 숫자키 순서예요(GM은 늘 1번). 휴지통 버튼은 대사가 하나도 없는 플레이어만 지울 수 있어요. 바꾼 내용은 <b>저장</b>을 눌러야 반영돼요.</div>`;})()}
       </div>
 
-      ${S.canAdmin&&S.scens.length>1?`<div class="sc-sec"><h4 data-en="MERGE">다른 세션과 합치기</h4>
-        <div class="tip" style="margin-bottom:8px">실수로 두 개가 된 세션을 하나로 합쳐요. 이 세션의 녹음이 모두 고른 세션으로 옮겨가고, 화자 목록은 이름이 같은 사람끼리 합쳐져요. 개요와 룰 시스템은 고른 쪽이 비어 있을 때만 옮겨와요.</div>
-        <div style="display:flex;gap:8px"><select id="mto" style="flex:1"><option value="">합칠 세션 고르기</option>${S.scens.filter(x=>x.id!==sc.id).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select><button id="mgo">합치기</button></div>
-      </div>`:""}
       ${S.canAdmin&&!days.some(x=>x.parts.length)?`<button id="scdel" style="color:var(--bad)">이 세션 지우기</button>`:""}
     </div>`;
   }
@@ -235,7 +231,7 @@ function bindScen(){
     pull();if(S.canAdmin)roomSave(sc.id).catch(e=>writeFail(e));
     const old=sc.name;
     const other=findScen(d.name);
-    if(d.name!==old&&other&&other.id!==sc.id){toast("같은 이름의 세션이 이미 있어요. 합치려면 아래 '다른 세션과 합치기'를 써 주세요",3500);return;}
+    if(d.name!==old&&other&&other.id!==sc.id){toast("같은 이름의 세션이 이미 있어요. 다른 이름을 써 주세요",3500);return;}
     const mine=S.sessions.filter(x=>info(x).scen===old);
     if(d.name!==old){d.aliases=[...new Set([...(d.aliases||[]),old])].filter(a=>a!==d.name);}
     const base=S.scBase||clone(sc),dd=clone(d);
@@ -252,26 +248,6 @@ function bindScen(){
     }
     toast("저장했어요");
   };
-  const mg=$("#mgo");if(mg)mg.onclick=()=>{
-    const to=scenById($("#mto").value);if(!to){toast("합칠 세션을 골라 주세요");return;}
-    confirmBox(`'${sc.name}'을(를) '${to.name}'(으)로 합칠까요? '${sc.name}'은(는) 목록에서 사라지고 녹음은 '${to.name}' 아래로 옮겨가요.`,"합치기",()=>mergeScen(sc,to));
-  };
   const del=$("#scdel");if(del)del.onclick=()=>confirmBox(`'${sc.name}' 세션과 개요를 지울까요?`,"삭제",async()=>{S.scEdit=false;location.hash="";try{await retry(()=>S.db.doc("scenarios/"+sc.id).delete());}catch(e){toast("지우지 못했어요");}});
 }
 
-async function mergeScen(from,to){
-  S.scEdit=false;S.scDraft=null;
-  const mine=S.sessions.filter(x=>info(x).scen===from.name);
-  to.aliases=[...new Set([...(to.aliases||[]),from.name,...(from.aliases||[])])].filter(a=>a!==to.name);
-  ["summary","rules","system"].forEach(f=>{if(!to[f]&&from[f])to[f]=from[f];});
-  const t=toast;location.hash="c-"+to.id;
-  try{
-    await saveScen(to);
-    for(const s of mine){
-      const sp=JSON.parse(JSON.stringify([...(from.sp||[]),...((s.sp||[]).filter(o=>!(from.sp||[]).some(x=>x.k===o.k)))]));
-      await retry(()=>S.db.doc("sessions/"+s.id).update({scen:to.name,sp,scid:to.id}));await sleep(120);
-    }
-    await retry(()=>S.db.doc("scenarios/"+from.id).delete());
-    S.scens=S.scens.filter(x=>x.id!==from.id);render();t("합쳤어요");
-  }catch(e){writeFail(e);t("합치다가 멈췄어요. 다시 시도해 주세요");}
-}
