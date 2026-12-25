@@ -231,7 +231,9 @@ function bindScen(){
     pull();if(S.canAdmin)roomSave(sc.id).catch(e=>writeFail(e));
     const old=sc.name;
     const other=findScen(d.name);
-    if(d.name!==old&&other&&other.id!==sc.id){toast("같은 이름의 세션이 이미 있어요. 다른 이름을 써 주세요",3500);return;}
+    if(d.name!==old&&other&&other.id!==sc.id){/* 같은 시나리오를 다른 판으로 또 간 경우: 보이는 이름은 같게, 안쪽 이름만 보이지 않는 글자로 달리해요 (녹음 올리기와 같은 방식) */
+      if(!await uiConfirm(`'${other.name.replace(/\u2060/g,"")}' 세션이 이미 있어요.\n같은 이름의 다른 세션으로 둘까요? 두 세션의 회차는 섞이지 않아요.`,{ok:"같은 이름으로 두기"}))return;
+      let m=d.name;while(S.scens.some(x=>x.id!==sc.id&&(x.name===m||normName(x.name)===normName(m)||(x.aliases||[]).includes(m))))m+="\u2060";d.name=m;}
     const mine=S.sessions.filter(x=>info(x).scen===old);
     if(d.name!==old){d.aliases=[...new Set([...(d.aliases||[]),old])].filter(a=>a!==d.name);}
     const base=S.scBase||clone(sc),dd=clone(d);
