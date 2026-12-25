@@ -1850,3 +1850,5 @@ img{transition:opacity var(--d3) var(--ease)}
 }
 /* 처음 보는 표지는 받기 전까지 흔한 표지 비율로 자리를 잡아요 */
 .cv img.imwait:not([style*=aspect-ratio]){aspect-ratio:1200/630}
+/* 세션 위 녹음 조각 번호: 동그라미 안에 숫자가 정가운데 (아래 '플레이어 칩' .pchip 규칙과 겹치지 않게) */
+.pnav .pchip{display:inline-flex;align-items:center;justify-content:center;gap:0;width:28px;height:28px;padding:0!important;border-radius:999px;font-size:13.5px;line-height:1;font-variant-numeric:tabular-nums;box-sizing:border-box}

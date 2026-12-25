@@ -131,7 +131,7 @@ function renderHeader(){
       ${S.meta?(()=>{const i=info(S.meta);const sib=siblings();const n=dayIndex();return `
       <div class="crumb"><h1 title="세션 페이지 보기"><a class="scl" href="#c-${esc(curScen()?.id||"")}">${esc(i.scen)}</a></h1>
         <span class="status">${n?n+"회차 · ":i.label?`<b class="slbl">${esc(i.label)}</b> · `:""}${esc(fmtDay(i.day))}</span></div>
-      ${sib.length>1?`<div class="pnav" title="같은 회차의 녹음 조각">${sib.map((p,j)=>`<a class="pchip${p.id===S.sid?" on":""}" href="#s-${esc(p.id)}">${pieceNo(j+1)}</a>`).join("")}</div>`:""}
+      ${sib.length>1?`<div class="pnav" title="같은 회차의 녹음 조각">${sib.map((p,j)=>`<a class="pchip${p.id===S.sid?" on":""}" href="#s-${esc(p.id)}" title="녹음 조각 ${j+1}">${j+1}</a>`).join("")}</div>`:""}
 `;})():(S.local?`<h1>미리보기</h1>`:`<h1 class="skel" aria-label="불러오는 중"><i class="sk" style="width:min(240px,40vw);height:22px;margin:4px 0"></i></h1>`)}
       <span class="sp"></span>
       <span class="status" id="save"></span>
