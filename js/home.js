@@ -142,6 +142,7 @@ function homeHTML(){
   const emptyMsg=terms.length?`<div class="notice">'${esc(String(S.homeQc||"").trim())}'에 맞는 세션이 없어요.</div>`:S.ready&&S.db&&S.loaded?`<div class="notice">아직 올린 세션이 없어요.${S.canAdmin?" ＋ 세션 올리기로 올려 주세요.":""}</div>`:"";
   const adminBtn=S.canAdmin&&S.db?`<a class="ghost adminbtn" href="#admin" title="관리자 페이지">⚙ 관리${adminAlert()?'<i class="dot-alert"></i>':""}</a>`:"";
   if(isNF())return nfHomeHTML({all,can,notices,adminBtn,search,gs,cs,q:terms.length>0||!!who,emptyMsg});
+  if(!hx&&typeof isD2==="function"&&isD2())return d2HomeHTML({all,gs,cs,live,terms,can,notices,search,emptyMsg,adminBtn});
   if(hx)return hxHomeHTML({all,live,can,notices,search,list:listHTML||(live.length?"":emptyMsg),n:items.length,adminBtn});
   return `<div class="home hmain">
     <div class="hometop"><h2>${iconHTML(site().icon)}${esc(site().title)}</h2></div>

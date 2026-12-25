@@ -26,6 +26,8 @@ function stampHTML(sc,word){
 }
 function themeOf(sc){
   {const f=typeof fixOfScen==="function"&&sc?fixOfScen(sc):"";if(f&&fixWord(f)==="페어")return "jg";}
+  // 기본 사이트 테마에서는 룰 테마를 잠시 꺼요 (모두 기본 화면으로)
+  if(typeof isD2==="function"&&isD2())return "plain";
   {const ru=ruleOf(typeof effSys==="function"?effSys(sc):sc&&sc.system);if(ru&&ru.th)return ru.th;}
   const r=String(effSys(sc)).toLowerCase().replace(/\s+/g,"");
   if(/인세인|insane/.test(r))return "wa";
@@ -60,6 +62,7 @@ function jgBox(box,bg,acc){const st=document.body.style,on=!!(box&&/^#[0-9a-f]{6
   if(/^#[0-9a-f]{6}$/i.test(c))for(let t=0.1;jgCon(c,box)<3&&t<1;t+=0.1)c=mix(jgCon(acc,box)>=jgCon(bg,box)?acc:bg,tx,t);st.setProperty("--jboxacc",c);}
 function applyTheme(){{const sc=S.cid?scenById(S.cid):S.sid&&S.meta?curScen():S.gid?campById(S.gid):null;if(sc&&gmAb(sc)==="KP")document.body.dataset.kp="1";else delete document.body.dataset.kp;}
 document.body.classList.toggle("own",!!S.canAdmin);
+  document.body.classList.toggle("dskin",typeof isD2==="function"&&isD2()&&!S.book&&!S.mbook);
   // 어카이브(사이트 테마): 리플레이북·페어/고정탁(각자 디자인) 빼고 밝은 기록 보관소 테마
   const axOn=typeof isAX==="function"&&isAX()&&!S.book&&!S.mbook&&!(S.fix&&!S.sid&&!S.cid&&!S.gid);document.body.classList.toggle("axskin",axOn);
   if(axOn){if(document.body.dataset.theme!=="ax")document.body.dataset.theme="ax";["--ja","--jb","--jbg","--jacc","--jtx","--jdk","--jdisp","--jhk"].forEach(k=>document.body.style.removeProperty(k));

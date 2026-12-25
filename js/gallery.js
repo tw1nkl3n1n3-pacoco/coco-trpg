@@ -53,10 +53,10 @@ function galHTML(srcs,o={}){
   const all=galAll(srcs,o.newest);S.galItems=all;const up=srcs.find(s=>s.up);
   if(!all.length&&!up)return "";
   const addH=!up?"":`<div class="galadd"><input type="file" accept="image/*" multiple hidden id="galfile" data-src="${esc(up.id)}" data-kind="${up.kind}">
-      <button type="button" class="galup" id="galup"><i>＋</i><span id="galmsg">올리기</span></button>
+      <button type="button" class="galup${all.length?"":" pri"}" id="galup"><i>＋</i><span id="galmsg">글·그림 올리기</span></button>
       <div class="galmenu" id="galmenu" hidden><button type="button" data-gup="img"><b>이미지</b>그림 · 만화 · 여러 장<small>원본 그대로</small></button><button type="button" data-gup="txt"><b>텍스트</b>소설 · 짧은 글</button></div></div>`;
   return `<div class="sc-sec galsec"><h4 data-en="${o.en||"GALLERY"}">${o.title||"세션 갤러리"}${all.length?`<span class="gcnt">${n2(all.length)}</span>`:""}</h4>
-    ${all.length?`${addH}<div class="galg">${all.map(galCardHTML).join("")}</div>`:`<div class="sc-empty"><span>그림이나 글을 올리면 여기 모여요.</span>${addH}</div>`}</div>`;
+    ${all.length?`${addH}<div class="galg">${all.map(galCardHTML).join("")}</div>`:addH}</div>`;
 }
 function galCountsRefresh(){document.querySelectorAll("[data-galc]").forEach(e=>{const it=S.galItems.find(x=>x.id===e.dataset.galc);const n=it?galCmsOf(it).length:0;e.textContent=n?"◦"+n:"";});}
 function bindGal(srcs){
@@ -110,7 +110,7 @@ async function galUpload(kind,src,files){
   const who=galWho(kind,src);
   if(!who){toast("먼저 내가 누구인지 골라 주세요");const sc=scenById(src);sc&&mePicker(sc);return;}
   if(!S.storage){toast("저장소를 쓸 수 없어요");return;}
-  const msg=$("#galmsg"),base="올리기";let done=0;
+  const msg=$("#galmsg"),base="글·그림 올리기";let done=0;
   try{if(!S.authUser)await S.auth.signInAnonymously();
     const imgs=[],pid=Date.now().toString(36)+rid4(),fs=files.filter(f=>/^image\//.test(f.type));
     for(const f of fs){
