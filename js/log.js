@@ -138,15 +138,16 @@ function renderHeader(){
       <button class="ghost" id="help">단축키</button>
     </div>`;
   const pb=$("#pbar");
-  if(pb)pb.classList.toggle("noaud",(S.meta?.src==="ccfolia"||S.meta?.src==="roll20")&&!S.meta?.audioPath);
+  const noA=!S.meta?.audioPath&&!S.audioUrl&&!safeUrl(S.meta?.audio);
+  if(pb)pb.classList.toggle("noaud",(S.meta?.src==="ccfolia"||S.meta?.src==="roll20")&&!S.meta?.audioPath||noA&&!S.canWrite);
   if(pb)pb.innerHTML=`
-    <div class="player">
-      ${S.meta?.audioPath?`<span class="cloud" title="${esc(S.meta.audioName||"")}">${S.audioLoading?"☁ 녹음 불러오는 중…":S.audioCloud?"☁ 녹음 연결됨":"☁ 녹음 있음"}</span>`:S.canAdmin&&S.meta&&!S.local&&S.storage?`<span class="filebtn"><button class="ghost">⬆ 녹음 올리기</button><input type="file" id="upaudio" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.webm"></span>`:""}
+    <div class="player${noA?" noa":""}">
+      ${S.meta?.audioPath?`<span class="cloud" title="${esc(S.meta.audioName||"")}">${S.audioLoading?"☁ 녹음 불러오는 중…":S.audioCloud?"☁ 녹음 연결됨":"☁ 녹음 있음"}</span>`:S.canAdmin&&S.meta&&!S.local&&S.storage?`<span class="filebtn"><button class="ghost"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 8.5l5-5 5 5M5 20h14"/></svg>녹음 올리기</button><input type="file" id="upaudio" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.webm"></span>`:""}
       ${S.meta?.audioPath?"":safeUrl(S.meta?.audio)?`<a class="dl" href="${esc(safeUrl(S.meta.audio))}" target="_blank" rel="noopener" title="새 창에서 열려요. 받은 파일을 오른쪽 버튼으로 열면 돼요">⬇ 녹음 받기</a>`:(S.canWrite&&S.meta&&!S.local?`<button class="ghost" id="addaudio" title="구글 드라이브 같은 곳의 공유 링크를 붙여두면 멤버들이 받아갈 수 있어요">+ 녹음 링크</button>`:"")}
       <button id="pp" ${S.audioUrl?"":"disabled"}>▶</button>
       <button id="bk" class="ghost" ${S.audioUrl?"":"disabled"} title="5초 뒤로">−5s</button>
       <button id="fw" class="ghost" ${S.audioUrl?"":"disabled"} title="5초 앞으로">+5s</button>
-      <span class="time" id="tm">${S.audioUrl?"0:00 / 0:00":S.meta?.audioPath?"녹음 불러오는 중…":"녹음이 올라오면 대사 시간을 눌러 들을 수 있어요"}</span>
+      <span class="time" id="tm">${S.audioUrl?"0:00 / 0:00":S.meta?.audioPath?"녹음 불러오는 중…":"녹음을 올리면 대사 시간을 눌러 들을 수 있어요"}</span>
       <input type="range" id="seek" min="0" max="1000" value="0" ${S.audioUrl?"":"disabled"}>
       <select id="rate" ${S.audioUrl?"":"disabled"}><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select>
       <label class="chk" title="재생 중인 대사로 화면이 따라가요. 직접 스크롤하거나 대사를 고치면 자동으로 꺼져요"><input type="checkbox" id="follow" ${S.follow?"checked":""}>따라가기</label>
@@ -174,7 +175,7 @@ function renderSide(){
   const sp=shownSp(),tai=isTai(),firstPl=sp.findIndex(s=>!s.chr);
   const hidden=spList().filter(s=>s.k!==ALL&&!(c[s.k]>0)&&!isGM(s.k)&&!S.fresh.has(s.k)).length;
   side.innerHTML=`
-    <button class="foldh${S.openSp?" open":""}" data-fold="openSp"><span class="car">▸</span>${tai?"캐릭터":"플레이어"} <span class="fc">${tai?sp.filter(s=>s.chr).length:sp.length+1}</span><span class="fsub">${tai?"타이만 · 클릭하면 그 캐릭터만 보기":"클릭하면 그 사람만 보기"}</span></button>
+    <button class="foldh${S.openSp?" open":""}" data-fold="openSp" title="${tai?"타이만이에요. 누르면 그 캐릭터 대사만 보여요":"누르면 그 사람 대사만 보여요"}"><span class="car">▸</span>${tai?"캐릭터":"플레이어"} <span class="fc">${tai?sp.filter(s=>s.chr).length:sp.length+1}</span></button>
     <div class="fold${S.openSp?" open":""}">
     ${curScen()?`<div class="tip" style="margin:-4px 0 8px">${tai?"타이만(1:1 자캐) 세션이라 대사는 캐릭터 이름으로만 나와요. 플레이어·GM 본인 이름은 잡담용이에요.":`이 목록은 '${esc(curScen().name)}'의 모든 녹음이 같이 써요. ⋯에서 캐릭터 이름을 넣으면 로그에 플레이어와 같이 나와요.`}</div>`:""}
     <div id="splist">${sp.map((s,i)=>`${tai&&i===firstPl?`<div class="spsub">플레이어 · 잡담</div>`:""}
@@ -192,7 +193,7 @@ function renderSide(){
     ${hidden?`<button class="ghost zt" id="zerot">${S.showZero?"대사 없는 화자 숨기기":`이 녹음에 대사 없는 화자 ${hidden}명 보기`}</button>`:""}
     ${S.canWrite?`<div class="addsp"><input type="text" id="newsp" placeholder="새 플레이어 이름"><button id="addsp">추가</button></div>`:""}
     </div>
-    ${(()=>{const ss=allSecs();return `<button class="foldh${S.openSec?" open":""}" data-fold="openSec"><span class="car">▸</span>단락 <span class="fc">${ss.length}</span><span class="fsub">세션 전체 · 누르면 이동</span></button>
+    ${(()=>{const ss=allSecs();return `<button class="foldh${S.openSec?" open":""}" data-fold="openSec" title="세션 전체 단락이에요. 누르면 그곳으로 가요"><span class="car">▸</span>단락 <span class="fc">${ss.length}</span></button>
     <div class="fold${S.openSec?" open":""}">
       <div class="secs">${(()=>{const days=[...new Set(S.sessions.map(info).filter(i=>S.meta&&i.scen===info(S.meta).scen&&!i.label).map(i=>i.day))].sort();const multi=new Set(ss.map(x=>x.day)).size>1||(ss.length&&ss[0].day!==(S.meta&&info(S.meta).day));let last=null;
         // '하' 단락은 바로 위 상·중 단락 아래에 접어 둬요
@@ -204,21 +205,15 @@ function renderSide(){
           return h+`<div class="secr"><button class="secb l${x.lv}${x.sid===S.sid?"":" other"}" data-sec="${x.sid}|${x.id}">${pieceTag(x.day,x.part)?`<span class="sp">${pieceTag(x.day,x.part)}</span>`:""}${esc(x.x||"(이름 없음)")}</button>${k?`<button class="sectog${open?" open":""}" data-sectog="${x.id}" title="'하' 단락 ${k}개 ${open?"접기":"펼치기"}"><span class="car">▸</span>${k}</button>`:""}</div>`;}).join("")})()||'<div class="tip" style="padding:2px 4px 6px">아직 나눈 단락이 없어요</div>'}</div>
       ${S.canWrite?`<div class="secadd"><span>대사를 골라 두고 누르면, 그 대사 위에 단락이 생겨요</span><button class="ghost" id="addsec" data-lv="1" title="큰 단락 (예: 메인 페이즈)">＋ 상</button><button class="ghost" data-lv="2" title="중간 단락 (예: 1사이클)">＋ 중</button><button class="ghost" data-lv="3" title="작은 단락 (예: 씬)">＋ 하</button><button class="ghost" data-lv="4" title="소제목: 굵은 글씨 한 줄 (이 목록엔 안 나와요)">＋ 소제목</button></div>`:""}
     </div>`;})()}
-    ${curScen()?`<button class="foldh${S.openNoun?" open":""}" data-fold="openNoun"><span class="car">▸</span>고유명사 <span class="fc">${nounGroups().length}</span><span class="fsub">글자를 드래그해서 바꿔요</span></button>
+    ${curScen()?`<button class="foldh${S.openNoun?" open":""}" data-fold="openNoun" title="로그에서 글자를 드래그해서 고유명사로 바꿔요"><span class="car">▸</span>고유명사 <span class="fc">${nounGroups().length}</span></button>
     <div class="fold${S.openNoun?" open":""}">
     <div class="nouns">${nounGroups().map(g=>`<button class="noun${g.pc?" pc":""}" data-nedit="${esc(g.n)}" title="${S.canWrite?"눌러서 유의어 고치기":""}"><b>${esc(g.n)}</b>${g.a.length?`<small>${g.a.map(esc).join(" · ")}</small>`:""}${g.pc?'<span class="pct">PC</span>':""}</button>`).join("")||'<span class="tip">아직 없어요</span>'}</div>
     ${S.canWrite?`<button class="ghost zt" id="addnoun">＋ 고유명사 묶음 추가</button>`:""}
     </div>`:""}
     ${(()=>{const hs=allHands();const days=[...new Set(S.sessions.map(info).filter(i=>S.meta&&i.scen===info(S.meta).scen&&!i.label).map(i=>i.day))].sort();const multi=new Set(hs.map(x=>x.day)).size>1;
-      return `<button class="foldh${S.openHand?" open":""}" data-fold="openHand"><span class="car">▸</span>핸드아웃 <span class="fc">${hs.length}</span><span class="fsub">세션 전체 · 누르면 이동</span></button>
+      return `<button class="foldh${S.openHand?" open":""}" data-fold="openHand" title="세션 전체 핸드아웃이에요. 누르면 그곳으로 가요"><span class="car">▸</span>핸드아웃 <span class="fc">${hs.length}</span></button>
     <div class="fold${S.openHand?" open":""}"><div class="secs">${hs.map(h=>`<button class="secb${h.sid===S.sid?"":" other"}" data-sec="${h.sid}|${h.id}" title="${esc((h.x||"").slice(0,80))}">${multi||pieceTag(h.day,h.part)?`<span class="sp">${multi?(days.indexOf(h.day)+1)+"회 ":""}${pieceTag(h.day,h.part)}</span>`:""}📜 ${esc(h.ti||(h.x||"").split("\n")[0].slice(0,24)||"(제목 없음)")}</button>`).join("")||'<div class="tip" style="padding:2px 4px 6px">아직 핸드아웃이 없어요. 대사를 고르고 <kbd>H</kbd>를 눌러 넣어요.</div>'}</div></div>`;})()}
-    <h3 class="tip usage">자주 쓰는 조작 <button class="ghost tiny" id="help2">전체 보기 <kbd>?</kbd></button></h3>
-    <div class="tip usage">
-      클릭 고르기 · <kbd>Shift</kbd>+클릭/드래그 여러 줄 · 더블클릭·<kbd>Enter</kbd> 고치기<br>
-      <kbd>1</kbd>~<kbd>9</kbd> 화자 · <kbd>C</kbd> 잡담 · <kbd>X</kbd> 빼기 · <kbd>B</kbd>/<kbd>E</kbd> 본세션 시작/끝<br>
-      <kbd>N</kbd> 묘사 · <kbd>G</kbd> GM↔묘사 · <kbd>D</kbd> 주사위 · <kbd>H</kbd> 핸드아웃 · <kbd>S</kbd> 단락 · <kbd>M</kbd> 위와 합치기 · <kbd>Del</kbd> 지우기<br>
-      글자를 드래그하면 떼어내기·고유명사 메뉴 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기
-    </div>
+
     <div class="homefoot sidefoot"><button class="ghost ownonly" id="back" title="세션 목록">← 목록</button>${S.canAdmin&&S.meta&&S.meta.raw?`<button class="ghost" id="rawreset" title="처음 올린 원본 HTML로 이 회차를 다시 만들어요 (고친 것은 사라져요)">↺ 원본으로</button>`:""}<span style="flex:1"></span><span class="authbox"></span></div>`;
   bindSide();
 }
@@ -851,7 +846,6 @@ function bindHeader(){
   $("#jump").onclick=()=>{setFollow(true);const r=S.playingId&&document.querySelector(`.row[data-id="${S.playingId}"]`);r&&r.scrollIntoView({block:"center",behavior:"smooth"});};
 }
 function bindSide(){
-  {const h2=$("#help2");if(h2)h2.onclick=helpBox;}
   const bk=$("#back");if(bk)bk.onclick=()=>{location.hash="";if(S.local){S.local=false;openSession(null);}};
   renderAuth();
   document.querySelectorAll("[data-fold]").forEach(b=>b.onclick=()=>{const k=b.dataset.fold;S[k]=!S[k];b.classList.toggle("open",S[k]);b.nextElementSibling.classList.toggle("open",S[k]);});

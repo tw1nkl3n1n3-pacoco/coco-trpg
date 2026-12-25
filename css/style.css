@@ -1887,3 +1887,23 @@ html.nf-light body .schero .scacts button:hover{background:#141414!important;col
   .roster.ed .mgb{grid-column:4;margin-bottom:12px}
   .roster.ed .mgb button{padding:4px 10px}
 }
+/* 정리: 빈 칸 안내 · 물음표 풀이 */
+.sc-empty{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--dim);font-size:14px}
+.sc-empty .galadd{margin:0}
+.qhelp{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;margin-left:8px;border-radius:50%;border:1px solid var(--line,#e6e3dc);color:var(--dim);font-size:11px;font-weight:700;letter-spacing:0;cursor:help;vertical-align:2px}
+.qhelp::after{content:attr(aria-label);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:min(320px,80vw);padding:9px 12px;border-radius:8px;background:#141414;color:#fff;font-size:12.5px;font-weight:400;line-height:1.55;text-align:left;white-space:normal;opacity:0;pointer-events:none;transition:opacity var(--d1) var(--ease);z-index:20}
+.qhelp:hover::after,.qhelp:focus::after{opacity:1}
+.dexp svg{vertical-align:-2px;margin-right:4px}
+/* 정리: '회차 올리기'는 녹음 제목 줄 오른쪽에 (목록 아래 따로 떨어져 있지 않게) */
+.sc-sec:has(>.upadd){position:relative}
+.sc-sec>.upadd{position:absolute;right:18px;top:12px;margin:0}
+.fields label.chk{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:6px;text-align:left}
+.fields label.chk input{width:auto!important;margin:0}
+.fields label .qhelp,.sc-sec h4 .qhelp{margin-left:6px}
+.fields label>.qhelp,body .qhelp{display:inline-grid!important;width:18px!important;height:18px!important;padding:0!important}
+.lbt{display:flex!important;align-items:center}
+/* 정리: 녹음이 없으면 재생 버튼·막대는 숨기고 올리기 버튼만 */
+.player.noa #pp,.player.noa #bk,.player.noa #fw,.player.noa #seek,.player.noa #rate,.player.noa .chk,.player.noa #jump{display:none!important}
+.player.noa .time{flex:1}
+.player .filebtn svg{vertical-align:-2px;margin-right:4px}
+.player.noa .time{text-align:left}

@@ -25,7 +25,7 @@ function roomChipsHTML(id){const r=roomsOf(id);if(!r)return "";const L=[];if(saf
   (r.pc||[]).forEach(x=>{if(safeU(x.u))L.push(`<a class="room pc" href="${esc(safeU(x.u))}" target="_blank" rel="noopener">${esc(x.n||"개인진행")} ↗</a>`);});return L.length?`<span class="rooms">${L.join("")}</span>`:"";}
 function roomEditHTML(sc,d){if(!S.canAdmin||!(d.online||isOnline({...sc,online:d.online})))return "";const r=S.roomDraft||(S.roomDraft=JSON.parse(JSON.stringify(roomsOf(sc.id)||{main:"",pc:[]})));
   const pcs=(d.sp||[]).filter(p=>p.k!==d.gm&&!isAnon(p)&&!/&/.test(p.name||"")),max=Math.max(1,pcs.length);
-  return `<div class="sc-sec"><h4 data-en="ROOMS">세션방 링크 <span class="tip" style="letter-spacing:0">· 주인만 보여요 · 회차 옆에 나와요</span></h4>
+  return `<div class="sc-sec"><h4 data-en="ROOMS">세션방 링크${qh("회차 옆에 나와요. 이 칸은 주인에게만 보여요.")}</h4>
     <div class="roomed"><label class="rrow"><span>메인 방</span><input type="url" id="e-room-main" value="${esc(r.main||"")}" placeholder="https://ccfolia.com/rooms/…"></label>
       ${(r.pc||[]).map((x,i)=>`<div class="rrow"><input type="text" data-roomn="${i}" value="${esc(x.n||"")}" placeholder="개인진행" list="roompcs" class="rn"><input type="url" data-roomu="${i}" value="${esc(x.u||"")}" placeholder="개인진행 방 링크"><button type="button" class="ghost" data-roomx="${i}" title="빼기">✕</button></div>`).join("")}
       ${(r.pc||[]).length<max?`<button type="button" id="e-roomadd">＋ 개인진행 방</button>`:""}
@@ -59,27 +59,27 @@ function scenHTML(){
       <div class="sc-top"><h2>세션 수정</h2><button class="ghost" data-x>취소</button><button class="pri" data-ok>저장</button></div>
       <div class="sc-sec"><div class="fields" style="margin:0">
         <label>시나리오 이름<input type="text" id="e-name" value="${esc(d.name)}"></label>
-        <label>원어 제목 <span class="tip" style="display:inline">· 선택</span><input type="text" id="e-orig" value="${esc(d.orig||"")}" placeholder="해외 시나리오면 원래 제목 (없으면 비워 두세요)"></label>
+        <label>원어 제목<input type="text" id="e-orig" value="${esc(d.orig||"")}" placeholder="해외 시나리오면 원래 제목"></label>
         <label>룰 시스템<input type="text" id="e-sys" value="${esc(d.system||"")}" placeholder="예: D&D 5.5e, 더블크로스 3rd, CoC 7판, 인세인" list="syslist"></label>
-        <label>고정탁 <span class="tip" style="display:inline">· 같은 인선으로 이어가는 탁이면 이름을 붙여요 (예: ㄹㅈㅅ)</span><input type="text" id="e-fix" value="${esc(d.fix||"")}" placeholder="비워 두면 없음" list="fixlist"></label>${fixListHTML()}
-        <label class="chk"><input type="checkbox" id="e-online"${d.online||isOnline(sc)?" checked":""}${!d.online&&isOnline(sc)?" disabled title=\"코코포리아·롤20 로그가 있어서 온라인이에요\"":""}> 온라인 탁 <span class="tip" style="display:inline">· 체크하면 세션방 링크를 넣을 수 있어요</span></label>
+        <label><span class="lbt">고정탁${qh("같은 인선으로 이어가는 탁이면 이름을 붙여요 (예: ㄹㅈㅅ)")}</span><input type="text" id="e-fix" value="${esc(d.fix||"")}" placeholder="비워 두면 없음" list="fixlist"></label>${fixListHTML()}
+        <label class="chk"><input type="checkbox" id="e-online"${d.online||isOnline(sc)?" checked":""}${!d.online&&isOnline(sc)?" disabled title=\"코코포리아·롤20 로그가 있어서 온라인이에요\"":""}> 온라인 탁${qh("체크하면 세션방 링크를 넣을 수 있어요")}</label>
         <div class="donerow"><label class="chk"><input type="checkbox" id="e-done"${d.done?" checked":""}> 완주했어요</label><label class="donedate">완주한 날 <input type="date" id="e-doneat" value="${esc(d.doneAt||"")}"></label></div>
         <datalist id="syslist">${[...new Set(S.scens.map(x=>(x.system||"").trim()).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
       </div></div>
       ${cvEditHTML(d,sc)}
       ${roomEditHTML(sc,d)}
-      <div class="sc-sec"><h4 data-en="NO-LOG DAYS">녹음 없이 플레이한 날 <span class="tip" style="letter-spacing:0">· 녹음이 금지된 세션 · 로그 없이 회차로만 보여요</span></h4>
+      <div class="sc-sec"><h4 data-en="NO-LOG DAYS">녹음 없이 플레이한 날${qh("녹음이 금지된 세션처럼 로그가 없는 날이에요. 회차로만 보여요.")}</h4>
         <div class="plays">${(d.plays||[]).map((v,i)=>`<span class="playd"><input type="date" data-play="${i}" value="${esc(v)}"><button type="button" class="ghost" data-playdel="${i}" title="빼기">✕</button></span>`).join("")}<button type="button" id="e-playadd">＋ 날짜 추가</button></div>
       </div>
       ${S.canAdmin&&S.db?(()=>{const others=d.camp&&campById(d.camp)?campEps(campById(d.camp)).filter(e=>e.id!==sc.id):[];
         const dc=campById(d.camp);
-        return `<div class="sc-sec"><h4 data-en="CAMPAIGN">캠페인 · 캠프</h4><div class="campfld">
+        return `<div class="sc-sec"><h4 data-en="CAMPAIGN">캠페인이나 캠프${qh(dc&&isCamp(dc)?"캠프는 여러 탁이 같이 돈 모임이에요. 탁은 플레이 날짜 순서로 보여요.":"캠페인은 이어지는 시나리오예요. 룰을 비워 두면 캠페인 룰을 따라가고, 외전은 편 번호 없이 '외전'으로 표시돼요. 캠프는 여러 탁이 같이 돈 모임이에요(편 번호 없이 탁별로 보여요).")}</h4><div class="campfld">
         <select id="e-camp"><option value="">없음</option>${S.camps.map(c=>`<option value="${esc(c.id)}"${c.id===d.camp?" selected":""}>${esc(c.name)}${isCamp(c)?" · 캠프":c.done?" (완주)":""}</option>`).join("")}<option value="__new">＋ 새 캠페인…</option><option value="__newcamp">＋ 새 캠프…</option></select>
         ${dc&&!isCamp(dc)?`<span>순서</span><select id="e-campafter"><option value="__first"${d.campAfter==="__first"?" selected":""}>맨 앞</option>${others.map(e=>`<option value="${esc(e.id)}"${d.campAfter===e.id?" selected":""}>${esc(epLabel(campById(d.camp),e))} ${esc(e.name)} 뒤</option>`).join("")}</select>
         <label class="chk"><input type="checkbox" id="e-gaiden"${d.gaiden?" checked":""}> 외전</label>`:""}</div>
-        <div class="tip" style="margin-top:6px">${dc&&isCamp(dc)?"캠프는 여러 탁이 같이 돈 모임이에요 · 탁은 플레이 날짜 순서로 보여요":"캠페인: 이어지는 시나리오 · 룰을 비워 두면 캠페인 룰을 따라가요 · 외전은 편 번호 없이 '외전'으로 표시돼요<br>캠프: 여러 탁이 같이 돈 모임 (편 번호 없이 탁별로 보여요)"}</div></div>`;})():""}
+        </div>`;})():""}
       <div class="sc-sec"><h4 data-en="SUMMARY">개요</h4><textarea id="e-sum" placeholder="배경, 도입, 목표, 등장 NPC 등">${esc(d.summary||"")}</textarea></div>
-      <div class="sc-sec"><h4 data-en="CAST">플레이어 · 등장인물</h4>
+      <div class="sc-sec"><h4 data-en="CAST">등장인물${qh("동그라미를 누르면 인장을 올려요(정사각형으로 잘려요). ×로 지우면 GM은 GM 그림, 나머지는 캐릭터 이름 첫 글자가 나와요. ↑↓로 바꾼 순서가 로그 화면의 숫자키 순서예요(GM은 늘 1번). 휴지통 버튼은 대사가 하나도 없는 플레이어만 지울 수 있어요. 바꾼 내용은 저장을 눌러야 반영돼요.")}</h4>
         ${(()=>{const c=SCC[sc.id];const zero=c?d.sp.filter(p=>p.k!==d.gm&&!(c[p.k]>0)).length:0;return `
         <div class="roster ed"><span></span><span class="h">인장</span><span class="h">플레이어 (로그에 나오는 이름)</span><span class="h">등장인물</span><span class="h">GM</span><span class="h" style="text-align:right">대사</span><span class="h" style="text-align:right">순서 · 지우기</span>
         ${d.sp.map((p,i)=>{const n=c?(c[p.k]||0):null;return `<button class="swatch" data-sw="${i}" style="--c:${fixC(p.c)}" title="색 바꾸기"></button>
@@ -92,7 +92,7 @@ function scenHTML(){
         <div style="margin-top:6px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" id="e-spadd">＋ 플레이어 추가</button><label class="chk"><input type="radio" name="gm" data-gm="" ${d.gm?"":"checked"}>GM 없음</label>
           ${zero&&!(sc.plays||[]).length?`<button type="button" class="ghost" id="ezero">대사 없는 플레이어 ${zero}명 한꺼번에 지우기</button>`:""}</div>
         <input type="file" id="e-avfile" accept="image/*" style="display:none">
-        <div class="tip" style="margin-top:8px">동그라미를 누르면 인장을 올려요(정사각형으로 잘려요). ×로 지우면 GM은 GM 그림, 나머지는 캐릭터 이름 첫 글자가 나와요. ↑↓로 바꾼 순서가 로그 화면의 숫자키 순서예요(GM은 늘 1번). 휴지통 버튼은 대사가 하나도 없는 플레이어만 지울 수 있어요. 바꾼 내용은 <b>저장</b>을 눌러야 반영돼요.</div>`;})()}
+        `;})()}
       </div>
 
       ${S.canAdmin&&!days.some(x=>x.parts.length)?`<button id="scdel" style="color:var(--bad)">이 세션 지우기</button>`:""}
@@ -104,17 +104,16 @@ function scenHTML(){
     ${(()=>{const t=`<h2${[...sc.name].length>16?' class="lt"':""}>${esc(sc.name)}${sc.orig?`<span class="orig">${esc(sc.orig)}</span>`:""}</h2>`,m=`${effSys(sc)?`<span class="sys" data-th="${themeOf(sc)||"pa"}">${esc(sysFull(effSys(sc)))}</span>`:""}`,a=(bookCan(sc)||S.canWrite)?`<div class="scacts">${bookCan(sc)?`<button id="scbook" type="button" title="리플레이북" aria-label="리플레이북" onclick="location.hash='b-${esc(sc.id)}'"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.3 5.2 7.9 4.6 4 4.8v13.4c3.9-.2 6.3.4 8 1.7 1.7-1.3 4.1-1.9 8-1.7V4.8c-3.9-.2-6.3.4-8 1.7z"/><path d="M12 6.5v13.4"/></svg></button>`:""}${S.canWrite?`<button id="scedit" type="button" title="세션 수정" aria-label="세션 수정"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.5l4 4L8.5 19.5 4 20l.5-4.5z"/><path d="M13.5 6.5l4 4"/></svg></button>`:""}</div>`:"";
       const hv=coverOf(sc);return hv?`<div class="schero"><img src="${esc(hv.u)}" alt="" style="object-position:50% ${+hv.y>=0?hv.y:50}%">${a}<div class="schero-t">${t}<span class="scmeta">${m}</span></div></div>`
         :`<div class="sc-top">${t}<span class="scmeta">${m}</span>${a}</div>`;})()}
-    <div class="sc-sec"><h4 data-en="SUMMARY">개요</h4>${txt(sc.summary,"아직 개요가 없어요."+(S.canWrite?" 오른쪽 위 ✎ 버튼을 눌러 써 주세요.":""))}</div>
-    <div class="sc-sec"><h4 data-en="CAST">플레이어 · 등장인물</h4>${sc.sp.length?`${(()=>{const m=meSp(sc.id),k=myK(sc.id);return k==="ext"&&!S.canAdmin?`<div class="meline">외부인으로 보는 중 · <button class="lnk" id="mepick">바꾸기</button></div>`:m?`<div class="meline" style="--c:${fixC(m.c)}"><span class="me"><i></i>나: ${esc(pcSplit(m.name).name)}</span>${m.ch?` · ${esc(m.ch)}`:""} · <button class="lnk" id="mepick">바꾸기</button></div>`:`<div class="meline"><button class="lnk" id="mepick">나는 누구? 고르기</button></div>`;})()}<div class="castrow">${(sc.sp.some(p=>p.chr)?gmFirst(sc.sp.filter(p=>p.chr&&p.ch),gmKey(sc)):gmFirst(sc.sp.filter(p=>p.k===gmKey(sc)||!isAnon(p)&&!/&/.test(p.name)||p.ch),gmKey(sc))).map(p=>{const gm=p.k===gmKey(sc),q=pcSplit(p.name);return `<div class="cc${gm?" gm":""}${p.k===myK(sc.id)?" mine":""}" style="--c:${fixC(p.c)}"><div class="av">${avHTML(p,gm&&!p.chr)}</div><div class="cn">${esc(gm?(p.ch||gmWord(sc)):(p.ch||q.name))}</div><div class="cp">${gm?gmTag:q.n?`<span class="pcn">${q.n}</span>`:""}${p.ch||gm?esc(q.name):""}</div></div>`;}).join("")}</div>`:`<div class="sc-text empty">녹음을 올리면 화자가 여기 모여요.</div>`}</div>
+    ${(sc.summary||"").trim()?`<div class="sc-sec"><h4 data-en="SUMMARY">개요</h4>${txt(sc.summary,"")}</div>`:S.canWrite?`<div class="sc-sec"><h4 data-en="SUMMARY">개요</h4><div class="sc-empty"><span>개요를 쓰면 처음 보는 사람도 어떤 이야기인지 알 수 있어요.</span><button type="button" class="ghost" id="scsumw">개요 쓰기</button></div></div>`:""}
+    <div class="sc-sec"><h4 data-en="CAST">등장인물</h4>${sc.sp.length?`${(()=>{const m=meSp(sc.id),k=myK(sc.id);return k==="ext"&&!S.canAdmin?`<div class="meline">외부인으로 보는 중 · <button class="lnk" id="mepick">바꾸기</button></div>`:m?`<div class="meline" style="--c:${fixC(m.c)}"><span class="me"><i></i>나: ${esc(pcSplit(m.name).name)}</span>${m.ch?` · ${esc(m.ch)}`:""} · <button class="lnk" id="mepick">바꾸기</button></div>`:`<div class="meline"><button class="lnk" id="mepick">나는 누구? 고르기</button></div>`;})()}<div class="castrow">${(sc.sp.some(p=>p.chr)?gmFirst(sc.sp.filter(p=>p.chr&&p.ch),gmKey(sc)):gmFirst(sc.sp.filter(p=>p.k===gmKey(sc)||!isAnon(p)&&!/&/.test(p.name)||p.ch),gmKey(sc))).map(p=>{const gm=p.k===gmKey(sc),q=pcSplit(p.name);return `<div class="cc${gm?" gm":""}${p.k===myK(sc.id)?" mine":""}" style="--c:${fixC(p.c)}"><div class="av">${avHTML(p,gm&&!p.chr)}</div><div class="cn">${esc(gm?(p.ch||gmWord(sc)):(p.ch||q.name))}</div><div class="cp">${gm?gmTag:q.n?`<span class="pcn">${q.n}</span>`:""}${p.ch||gm?esc(q.name):""}</div></div>`;}).join("")}</div>`:`<div class="sc-text empty">녹음을 올리면 화자가 여기 모여요.</div>`}</div>
     <div class="sc-sec"><h4 data-en="SESSIONS">${days.length&&days.every(x=>x.nolog||x.parts.every(p=>p.src==="ccfolia"||p.src==="roll20"))?"회차":"녹음"}${S.canAdmin&&isOnline(sc)?roomChipsHTML(sc.id):""}</h4>${days.length?daysHTML(days):`<div class="sc-text empty">아직 올린 회차가 없어요.</div>`}${S.db&&S.canWrite&&!sc.done?`<div class="upadd"><a class="btnlike" href="#up-${esc(sc.id)}">＋ 회차 올리기</a></div>`:""}</div>
     ${S.db?revSectionHTML(sc):""}
     ${S.db?galHTML(galSrcScen(sc)):""}
-    ${S.canAdmin?`    <div class="sc-sec"><h4 data-en="ACCESS">${campOf(sc)?campWord(campOf(sc))+" 비밀번호":"세션 비밀번호"} <span class="tip" style="letter-spacing:0">· 주인만 보여요</span></h4>
-      <div class="tip" style="margin-bottom:10px">${campOf(sc)?`이 비밀번호 하나로 ${esc(campOf(sc).name)}의 모든 ${isCamp(campOf(sc))?"탁이":"편이"} 열려요.`:"링크와 비밀번호를 같이 받은 사람만 이 세션을 보고 고칠 수 있어요."}${fixOfScen(sc)?` 고정탁 ${esc(fixOfScen(sc))}의 비밀번호와 같아요(새로 만들면 고정탁 전체가 바뀌어요).`:""} 비밀번호를 새로 만들면 예전 비밀번호로 연 사람은 다시 잠겨요.</div>
+    ${S.canAdmin?(()=>{const help=(campOf(sc)?`이 비밀번호 하나로 ${campOf(sc).name}의 모든 ${isCamp(campOf(sc))?"탁이":"편이"} 열려요.`:"링크와 비밀번호를 같이 받은 사람만 이 세션을 보고 고칠 수 있어요.")+(fixOfScen(sc)?` 고정탁 ${fixOfScen(sc)}의 비밀번호와 같아요(새로 만들면 고정탁 전체가 바뀌어요).`:"")+" 비밀번호를 새로 만들면 예전 비밀번호로 연 사람은 다시 잠겨요. 이 칸은 주인에게만 보여요.";
+      return `<div class="sc-sec"><h4 data-en="ACCESS">${campOf(sc)?campWord(campOf(sc))+" 비밀번호":"세션 비밀번호"}${qh(help)}</h4>
       ${S.secrets&&S.secrets[pwOf(sc)]?`<div class="pwrow"><code class="pw">${esc(S.secrets[pwOf(sc)])}</code>
-        <button id="copyshare" class="pri">링크+비밀번호 복사</button><button id="regenpw" class="ghost">새로 만들기</button></div>
-        <div class="tip" style="margin-top:8px;word-break:break-all">${esc(shareUrl(sc.id))}</div>`:`<div class="tip">비밀번호를 만드는 중…</div>`}
-    </div>`:""}
+        <button id="copyshare" type="button" title="${esc(shareUrl(sc.id))}">링크와 비밀번호 복사</button><button id="regenpw" class="ghost" type="button">새로 만들기</button></div>`:`<div class="tip">비밀번호를 만드는 중…</div>`}
+    </div>`;})():""}
     ${(()=>{const c=campOf(sc);if(!c)return "";const es=campEps(c),i=es.findIndex(e=>e.id===sc.id),pv=es[i-1],nx=es[i+1];
       return pv||nx?`<div class="epnav">${pv?`<a href="#c-${esc(pv.id)}">◀ ${esc(epLabel(c,pv)||"이전 탁")}<small>${esc(pv.name)}</small></a>`:"<span></span>"}${nx?`<a class="r" href="#c-${esc(nx.id)}">${esc(epLabel(c,nx)||"다음 탁")} ▶<small>${esc(nx.name)}</small></a>`:"<span></span>"}</div>`:"";})()}
     <div class="homefoot"><button class="ghost ownonly" id="scback">← 목록</button><span style="flex:1"></span><span class="authbox"></span></div>
@@ -134,12 +133,12 @@ async function loadScenCounts(sc){
 function sessionsReady(id){return S.canAdmin?!!SUB.sessData.all:!!SUB.sessData[id];}
 // 수정 창에서 바꾼 부분만 최신 시나리오에 적용 (다른 사람이 그 사이에 바꾼 건 그대로 둬요)
 // 카드 이미지 = 공유 이미지 (첫 화면 카드 + 링크 미리보기에 같이) · 직접 올린 그림(og) 또는 갤러리 사진 + 보여줄 위치
-function cvEditHTML(d,sc){const G=galRaw(sc).filter(p=>galT(p)!=="txt"),opts=[...(d.og?[{id:"og",u:d.og,lb:"올린 그림"}]:[]),...G.slice().sort((a,b)=>(a.at||0)-(b.at||0)).flatMap((p,i)=>{const im=galImgs(p);return im.map((q,k)=>({id:p.id+"|"+k,u:q.u||q.o,lb:"갤러리 "+String(i+1).padStart(2,"0")+(im.length>1?"-"+(k+1):"")}));})];
+function cvEditHTML(d,sc){const G=galRaw(sc).filter(p=>galT(p)!=="txt"),opts=[...(d.og?[{id:"og",u:d.og,lb:"올린 그림"}]:[]),...G.slice().sort((a,b)=>(a.at||0)-(b.at||0)).flatMap((p,i)=>{const im=galImgs(p);return im.map((q,k)=>({id:p.id+"|"+k,u:q.u||q.o,lb:"갤러리 "+(i+1)+(im.length>1?"-"+(k+1):"")}));})];
   const c=d.cover||{},cur=c.og?"og":c.id?c.id+"|"+(c.k||0):(d.og?"og":""),y=+c.y>=0?+c.y:50,cu=coverOf(d);
-  return `<div class="sc-sec cvsec"><h4 data-en="CARD IMAGE">카드 · 공유 이미지 <span class="tip" style="letter-spacing:0">· 첫 화면 카드와 링크 미리보기에 같이 쓰여요</span></h4>
+  return `<div class="sc-sec cvsec"><h4 data-en="CARD IMAGE">표지 그림${qh("첫 화면 카드, 세션 페이지 위, 링크 미리보기에 같이 쓰여요. 그림을 위아래로 끌거나 막대를 움직여서 보여줄 부분을 골라요 (4:3보다 긴 그림만 움직여요).")}</h4>
     <div class="cvpick"><button type="button" class="cvup" id="e-ogup"><span>＋</span><small>새로 올리기</small></button><input type="file" id="e-ogfile" accept="image/*" style="display:none">${opts.map(o=>`<button type="button" class="${o.id===cur?"on":""}" data-cvpick="${esc(o.id)}"><img src="${esc(o.u)}" alt="" loading="lazy"><small>${esc(o.lb)}</small></button>`).join("")}</div>
     ${cu?`<div class="cvprev cv" id="e-cvprev"><img src="${esc(cu.u)}" alt="" style="object-position:50% ${y}%" draggable="false"></div>
-    <div class="cvrng">위 <input type="range" id="e-cvy" min="0" max="100" value="${y}"> 아래${cur==="og"?`<button type="button" class="ghost" id="e-ogdel" style="margin-left:auto">올린 그림 빼기</button>`:""}</div><div class="tip">그림을 위아래로 끌거나 막대를 움직여서 보여줄 부분을 골라요 (4:3보다 긴 그림만 움직여요)</div>`:`<div class="tip">아직 그림이 없어요 · 새로 올리거나 갤러리 사진을 골라요</div>`}</div>`;}
+    <div class="cvrng">위 <input type="range" id="e-cvy" min="0" max="100" value="${y}"> 아래${cur==="og"?`<button type="button" class="ghost" id="e-ogdel" style="margin-left:auto">올린 그림 빼기</button>`:""}</div>`:`<div class="tip">그림을 올리거나 갤러리 사진을 고르면 첫 화면 카드와 링크 미리보기에 나와요.</div>`}</div>`;}
 // 올린 그림: 비율은 그대로, 긴 쪽 1200px
 // 공유 그림(세션 수정에서 올리는 것)은 갤러리처럼 중요하지 않아서 작게·많이 압축
 function bindCvEdit(){const d=S.scDraft;if(!d)return;const sc=scenById(S.cid);
@@ -197,6 +196,7 @@ function bindScen(){
   const rg=$("#regenpw");if(rg)rg.onclick=()=>confirmBox("비밀번호를 새로 만들까요? 예전 비밀번호로 연 사람은 모두 다시 잠겨요.","새로 만들기",async()=>{try{const fx=fixOfScen(scx);await S.db.doc("secrets/"+(fx?fixKey(fx):pwOf(scx))).set({pw:genPw()});if(fx)ownerMaintain();toast("새 비밀번호를 만들었어요");}catch(e){toast("바꾸지 못했어요");}});
   const b=$("#scback");if(b)b.onclick=()=>{location.hash="";};
   const e=$("#scedit");if(e)e.onclick=()=>{S.scEdit=true;S.roomDraft=null;render();};
+  const sw=$("#scsumw");if(sw)sw.onclick=()=>{S.scEdit=true;S.roomDraft=null;render();setTimeout(()=>{const t=$("#e-sum");if(t){t.scrollIntoView({block:"center"});t.focus();}},60);};
   if(!S.scEdit){const sc0=scenById(S.cid);if(sc0){bindRevs(sc0);bindGal(galSrcScen(sc0));}}
   if(!S.scEdit)return;
   const sc=scenById(S.cid);if(!sc){S.scEdit=false;return;}

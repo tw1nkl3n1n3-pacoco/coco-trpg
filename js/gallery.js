@@ -56,7 +56,7 @@ function galHTML(srcs,o={}){
       <button type="button" class="galup" id="galup"><i>＋</i><span id="galmsg">올리기</span></button>
       <div class="galmenu" id="galmenu" hidden><button type="button" data-gup="img"><b>이미지</b>그림 · 만화 · 여러 장<small>원본 그대로</small></button><button type="button" data-gup="txt"><b>텍스트</b>소설 · 짧은 글</button></div></div>`;
   return `<div class="sc-sec galsec"><h4 data-en="${o.en||"GALLERY"}">${o.title||"세션 갤러리"}${all.length?`<span class="gcnt">${n2(all.length)}</span>`:""}</h4>
-    ${addH}<div class="galg">${all.map(galCardHTML).join("")}</div></div>`;
+    ${all.length?`${addH}<div class="galg">${all.map(galCardHTML).join("")}</div>`:`<div class="sc-empty"><span>그림이나 글을 올리면 여기 모여요.</span>${addH}</div>`}</div>`;
 }
 function galCountsRefresh(){document.querySelectorAll("[data-galc]").forEach(e=>{const it=S.galItems.find(x=>x.id===e.dataset.galc);const n=it?galCmsOf(it).length:0;e.textContent=n?"◦"+n:"";});}
 function bindGal(srcs){

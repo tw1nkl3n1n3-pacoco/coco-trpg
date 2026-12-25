@@ -190,7 +190,7 @@ function nfHomeHTML(o){const all=o.all.filter(g=>g.sc),byLast=all.slice().sort((
   const fixes=[...new Set(all.map(g=>fixOfScen(g.sc)).filter(Boolean))].map(f=>{const gs=all.filter(g=>fixOfScen(g.sc)===f),lg=gs.slice().sort((a,b)=>(b.last||"").localeCompare(a.last||""))[0],cv=lg&&coverOf(lg.sc),n=nfMem(f).length;/* 캐릭터 없이 GM·DM만 본 사람은 빼고 세요 */
     return {k:lg?.last||"",h:`<a class="nfcd" href="${esc(fixHref(f))}">${cv?`<img src="${esc(cv.u)}" alt="" loading="lazy">`:`<span class="ph g" style="${nfGrad(f)}"><i>${esc(f)}</i></span>`}<span class="tp">${esc(fixWord(f))}${fixWord(f)==="페어"?"":` · ${n}명`}</span><b>${esc(f)}</b><small>이야기 ${gs.length}</small></a>`};}).sort((a,b)=>b.k.localeCompare(a.k)).map(x=>x.h);
   const sysm={};all.forEach(g=>{const s=effSys(g.sc)?sysLabel(effSys(g.sc)):"기타";(sysm[s]=sysm[s]||[]).push(g);});
-  const sysRows=Object.entries(sysm).sort((a,b)=>b[1].length-a[1].length).map(([s,gs])=>nfRow(esc(s),gs.sort((a,b)=>(b.last||"").localeCompare(a.last||"")).map(g=>nfGCard(g)),{sub:`${gs.length}`})).join("");
+  const sysRows=Object.entries(sysm).sort((a,b)=>b[1].length-a[1].length).map(([s,gs])=>nfRow(esc(s),gs.sort((a,b)=>(b.last||"").localeCompare(a.last||"")).map(g=>nfGCard(g)))).join("");
   // 함께한 사람: 세션 수 순
   const ns=new Set((site().nicks||[]).map(x=>String(x).trim().toLowerCase())),P={};
   all.forEach(g=>(g.sc.sp||[]).forEach(p=>{if(p.chr&&!p.ch||/&/.test(p.name||"")||isAnon(p))return;const n0=pcSplit(p.name||"").name;if(!n0||ns.has(n0.toLowerCase())||/^(GM|KP|DM)$/i.test(n0))return;const n=pplCanon(n0);const q=P[n]=P[n]||{n,c:fixC(p.c),s:0,gm:0,g:new Set()};if(q.g.has(g))return;q.g.add(g);q.s+=hxDays(g)||1;if(p.k===gmKey(g.sc))q.gm++;}));
@@ -205,12 +205,12 @@ function nfHomeHTML(o){const all=o.all.filter(g=>g.sc),byLast=all.slice().sort((
     ${o.q?`<div class="nfrow nfres"><h3>${S.homeQc&&S.homeQc.trim()?`'${esc(S.homeQc.trim())}' `:""}${S.homePerson?`👤 ${esc(S.homePerson)} `:""}검색 결과 <small>${(o.gs||[]).length+(o.cs||[]).length}</small><button type="button" class="clr" data-nfclr>✕ 검색 지우기</button></h3><div id="sesslist" class="nfresg">${[...(o.gs||[]).map(g=>({k:g.last||"",h:nfGCard(g)})),...(o.cs||[]).map(c=>({k:campKey(c),h:nfCCard(c)}))].sort((a,b)=>b.k.localeCompare(a.k)).map(x=>x.h).join("")||o.emptyMsg}</div></div>`:`<div id="sesslist" hidden></div>`}
     <div class="nfhrows"${o.q?" hidden":""}>
     ${nfRow("최근 올라온 세션",recent,{id:"nfr-recent"})}
-    ${top5.length>=3?`<div class="nfrow nfhrow"><h3>세션 수 TOP ${top5.length} <small>회차가 많은 이야기</small></h3><div class="nftops">${top5.join("")}</div></div>`:""}
-    ${nfRow("캠페인 · 캠프",camps,{id:"nfr-camp"})}
-    ${nfRow("페어 · 고정탁",fixes,{id:"nfr-fix"})}
+    ${top5.length>=3?`<div class="nfrow nfhrow"><h3>세션 수 TOP ${top5.length}</h3><div class="nftops">${top5.join("")}</div></div>`:""}
+    ${nfRow("캠페인과 캠프",camps,{id:"nfr-camp"})}
+    ${nfRow("페어와 고정탁",fixes,{id:"nfr-fix"})}
     ${sysRows}
-    ${typeof yrCards==="function"?nfRow("연말 정산",yrCards(),{sub:String(yrYears().length)}):""}
-    ${ppl.length?`<div class="nfrow nfhrow nfppl"><h3>함께한 사람 <small>${ppl.length}</small></h3><div class="nfpplw">${ppl.map(p=>`<button type="button" data-nfwho="${esc(p.n)}" style="--c:${cssC(p.c)}"><i>${esc([...p.n][0])}</i><b>${esc(p.n)}${pplAliases(p.n).length?`<em class="als">${esc(pplAliases(p.n).join(" · "))}</em>`:""}</b><small>${p.s}세션${p.gm?` · GM ${p.gm}`:""}</small></button>`).join("")}</div></div>`:""}
+    ${typeof yrCards==="function"?nfRow("연말 정산",yrCards()):""}
+    ${ppl.length?`<div class="nfrow nfhrow nfppl"><h3>함께한 사람</h3><div class="nfpplw">${ppl.map(p=>`<button type="button" data-nfwho="${esc(p.n)}" style="--c:${cssC(p.c)}"><i>${esc([...p.n][0])}</i><b>${esc(p.n)}${pplAliases(p.n).length?`<em class="als">${esc(pplAliases(p.n).join(" · "))}</em>`:""}</b><small>${p.s}세션${p.gm?` · GM ${p.gm}`:""}</small></button>`).join("")}</div></div>`:""}
     </div>
     <div class="nfrow nffoot"><span>${esc(site().title)} © ${new Date().getFullYear()}</span><span class="sp"></span>${o.adminBtn}<span class="authbox"></span></div>
   </div>`;}

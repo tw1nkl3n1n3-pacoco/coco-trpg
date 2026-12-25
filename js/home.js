@@ -200,7 +200,7 @@ function castHTML(sc){
   return `<div class="cast" data-th="${themeOf(sc)||"pa"}"${gmAb(sc)==="KP"?" data-kp":""}>${cast.map(p=>`<span class="castc${p.k===g?" gm":""}" style="--c:${fixC(p.c)}">${p.k===g?gmTag:spDot(p)}<b>${spName(p)}</b>${p.ch?`<span>${esc(p.ch)}</span>`:""}</span>`).join("")}</div>`;
 }
 function daysHTML(days,gear=true){
-  const exp=d=>S.db&&d.parts.length?`<button class="ghost dexp" data-exps="${esc(d.parts[0].scen)}" data-expd="${esc(d.dk||d.day)}" title="이 회차 로그를 HTML 파일로 받기">⬇ HTML</button>`:"";
+  const exp=d=>S.db&&d.parts.length?`<button class="ghost dexp" data-exps="${esc(d.parts[0].scen)}" data-expd="${esc(d.dk||d.day)}" title="이 회차 로그를 HTML 파일로 받기"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>HTML</button>`:"";
   const set=p=>gear&&S.canAdmin&&S.db?`<button class="pset" data-edit="${esc(p.id)}" title="시나리오·날짜·순서·녹음 링크 고치기">⚙&#xFE0E;</button>`:"";
   // 회차 번호는 이름표(오프닝 등)를 단 날은 빼고 세요
   let k=0;const NTH=days.map(d=>d.label?0:++k),nth=(d,i)=>d.label?`<span class="nth nthlb">${esc(d.label)}</span>`:`<span class="nth">${NTH[i]}회차</span>`;
