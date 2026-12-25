@@ -1852,3 +1852,15 @@ img{transition:opacity var(--d3) var(--ease)}
 .cv img.imwait:not([style*=aspect-ratio]){aspect-ratio:1200/630}
 /* 세션 위 녹음 조각 번호: 동그라미 안에 숫자가 정가운데 (아래 '플레이어 칩' .pchip 규칙과 겹치지 않게) */
 .pnav .pchip{display:inline-flex;align-items:center;justify-content:center;gap:0;width:28px;height:28px;padding:0!important;border-radius:999px;font-size:13.5px;line-height:1;font-variant-numeric:tabular-nums;box-sizing:border-box}
+/* 세션 페이지 리플레이북·수정: 고정탁 프로필처럼 오른쪽 위 동그란 버튼 */
+.scacts{display:flex;gap:10px;z-index:3}
+.schero .scacts{position:absolute;right:18px;top:16px}
+.sc-top{position:relative}.sc-top .scacts{position:absolute;right:0;top:0}
+body .scacts button{width:44px;height:44px;margin:0!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;font-size:18px!important;line-height:1;cursor:pointer;border:0!important;background:rgba(0,0,0,.6)!important;color:#fff!important;box-shadow:none!important;transition:background var(--d1) var(--ease),color var(--d1) var(--ease)}
+body .scacts button:hover{background:#e5e5e5!important;color:#141414!important}
+body .sc-top .scacts button{background:var(--card,#fff)!important;color:var(--ink,#141414)!important;box-shadow:0 0 0 1px var(--line,#e6e3dc)!important}
+body .sc-top .scacts button:hover{background:var(--ink,#141414)!important;color:var(--bg,#fff)!important}
+html.nf-light body .schero .scacts button{background:rgba(255,255,255,.92)!important;color:#141414!important;box-shadow:0 0 0 1px #e6e3dc!important}
+html.nf-light body .schero .scacts button:hover{background:#141414!important;color:#fff!important}
+@media (max-width:640px){.schero .scacts{right:12px;top:12px}body .scacts button{width:38px;height:38px;font-size:16px!important}}
+.sc-top:has(.scacts){padding-right:110px}
