@@ -1907,3 +1907,8 @@ html.nf-light body .schero .scacts button:hover{background:#141414!important;col
 .player.noa .time{flex:1}
 .player .filebtn svg{vertical-align:-2px;margin-right:4px}
 .player.noa .time{text-align:left}
+/* 갤러리 '글·그림 올리기'는 모든 테마에서 후기 남기기처럼 제목 아래 왼쪽에 */
+.sc-sec.galsec .galadd{justify-content:flex-start!important;line-height:inherit!important;margin:0 0 10px!important}
+.sc-sec.galsec .galup{line-height:inherit}
+.sc-sec.galsec .galup{padding:5px 10px!important;font-size:inherit;gap:4px}
+body[data-theme=nf] .sc-sec.galsec .galup{font-size:14px!important}body[data-theme=nf] .sc-sec.galsec .galadd{padding-top:4px!important}
