@@ -165,7 +165,7 @@ function mergeScenEdit(L,base,d){
   const bk=new Map((base.sp||[]).map(p=>[p.k,p])),dk=new Map((d.sp||[]).map(p=>[p.k,p]));
   let arr=(L.sp||[]).filter(p=>!(bk.has(p.k)&&!dk.has(p.k)));
   (d.sp||[]).forEach(p=>{if(!bk.has(p.k)&&!arr.some(x=>x.k===p.k))arr.push(JSON.parse(JSON.stringify(p)));});
-  (d.sp||[]).forEach(p=>{const b=bk.get(p.k)||{},l=arr.find(x=>x.k===p.k);if(!l)return;["name","ch","c"].forEach(f=>{if((p[f]||"")!==(b[f]||""))l[f]=p[f];});if((p.img||"")!==(b.img||"")){if(p.img)l.img=p.img;else delete l.img;}});
+  (d.sp||[]).forEach(p=>{const b=bk.get(p.k)||{},l=arr.find(x=>x.k===p.k);if(!l)return;["name","ch","c"].forEach(f=>{if((p[f]||"")!==(b[f]||""))l[f]=p[f];});if((p.img||"")!==(b.img||"")){if(p.img)l.img=p.img;else delete l.img;}if(!!p.noimg!==!!b.noimg){if(p.noimg)l.noimg=true;else delete l.noimg;}});
   if((d.sp||[]).map(p=>p.k).join()!==(base.sp||[]).map(p=>p.k).join()){
     const pos=new Map(d.sp.map((p,i)=>[p.k,i]));
     arr=[...arr.filter(p=>pos.has(p.k)).sort((a,b)=>pos.get(a.k)-pos.get(b.k)),...arr.filter(p=>!pos.has(p.k))];
@@ -220,8 +220,12 @@ function bindScen(){
   document.querySelectorAll("[data-sw]").forEach(btn=>btn.onclick=()=>{pull();const p=d.sp[+btn.dataset.sw];p.c=COLORS[(COLORS.indexOf(p.c)+1)%COLORS.length];render();});
   window.__scPull=pull;bindCvEdit();
   {const fi=$("#e-avfile");let at=-1;
-    document.querySelectorAll("[data-av]").forEach(btn=>btn.onclick=ev=>{if(ev.target.closest("[data-avx]")){pull();delete d.sp[+btn.dataset.av].img;render();return;}at=+btn.dataset.av;if(fi){fi.value="";fi.click();}});
-    if(fi)fi.onchange=async ev=>{const f=ev.target.files[0];if(!f||at<0)return;try{pull();d.sp[at].img=await shrinkImage(f,160,"image/jpeg");render();toast("저장을 눌러야 적용돼요");}catch(e){toast("이미지를 읽지 못했어요");}};}
+    const upload=i=>{at=i;if(fi){fi.value="";fi.click();}};
+    document.querySelectorAll("[data-av]").forEach(btn=>btn.onclick=async ev=>{if(ev.target.closest("[data-avx]")){pull();const q=d.sp[+btn.dataset.av];delete q.img;q.noimg=true;render();return;}
+      const i=+btn.dataset.av,L=prevAvs(sc,d);if(!L.length){upload(i);return;}
+      const r=await avPick(L,d.sp[i]);if(r==="up")upload(i);else if(r){pull();d.sp[i].img=r;delete d.sp[i].noimg;render();toast("저장을 눌러야 적용돼요");}});
+
+    if(fi)fi.onchange=async ev=>{const f=ev.target.files[0];if(!f||at<0)return;try{pull();d.sp[at].img=await shrinkImage(f,160,"image/jpeg");delete d.sp[at].noimg;render();toast("저장을 눌러야 적용돼요");}catch(e){toast("이미지를 읽지 못했어요");}};}
   document.querySelectorAll("[data-emv]").forEach(btn=>btn.onclick=()=>{pull();const i=+btn.dataset.emv,j=i+(+btn.dataset.d);if(j<0||j>=d.sp.length)return;[d.sp[i],d.sp[j]]=[d.sp[j],d.sp[i]];render();});
   document.querySelectorAll("[data-edel]").forEach(btn=>btn.onclick=()=>{pull();const p=d.sp[+btn.dataset.edel];if(!p)return;d.sp=d.sp.filter(x=>x!==p);if(d.gm===p.k)delete d.gm;render();});
   const ez=$("#ezero");if(ez)ez.onclick=()=>{pull();const c=SCC[sc.id]||{};d.sp=d.sp.filter(p=>p.k===d.gm||c[p.k]>0);render();};
@@ -253,3 +257,28 @@ function bindScen(){
   const del=$("#scdel");if(del)del.onclick=()=>confirmBox(`'${sc.name}' 세션과 개요를 지울까요?`,"삭제",async()=>{S.scEdit=false;location.hash="";try{await retry(()=>S.db.doc("scenarios/"+sc.id).delete());}catch(e){toast("지우지 못했어요");}});
 }
 
+// ---------- 캠페인 이전 편 인장 ----------
+const avKey=v=>String(v||"").replace(/\s+/g,"").toLowerCase();
+// 같은 캠페인의 다른 편에 있는 인장들 (같은 그림은 한 번만, 가까운 편 것이 앞에)
+function prevAvs(sc,d){const c=campOf(sc);if(!c||isCamp(c))return [];const out=[],seen=new Set(),eps=campEps(c).filter(e=>e.id!==sc.id);
+  for(const e of eps.reverse())for(const p of e.sp||[]){const sk=p.img+"|"+avKey(p.ch||p.name);if(!safeU(p.img)||seen.has(sk))continue;seen.add(sk);
+    out.push({img:p.img,ch:p.ch||"",name:pcSplit(p.name||"").name,gm:p.k===gmKey(e),ep:epLabel(c,e)||e.name,c:p.c});}
+  return out;}
+// 인장이 빈 캐릭터는 같은 캠페인의 이전 편(없으면 다른 편)에서 같은 캐릭터 인장을 자동으로 써요
+// 같은 캐릭터 = 등장인물 이름이 같음 · 등장인물 이름이 없으면 플레이어 이름과 GM 여부가 같음 · ×로 지운 칸(noimg)은 빼요
+function inheritAv(){(S.camps||[]).forEach(c=>{if(isCamp(c))return;const eps=campEps(c);
+  eps.forEach((e,i)=>(e.sp||[]).forEach(p=>{if(p.img||p.noimg)return;const gm=p.k===gmKey(e),pn=avKey(pcSplit(p.name||"").name);
+    const hit=q=>safeU(q.img)&&(p.ch?q.ch&&avKey(q.ch)===avKey(p.ch):!q.ch&&(q.k===gmKey(eps[j]))===gm&&avKey(pcSplit(q.name||"").name)===pn);
+    let j,m=null;const order=[...Array(i).keys()].reverse().concat([...Array(eps.length).keys()].slice(i+1));
+    for(j of order){m=(eps[j].sp||[]).find(hit);if(m)break;}
+    if(m)p.img=m.img;}));});}
+function avPick(L,p){return new Promise(res=>{const m=document.createElement("div");m.className="modal uimodal avpickm";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
+  const who=p.ch||pcSplit(p.name||"").name||"이 사람";
+  m.innerHTML=`<div class="box"><h2>${esc(who)} 인장</h2><div class="uimsg">이전 편 인장에서 고르거나 새로 올려요</div><div class="avpick">
+    <button type="button" class="avp up" data-pv="up"><span class="av">＋</span><b>새로 올리기</b></button>
+    ${L.map((x,i)=>`<button type="button" class="avp${avKey(x.ch)&&avKey(x.ch)===avKey(p.ch)?" same":""}" data-pv="${i}" style="--c:${fixC(x.c)}"><span class="av"><img src="${esc(safeU(x.img))}" alt=""></span><b>${esc(x.ch||x.name)}</b><small>${esc(x.ep)}${x.ch?` · ${esc(x.name)}`:""}</small></button>`).join("")}
+    </div><div class="btns"><button class="ghost" data-u="0">취소</button></div></div>`;
+  document.body.appendChild(m);const close=v=>{document.removeEventListener("keydown",key,true);m.remove();res(v);};
+  const key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close(null);}};document.addEventListener("keydown",key,true);
+  m.onclick=e=>{if(e.target===m)close(null);const b=e.target.closest("[data-pv]");if(b)close(b.dataset.pv==="up"?"up":L[+b.dataset.pv].img);if(e.target.closest('[data-u="0"]'))close(null);};
+  setTimeout(()=>{(m.querySelector(".avp.same")||m.querySelector(".avp")).focus();},30);});}

@@ -33,6 +33,7 @@ function publish(){
   if(!S.canAdmin&&S.db)_unlockIds.filter(x=>x.startsWith("g")).forEach(g=>S.scens.filter(x=>x.camp===g).forEach(x=>watchSess(x.id)));
   const all=[];Object.values(SUB.sessData).forEach(m=>Object.values(m).forEach(x=>all.push(x)));
   S.sessions=all.sort((a,b)=>String(a.title).localeCompare(String(b.title),"ko",{numeric:true}));
+  try{if(typeof inheritAv==="function")inheritAv();}catch(e){console.warn(e);}
   const cwChanged=refreshCanWrite();
   if(S.fix&&location.hash.startsWith("#f-")&&!S.nf){const r=fixFromHash(location.hash.slice(3));if(r!==S.fix)S.fix=r;if(fixCode(r)&&location.hash!==fixHref(r))try{history.replaceState(null,"",fixHref(r));}catch(e){}}
   if(S.sid){if(cwChanged)render();else{renderSide();renderAllRows(true);renderHeader();}maybeEnsure();if(S.chunksLoaded)loadSecs();}

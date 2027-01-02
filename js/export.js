@@ -40,7 +40,7 @@ async function buildDayHTML(scen,day){
       const p=sp.find(z=>z.k===b.s)||{name:"?",c:"#888"};
       const c=fixC(p.c),gm=b.s===g;
       const ch=b.a||p.ch;
-      const pm=String(p.name||"").match(/^\s*PC\s*(\d{1,2})\s*[.:·\-]?\s*(.+)$/i);
+      const pm=String(p.name||"").match(/^\s*PC\s*(\d{1,2}|[A-Za-z](?![A-Za-z]))\s*[.:·\-]?\s*(.+)$/i);if(pm)pm[1]=pm[1].toUpperCase();
       const nm=`${pm?`<span class="pcn">${pm[1]}</span>`:""}<b>${esc(pm?pm[2]:p.name)}</b>${ch?`<small> ${esc(ch)}</small>`:""}${b.tab?`<small class="tab"> ${esc(b.tab)}</small>`:""}`;
       const x=run.map(t=>xEm(t)).join("<br>");
       // 이름·대사는 모두 검은색 (GM은 배경·GM 표시로만 구분)

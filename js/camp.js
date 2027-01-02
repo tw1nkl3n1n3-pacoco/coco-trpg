@@ -107,7 +107,7 @@ function campViewHTML(c,es,rows,open){const W=campWord(c),dt=d=>(d||"").replace(
       <div class="t"><b>${esc(e.name)}</b>${e.summary?`<p>${esc(e.summary)}</p>`:""}<div class="m">${ds.length?esc(dt(ds[0]))+(ds.length>1?` – ${esc(dt(ds.at(-1)).slice(5))}`:""):e.lastDay?esc(dt(e.lastDay)):"아직 플레이 전"}${ds.length?` · ${ds.length}세션`:""}${effSys(e)&&sysLabel(effSys(e))!==sysLabel(c.system||"")?` · ${esc(sysLabel(effSys(e)))}`:""}</div></div>
       ${done?`<span class="st">완주</span>`:e===lastEp||e.gaiden?`<span class="st now">진행 중</span>`:"<span></span>"}</a>`;}).join("");
   const labs=es.map(e=>e.gaiden?"외전":epLabel(c,e));
-  const pcn=v=>{const m=String(v.x.pc||"").match(/\d+/);return m?+m[0]:99;};
+  const pcn=v=>pcOrd(String(v.x.pc||"").replace(/^PC\s*/i,"").split("·")[0]);
   const cast=rows.flatMap(r=>r.runs.map(x=>({r,x}))).sort((a,b)=>(b.r.who==="GM")-(a.r.who==="GM")||pcn(a)-pcn(b)||a.r.who.localeCompare(b.r.who,"ko")).map(({r,x})=>`<div class="pc2${r.who==="GM"?" gm":""}" style="--c:${cssC(x.c)}"><div class="p">${r.who==="GM"?gmAb({system:c.system}):`${x.pc?esc(x.pc.replace("PC ","PC"))+" · ":""}${esc(r.who)}`}</div>
       <div class="c">${x.ch?esc(x.ch):`<span class="tip">${r.who==="GM"?"":"캐릭터 이름 없음"}</span>`}</div><div class="eps">${es.map((_,i)=>x.ix.includes(i)?`<i>${esc(labs[i])}</i>`:"").join("")}</div></div>`).join("");
   const srcs=es.map(e=>({id:e.id,kind:"sc",label:e.gaiden?"외전":epLabel(c,e)||e.name,list:galRaw(e),read:isOpen(e.id),up:false}));

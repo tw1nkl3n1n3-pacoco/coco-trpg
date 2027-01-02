@@ -3,7 +3,11 @@
 // ---------- rendering ----------
 // 테마는 룰 시스템에 따라 자동으로 정해져요
 // PC 번호: 플레이어 이름이 "PC1 코코"처럼 시작하면 번호를 동그라미 안에 넣고 이름에서는 빼요
-const pcSplit=v=>{const m=String(v||"").match(/^\s*PC\s*(\d{1,2})\s*[.:·\-]?\s*(.+)$/i);return m?{n:m[1],name:m[2]}:{n:"",name:String(v||"")};};
+// PC A, PCB처럼 알파벳 한 글자도 번호로 봐요 (PCAdam 같은 이름은 빼고)
+const PC_RE=/^\s*PC\s*(\d{1,2}|[A-Za-z](?![A-Za-z]))\s*[.:·\-]?\s*(.+)$/i;
+const pcSplit=v=>{const m=String(v||"").match(PC_RE);return m?{n:m[1].toUpperCase(),name:m[2]}:{n:"",name:String(v||"")};};
+// 정렬: PC1, PC2 … 다음에 PCA, PCB …, 번호 없으면 맨 뒤
+const pcOrd=n=>{n=String(n||"");return /^\d+$/.test(n)?+n:/^[A-Z]$/i.test(n)?100+n.toUpperCase().charCodeAt(0):999;};
 const spDot=(p,style="")=>{const q=pcSplit(p.name);return `<span class="dot${q.n?" pcn":""}"${style?` style="${style}"`:""}>${q.n}</span>`;};
 const spName=p=>esc(pcSplit(p.name).name);
 // 인장(동그란 캐릭터 이미지): 올린 그림 → 없으면 GM은 GM 그림, 나머지는 캐릭터 이름 첫 글자

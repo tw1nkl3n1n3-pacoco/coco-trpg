@@ -228,7 +228,7 @@ function bookHTML(){
 function bookFront(sc){
   const th=themeOf(sc)||"plain",gk=gmKey(sc),gmw=gmAb(sc),days=[...new Set(S.book.parts.map(p=>p.day))];
   const cast=gmFirst((sc.sp||[]).filter(p=>p.k!==ALL&&(p.k===gk||!isAnon(p)&&!/&/.test(p.name)||p.ch)),gk);
-  const pcn=p=>+(pcSplit(p.name).n||"").replace(/\D/g,"")||99;
+  const pcn=p=>pcOrd(pcSplit(p.name).n);
   const gm=cast.find(p=>p.k===gk),pcs=cast.filter(p=>p.k!==gk).sort((a,b)=>pcn(a)-pcn(b));
   const sys=effSys(sc)?sysLabel(effSys(sc)):"";
   const cover=`<div class="bpg bcover"${safeU(sc.og)?` style="--og:url('${safeU(sc.og)}')"`:""}><div class="art${sc.og?" img":""}"></div><div class="band"></div><div class="in">

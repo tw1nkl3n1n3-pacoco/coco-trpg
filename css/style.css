@@ -1912,3 +1912,14 @@ html.nf-light body .schero .scacts button:hover{background:#141414!important;col
 .sc-sec.galsec .galup{line-height:inherit}
 .sc-sec.galsec .galup{padding:5px 10px!important;font-size:inherit;gap:4px}
 body[data-theme=nf] .sc-sec.galsec .galup{font-size:14px!important}body[data-theme=nf] .sc-sec.galsec .galadd{padding-top:4px!important}
+
+/* 이전 편 인장 고르기 */
+.avpickm .box{max-width:520px}
+.avpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:min(60vh,460px);overflow:auto;margin:0 0 14px;padding:2px}
+.avp{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:1px solid var(--line,#ddd);border-radius:12px;background:none;text-align:center;min-width:0}
+.avp:hover,.avp:focus-visible{border-color:var(--c,var(--acc,#2f6bff))}
+.avp.same{border-color:var(--c,#2f6bff);box-shadow:0 0 0 1px var(--c,#2f6bff) inset}
+.avp .av{width:56px;height:56px;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:2px solid var(--c,#ccc);font-size:22px;color:var(--dim,#888)}
+.avp .av img{width:100%;height:100%;object-fit:cover}
+.avp b{font-size:13px;line-height:1.3;word-break:keep-all;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avp small{font-size:11.5px;color:var(--dim,#888);line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
