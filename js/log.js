@@ -11,7 +11,9 @@ const pcOrd=n=>{n=String(n||"");return /^\d+$/.test(n)?+n:/^[A-Z]$/i.test(n)?100
 const spDot=(p,style="")=>{const q=pcSplit(p.name);return `<span class="dot${q.n?" pcn":""}"${style?` style="${style}"`:""}>${q.n}</span>`;};
 const spName=p=>esc(pcSplit(p.name).name);
 // 인장(동그란 캐릭터 이미지): 올린 그림 → 없으면 GM은 GM 그림, 나머지는 캐릭터 이름 첫 글자
-const avHTML=(p,gm)=>safeU(p.img)?`<img src="${esc(safeU(p.img))}" alt="">`:gm?`<span class="gmav"><span class="gmw">GM</span></span>`:`<span class="ini">${esc((p.ch||pcSplit(p.name).name||"?").trim().slice(0,1))}</span>`;
+// 인장이 없으면 이름 첫 글자 대신 상반신 실루엣 (그 사람 색으로)
+const BUST_SVG='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="7.2" fill="currentColor"/><path d="M6.5 40c.8-9.6 6.3-15 13.5-15s12.7 5.4 13.5 15z" fill="currentColor"/></svg>';
+const avHTML=(p,gm)=>safeU(p.img)?`<img src="${esc(safeU(p.img))}" alt="">`:gm?`<span class="gmav"><span class="gmw">GM</span></span>`:`<span class="ini bust" title="${esc(p.ch||pcSplit(p.name).name||"")}">${BUST_SVG}</span>`;
 // 룰 이름 표기: DnD·D＆D → D&D
 // 룰 관리(관리 > 룰): site().rules = [{n:표시 이름, m:[묶을 이름], a:[검색 별명], th:테마}]
 function siteRules(){const r=(typeof site==="function"?site():{}).rules;return Array.isArray(r)?r:[];}

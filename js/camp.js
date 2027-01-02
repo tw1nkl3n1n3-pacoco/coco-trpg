@@ -190,7 +190,7 @@ function campCastHTML(c,es){const M=new Map(),labs=es.map(e=>e.gaiden?"외전":e
   // 편 표시: 모두가 모든 편에 나왔으면 안 붙여요 (같은 인선으로 이어가는 캠페인) · 빠진 편이 있는 사람만 나온 편을 붙여요
   const played=new Set();L.forEach(o=>o.ix.forEach(i=>played.add(i)));const full=o=>[...played].every(i=>o.ix.has(i));
   const epc=o=>es.length>1&&!full(o)?es.map((_,i)=>o.ix.has(i)?`<i>${esc(labs[i])}</i>`:"").join(""):"";
-  const avh=(o,r)=>`<span class="av">${o.img?`<img src="${esc(safeU(o.img))}" alt="">`:`<i>${esc([...(o.pcOnly?o.big:r)][0]||"?")}</i>`}</span>`;
+  const avh=(o,r)=>`<span class="av">${o.img?`<img src="${esc(safeU(o.img))}" alt="">`:o.pcOnly?`<span class="ini bust" style="background:none">${BUST_SVG}</span>`:`<i>${esc([...r][0]||"?")}</i>`}</span>`;
   const one=o=>`<div class="cc3${o.pcOnly?"":" gmo"}" style="--c:${cssC(o.c)}">${avh(o,role)}
     <div class="tx">${o.pcOnly?`<b>${esc(o.big)}</b>${o.small?`<em>${esc(o.small)}</em>`:""}`:`<b>${esc(role)}</b>`}<small>${o.gm&&o.pcOnly?`<span class="kp">${esc(role)}</span>`:""}${o.plOnly?"플레이어":esc([...o.pl].join(" · "))}</small></div>
     <div class="eps">${epc(o)}</div></div>`;
