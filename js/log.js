@@ -178,7 +178,23 @@ function renderStatus(){
   el.textContent=busy?"저장 중…":"✓ 모두 저장됨";el.className="status "+(busy?"":"ok");
 }
 
+// 오른쪽 목차 (노션처럼): 평소엔 단락마다 짧은 줄 · 마우스를 올리면 이름이 펼쳐지고 누르면 그 단락으로 가요
+function renderToc(){
+  let el=$("#ltoc");const secs=S.sid&&S.flat?S.flat.filter(e=>e.b.s===SEC&&secLv(e.b)<4):[];
+  if(!S.sid||secs.length<2){if(el)el.remove();return;}
+  if(!el){el=document.createElement("nav");el.id="ltoc";el.setAttribute("aria-label","단락 목차");document.body.appendChild(el);
+    el.addEventListener("click",ev=>{const b=ev.target.closest("[data-tid]");if(b){gotoSec({sid:S.sid,id:b.dataset.tid});}});}
+  const sig=secs.map(e=>e.b.id+":"+secLv(e.b)+":"+(e.b.x||"")).join("|");
+  if(el.dataset.sig!==sig){el.dataset.sig=sig;el.innerHTML=`<div class="tcl">${secs.map(e=>`<button type="button" class="ti l${secLv(e.b)}" data-tid="${esc(e.b.id)}"><i></i><span>${esc(e.b.x||"(이름 없음)")}</span></button>`).join("")}</div>`;}
+  tocSpy();
+}
+function tocSpy(){const el=$("#ltoc");if(!el)return;const bs=[...el.querySelectorAll("[data-tid]")];let cur=null;
+  for(const b of bs){const r=document.querySelector(`.row[data-id="${b.dataset.tid}"]`);if(!r)continue;if(r.getBoundingClientRect().top<140)cur=b;else break;}
+  if(!cur&&bs.length)cur=bs[0];bs.forEach(b=>b.classList.toggle("on",b===cur));}
+{let tq=0;addEventListener("scroll",()=>{if(tq)return;tq=requestAnimationFrame(()=>{tq=0;tocSpy();});},{passive:true});}
+addEventListener("hashchange",()=>setTimeout(()=>{if(!S.sid){const el=$("#ltoc");if(el)el.remove();}},0));
 function renderSide(){
+  setTimeout(renderToc,0);
   const side=$("#side");if(!side)return;
   const c=counts();
   const sp=shownSp(),tai=isTai(),firstPl=sp.findIndex(s=>!s.chr);
