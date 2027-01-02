@@ -2037,3 +2037,17 @@ html.nf-light body[data-theme=nf] .hbox .hbk{border-color:#999!important}
 .row.hand .hlab .htag{margin-left:auto;font-weight:700;letter-spacing:.04em}
 /* 뒷면(어두운 카드) 안의 고유명사: 어두운 바탕에 맞게 */
 .row.hand.hk-back .nb,body[data-theme=nf] #log .row.hand.hk-back .nb,html.nf-light body[data-theme=nf] #log .row.hand.hk-back .nb{background:rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.35)!important;border-color:rgba(255,255,255,.5)!important}
+/* 리플북 표지: 개요 전부 · GM/PL 글씨는 흰색 */
+.bcover .bcsub{font-size:.86em;line-height:1.65;max-width:100%}
+.bcover .bcwho b{color:#fff!important;opacity:.6}
+/* 리플북 핸드아웃: 뒷면·비밀은 색 반전, '이름:' 줄은 네모 + 고딕 */
+.bhand .bhti{display:flex;align-items:baseline}.bhand .bhti span{margin-left:auto;letter-spacing:.06em}
+.bhand .bhk{display:inline-block;font:700 .74em/1.5 "Noto Sans KR","Pretendard",sans-serif;padding:0 .55em;border:1.2px solid currentColor;border-radius:2px;margin-right:.5em;vertical-align:.1em}
+.bhand .bhv{font-family:"Noto Sans KR","Pretendard",sans-serif;font-size:.93em}
+.bpg .bhand.back,.bhand.back{background:#222!important;color:#f2f2f2}.bpg .bhand.back b{color:#bbb!important}
+/* 큰 이미지는 한 쪽 통째로 · 가운데 */
+.bbody:has(>.bimg.fp:only-child){display:flex;flex-direction:column;justify-content:center}
+.bimg.fp{margin:0 auto;width:100%}
+/* 리플북 핸드아웃 이름칸: 색칠한 네모 + 바탕색 글자 */
+.bhand .bhk{border:0!important;background:#4a4a4a;color:#efefef;padding:.05em .6em}
+.bhand.back .bhk{background:#f2f2f2;color:#222}

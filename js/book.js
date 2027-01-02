@@ -76,7 +76,7 @@ function bookBlocks(sc,edit){
       if(bk===2&&!edit&&!show)return;if(bk===1&&!edit&&B.noOoc)return;const base={id:b.id,ci:e.ci,sid:e.sid,bk,day};
       if(sceneEndTx(b)&&!b.st&&bk!==1&&(b.s===NOTE||(bookSp(sc,b.s)||{}).k===gk)){out.push({...base,k:"scend"});return;}
       if(b.s===SEC){if(secLv(b)<=1)out.push({...base,k:"chap",label:"CHAPTER "+(++n),title:b.x||"단락"});else out.push({...base,k:"scene",text:b.x||"",lv:secLv(b)});return;}
-      if(b.s===NOTE&&b.img){out.push({...base,k:"img",u:b.img.u,w:b.img.w||4,h:b.img.h||3,text:b.x||""});return;}
+      if(b.s===NOTE&&b.img){out.push({...base,k:"img",u:b.img.u,w:b.img.w||4,h:b.img.h||3,fp:Math.max(b.img.w||0,b.img.h||0)>=1000,text:b.x||""});return;}
       if(b.s===NOTE&&b.st){if(!b.x)return;out.push({...base,k:"stat",text:b.x});return;}
       if(b.s===NOTE){if(!b.x)return;out.push({...base,k:"nar",text:qfix(b.x)});out.push(...(edit?[]:noteFor(b.x)));return;}
       if(b.s===HAND){out.push({...base,k:"hand",title:b.ti||"핸드아웃",text:b.x||""});return;}
@@ -120,7 +120,11 @@ function blockHTML(x,edit,ed){
     case "scene":return edit?"":`<div class="bscene l${x.lv}"${ed&&x.id?` data-bhead="${esc(x.id)}"`:""}>${esc(x.text||"")}</div>`;
     case "nar":// 소설책 문단처럼: 줄바꿈마다 새 문단, 첫 줄 들여쓰기 (쪽에 걸쳐 이어지는 조각의 첫 줄은 안 들여써요)
       return `<p class="bnar${x.cont?" cont":""}${sel}${cut}"${dat}>${tbox||x.text.split("\n").map(t=>`<span class="np">${esc(t)||"&nbsp;"}</span>`).join("")}${tag}</p>`;
-    case "hand":return `<div class="bhand${sel}${cut}"${dat}>${x.cont?"":`<b>HANDOUT · ${esc(x.title)}</b>`}${tbox||esc(x.text).replace(/\n/g,"<br>")}${tag}</div>`;
+    case "hand":{// 로그와 같은 규칙: '[검은 방] 비밀'은 이름/꼬리표로 나누고 뒷면·비밀은 색 반전 · '광기: …' 줄은 이름 네모 + 고딕
+      const sb=typeof hSub==="function"?hSub({ti:x.title}):null,back=sb&&/뒷면|비밀/.test(sb.tag);
+      const ti=sb?`<b class="bhti">HANDOUT · ${esc(sb.raw)}<span>${esc(sb.tag)}</span></b>`:`<b>HANDOUT · ${esc(x.title)}</b>`;
+      const body=String(x.text||"").split("\n").map(l=>{const m=l.match(HKV);return m&&!/^https?$/i.test(m[2].trim())?`${esc(m[1])}<span class="bhk">${esc(m[2].trim())}</span>${m[3]?`<span class="bhv">${esc(m[3])}</span>`:""}`:esc(l);}).join("<br>");
+      return `<div class="bhand${back?" back":""}${sel}${cut}"${dat}>${x.cont?"":ti}${tbox||body}${tag}</div>`;}
     case "dice":{const sk=!x.res&&!x.sec&&typeof skillCard==="function"?skillCard(x.text):"";/* 굴림 없는 상자(스킬·정보)는 '판정' 라벨 없이 · 스킬 선언은 카드로 */
       const bw=x.who&&!x.same?`<span class="bw">${esc(x.who)}${x.wsub?`<small>${esc(x.wsub)}</small>`:""}</span>`:"";
       if(sk)return `<div class="bdice bsk${sel}${cut}"${dat}>${bw}${sk}${tag}</div>`;
@@ -128,7 +132,7 @@ function blockHTML(x,edit,ed){
       const lg=!x.sec&&x.res&&x.res.length>18,rm=lg&&x.res.match(/^([\s\S]*?)\s*(?:→|＞|>)\s*([^→＞>]+)$/);
       const rr=x.sec?'<span class="r">Secret Dice</span>':!x.res?"":lg?`<span class="r">${rm?`<small>${esc(rm[1])}</small> → <b>${esc(rm[2])}</b>`:`<small>${esc(x.res)}</small>`}</span>`:`<span class="r">${esc(x.res)}</span>`;
       return `<div class="bdice${lg?" blong":""}${sel}${cut}"${dat}>${x.res||x.sec?'<b class="t">판정</b>':""}${bw}<span class="q">${esc(x.text||"")}</span>${rr}${tag}</div>`;}
-    case "img":return `<figure class="bimg${sel}${cut}"${dat}><img src="${esc(x.u)}" style="aspect-ratio:${x.w}/${x.h};width:min(100%,calc(var(--ph)*.42*${x.w}/${x.h}))">${x.text?`<figcaption>${esc(x.text)}</figcaption>`:""}${tag}</figure>`;
+    case "img":return `<figure class="bimg${x.fp?" fp":""}${sel}${cut}"${dat}><img src="${esc(x.u)}" style="aspect-ratio:${x.w}/${x.h};width:min(100%,calc(var(--ph)*${x.fp?(x.text?.72:.78):.42}*${x.w}/${x.h}))">${x.text?`<figcaption>${esc(x.text)}</figcaption>`:""}${tag}</figure>`;
     case "stat":{const m=x.text.match(/^\[\s*(.+?)\s*\]\s*([\s\S]+)$/);return `<div class="bstat${sel}${cut}"${dat}>${m?`<b>${esc(m[1])}</b><span>${esc(m[2])}</span>`:`<span>${esc(x.text)}</span>`}${tag}</div>`;}
     case "scend":return `<div class="bscend${sel}${cut}"${dat}><span>${edit?"장면 종료":"◇"}</span>${tag}</div>`;
     case "note":return `<div class="bmemo"><b>${esc(x.n)}</b>${esc(x.d)}</div>`;
@@ -173,7 +177,9 @@ function bookPaginate(blocks,host,startNo,opt){
   const SAFE=34;const usedNow=()=>{const l=body.lastElementChild;used=l?l.getBoundingClientRect().bottom-body.getBoundingClientRect().top:0;};
   const np0=newPage;
   let stopped=-1;
+  let brk=false;// 원본이 큰 이미지는 한 쪽을 통째로: 앞뒤로 쪽을 나눠요
   for(let bi=from;bi<blocks.length;bi++){const x0=blocks[bi];
+    if((brk||x0.k==="img"&&x0.fp)&&x0.k!=="chap"&&body.children.length){np0();used=0;}brk=x0.k==="img"&&!!x0.fp;
     if(x0.k==="chap"&&body.children.length){np0();used=0;}
     // 회차(날짜)가 바뀌면 새 쪽부터
     else if(x0.day&&day&&x0.day!==day&&body.children.length){np0();used=0;}
@@ -233,7 +239,7 @@ function bookFront(sc){
   const sys=effSys(sc)?sysLabel(effSys(sc)):"";
   const cover=`<div class="bpg bcover"${safeU(sc.og)?` style="--og:url('${safeU(sc.og)}')"`:""}><div class="art${sc.og?" img":""}"></div><div class="band"></div><div class="in">
     <div class="series">${sys?`<b>${esc(sys)}</b>`:""}REPLAY BOOK</div><h1>${esc(sc.name)}</h1>${sc.orig?`<div class="bcorig">${esc(sc.orig)}</div>`:""}
-    ${sc.summary?`<div class="bcsub">${esc(sc.summary.split("\n").filter(Boolean).slice(0,2).join(" "))}</div>`:""}
+    ${sc.summary?`<div class="bcsub">${esc(sc.summary.trim()).replace(/\n+/g,"<br>")}</div>`:""}
     <div class="bcwho${(sc.sp||[]).some(p=>p.chr)?" tai":""}">${gm&&!gm.chr?`<div><b>${gmw}</b>${esc(pcSplit(gm.name).name)}</div>`:""}${(sc.sp||[]).some(p=>p.chr)?gmFirst((sc.sp||[]).filter(p=>p.chr&&p.ch),gk).map(p=>`<div class="tai"><b>${esc(p.ch)}</b><span>${esc(pcSplit(p.name).name)}</span></div>`).join(""):`<div><b>PL</b>${pcs.map(p=>esc(pcSplit(p.name).name)).join(" · ")}</div>`}</div>
     <div class="bcpub"><span>${site().title===SITE_UNSET?"":esc(site().title)}</span><span>${days.length?esc(days[0].replace(/-/g,". ")):""}${days.length>1?` – ${esc(days[days.length-1].slice(5).replace(/-/g,". "))}`:""}${campOf(sc)?` · ${esc(campOf(sc).name)}`:""}</span></div></div></div>`;
   // 타이만: 메인 캐릭터 둘(GM이 맡은 캐릭터 먼저)을 크게, 나머지는 NPC로 작게
