@@ -484,7 +484,7 @@ function moveSel(d,extend){
   let i=rows.findIndex(r=>r.dataset.id===S.sel);
   i=i<0?0:Math.min(rows.length-1,Math.max(0,i+d));if(extend&&S.sel)selRange(rows[i].dataset.id);else select(rows[i].dataset.id);
 }
-function closePop(){const l=$("#layer");if(!l)return;[...l.children].forEach(c=>c.classList.contains("pop")?c.remove():c.parentNode.removeChild(c));}/* 메뉴는 짧게 사라지며 닫혀요 (motion.js) */
+function closePop(){if(window.__popOff){const f=window.__popOff;window.__popOff=null;f();}const l=$("#layer");if(!l)return;[...l.children].forEach(c=>c.classList.contains("pop")?c.remove():c.parentNode.removeChild(c));}/* 메뉴는 짧게 사라지며 닫혀요 (motion.js) */
 function popAt(anchor,html,bind){
   closePop();const rc=anchor.getBoundingClientRect();
   const p=document.createElement("div");p.className="pop";p.innerHTML=html;$("#layer").appendChild(p);
@@ -492,7 +492,9 @@ function popAt(anchor,html,bind){
   p.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left))+"px";
   p.style.top=(rc.bottom+h+8>innerHeight?Math.max(8,rc.top-h-4):rc.bottom+4)+"px";
   bind(p);
-  setTimeout(()=>document.addEventListener("mousedown",function f(ev){if(!p.contains(ev.target)){closePop();document.removeEventListener("mousedown",f);}}),0);
+  // 바깥을 누르면 닫혀요 · 메뉴에서 다른 메뉴를 열 때(예: ⋯ → 화자 바꾸기) 앞 메뉴의 이 감시가 새 메뉴를 닫아 버리던 것 → 닫을 때 같이 떼요
+  const f=ev=>{if(!p.contains(ev.target))closePop();};let on=false;const t=setTimeout(()=>{document.addEventListener("mousedown",f);on=true;},0);
+  window.__popOff=()=>{clearTimeout(t);if(on)document.removeEventListener("mousedown",f);};
 }
 function whoMenu(anchor,id){
   if(!S.canWrite)return;

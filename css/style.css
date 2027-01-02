@@ -1644,10 +1644,10 @@ html body .wdraft .ghost{background:transparent!important;color:#7a6520!importan
 /* 로그 이미지 */
 .row.limgrow{margin:12px 0}
 .row.limgrow .body{box-shadow:none!important;background:none!important;padding-left:0}
-.limg{margin:0;max-width:460px}
+.limg{margin:0 auto;max-width:460px;width:fit-content}/* 로그 이미지는 가운데 */
 .limg a{display:block}
 .limg img{display:block;max-width:100%;height:auto;max-height:520px;width:auto;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.12);background:#eee}
-.row.limgrow .tx{display:block!important;margin:6px 0 0!important;padding:0!important;border:0!important;background:none!important;font:12.5px/1.5 "Noto Sans KR",sans-serif!important;color:#888!important;text-align:left;max-width:460px}
+.row.limgrow .tx{display:block!important;margin:6px auto 0!important;text-align:center!important;padding:0!important;border:0!important;background:none!important;font:12.5px/1.5 "Noto Sans KR",sans-serif!important;color:#888!important;text-align:left;max-width:460px}
 .row.limgrow .tx::before,.row.limgrow .tx::after{display:none!important}
 .row.limgrow:not(.sel):not(.editing) .tx .ph{display:none}
 .row.imgdrop{outline:2px dashed var(--acc,#e50914);outline-offset:2px}
