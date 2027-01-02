@@ -1,4 +1,4 @@
-// 코코 로그방 Storage(녹음 파일·사진·이모티콘) 보안 규칙 · 규칙 버전 8
+// 코코 로그방 Storage(녹음 파일·사진·이모티콘) 보안 규칙 · 규칙 버전 9
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
@@ -12,17 +12,15 @@ service firebase.storage {
         && firestore.get(/databases/(default)/documents/unlocks/$(id + '_' + request.auth.uid)).data.pw
            == firestore.get(/databases/(default)/documents/secrets/$(id)).data.pw;
     }
-    // 세션이 속한 캠페인 (없으면 '') · Storage 규칙에서는 data.get(…, 기본값)이 안 먹어서 'camp' in 으로 확인해요
-    function campOf(scid) {
-      let d = firestore.get(/databases/(default)/documents/scenarios/$(scid)).data;
-      return ('camp' in d && d.camp is string) ? d.camp : '';
-    }
+    // 그 세션을 연 사람인가: 세션 비밀번호로 직접, 또는 캠페인 비밀번호로 연 뒤 만든 녹음 허락(grants)
+    // (Storage 규칙은 Firestore 문서를 한 번에 두 개까지만 볼 수 있어요 · 캠페인을 직접 확인하면 네 개라 막혔어요)
     function unlocked(scid) {
-      return openedWith(scid) || (campOf(scid) != '' && openedWith(campOf(scid)));
+      return openedWith(scid)
+        || (request.auth != null && firestore.exists(/databases/(default)/documents/grants/$(scid + '_' + request.auth.uid)));
     }
     // 규칙 버전 확인용 (숫자를 바꾸지 마세요)
     match /rulesv/{v} {
-      allow read: if v == "8";
+      allow read: if v == "9";
     }
     match /audio/{scid}/{file} {
       allow read: if isOwner() || unlocked(scid);

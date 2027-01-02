@@ -1,10 +1,20 @@
 // 코코 로그방 · 녹음 파일 올리기·메인 화면·검색·백업·파일 읽기
 // (js/ 파일들은 한 덩어리처럼 이어서 읽어요 · 순서는 index.html)
 // ---------- 녹음 파일 (Firebase Storage) ----------
+// 캠페인 비밀번호로 연 사람: 녹음을 받으려면 편마다 '녹음 허락' 문서를 한 번 만들어요 (Firestore 규칙이 연 사람인지 확인)
+async function audioGrant(path){return grantFor(String(path||"").split("/")[1]);}
+// 녹음·사진 올리기 전에도 써요 (Storage 규칙이 이 문서로 캠페인 비밀번호로 연 사람을 알아봐요)
+async function grantFor(scid){
+  if(S.canAdmin||!S.db||!S.authUser)return;const sc=scenById(scid);
+  if(!sc||!sc.camp||!_unlockIds.includes(sc.camp))return;const uid=S.auth.currentUser&&S.auth.currentUser.uid;if(!uid)return;
+  const k="trpg-grant-"+scid+"_"+uid;try{if(localStorage.getItem(k))return;}catch(e){}
+  try{await S.db.doc("grants/"+scid+"_"+uid).set({scid,uid,at:Date.now()});try{localStorage.setItem(k,"1");}catch(e){}}catch(e){console.warn("녹음 허락을 못 만들었어요",e);}
+}
 async function loadCloudAudio(){
   if(!S.storage||!S.meta||!S.meta.audioPath)return;
   const sid=S.sid;S.audioLoading=true;renderHeader();
   try{
+    await audioGrant(S.meta.audioPath);
     const url=await S.storage.ref(S.meta.audioPath).getDownloadURL();
     if(S.sid!==sid)return;
     S.audioUrl=url;S.audioCloud=true;const a=$("#aud");if(a)a.src=url;

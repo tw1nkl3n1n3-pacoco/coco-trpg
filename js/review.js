@@ -378,7 +378,7 @@ async function uploadPic(file,scid){
   const r=Math.min(1,1200/img.width),w=Math.round(img.width*r),h=Math.round(img.height*r);
   const c=document.createElement("canvas");c.width=w;c.height=h;const cg=c.getContext("2d");cg.fillStyle="#fff";cg.fillRect(0,0,w,h);cg.drawImage(img,0,0,w,h);URL.revokeObjectURL(img.src);
   const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.86));
-  const ref=S.storage.ref(`img/${scid}/${myUid()}/${Date.now().toString(36)}${rid4()}.jpg`);
+  await grantFor(scid);const ref=S.storage.ref(`img/${scid}/${myUid()}/${Date.now().toString(36)}${rid4()}.jpg`);
   await ref.put(blob,{contentType:"image/jpeg",cacheControl:"public,max-age=31536000"});
   return await ref.getDownloadURL();
 }

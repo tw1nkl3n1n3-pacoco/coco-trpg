@@ -93,7 +93,7 @@ async function galAdd(kind,src,item){
   if(kind==="fx")await ref.set({gal:v},{merge:true});else await ref.update({gal:v});}
 // 파일 하나 올리기: 원본 그대로 + 화면용 미리보기
 async function galPut(src,f,id,onp){
-  const dir=`gal/${src}/${myUid()}/`,ext=((f.name||"").match(/\.([a-z0-9]{2,5})$/i)||[,"jpg"])[1].toLowerCase();
+  await grantFor(src);const dir=`gal/${src}/${myUid()}/`,ext=((f.name||"").match(/\.([a-z0-9]{2,5})$/i)||[,"jpg"])[1].toLowerCase();
   const or=S.storage.ref(dir+id+"."+ext);
   const task=or.put(f,{contentType:f.type,cacheControl:"public,max-age=31536000",customMetadata:{name:(f.name||"").slice(0,200)}});
   if(onp)task.on("state_changed",s=>onp(Math.round(s.bytesTransferred/Math.max(1,s.totalBytes)*100)));

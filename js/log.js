@@ -1060,7 +1060,7 @@ async function logImgShrink(f){const gif=/gif/i.test(f.type||"");const img=await
   const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.86));return {blob,w,h,type:"image/jpeg"};}
 async function logImgAdd(afterId,files){if(!S.canWrite||!S.storage)return;files=(files||[]).filter(f=>/^image\//.test(f.type||"")&&!/svg/i.test(f.type));if(!files.length){toast("이미지 파일만 넣을 수 있어요");return;}
   const sc=curScen(),uid=myUid();if(!sc||!uid){toast("이미지를 올리려면 다시 로그인해 주세요");return;}
-  let prev=afterId;
+  let prev=afterId;await grantFor(sc.id);
   for(const f of files){toast("이미지 올리는 중…");
     try{const {blob,w,h,type}=await logImgShrink(f);if(blob.size>=4*1024*1024){toast("4MB가 넘는 이미지(움짤)는 넣을 수 없어요");continue;}
       const id=rid(),ext=type==="image/gif"?"gif":type==="image/png"?"png":type==="image/webp"?"webp":"jpg",ref=S.storage.ref(`img/${sc.id}/${uid}/log_${S.sid}_${id}.${ext}`);
