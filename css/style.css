@@ -2035,3 +2035,5 @@ html.nf-light body[data-theme=nf] .hbox .hbk{border-color:#999!important}
 /* 핸드아웃 머리: '[검은 방] 비밀'의 '비밀'은 오른쪽 끝에 */
 .row.hand:not(.editing) .hlab:has(.htag){display:flex;align-items:center;gap:8px}
 .row.hand .hlab .htag{margin-left:auto;font-weight:700;letter-spacing:.04em}
+/* 뒷면(어두운 카드) 안의 고유명사: 어두운 바탕에 맞게 */
+.row.hand.hk-back .nb,body[data-theme=nf] #log .row.hand.hk-back .nb,html.nf-light body[data-theme=nf] #log .row.hand.hk-back .nb{background:rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.35)!important;border-color:rgba(255,255,255,.5)!important}
