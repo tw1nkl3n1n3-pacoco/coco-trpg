@@ -2111,3 +2111,9 @@ html.nf-light body[data-theme=nf] .hbox .hbk{border-color:#999!important}
 .bookwrap.zebra .bpg.bmain .bdice.zb{--L:calc(7.5em / .86 + var(--pw)*.07)}
 .bookwrap.zebra .bpg.bmain.lp .bdice.zb{--L:calc(7.5em / .86 + var(--pw)*.02)}
 .bookwrap.zebra .bpg.bmain .bdice{border-radius:0}
+/* 본문 칸 너비 비율 (보통 이미지를 종이 가운데에 두려고) */
+.bpg .bbody{--bwr:.8}.bpg.bmain .bbody{--bwr:.66}.bpg.bmain .bbody:has(>.bimg.fp:only-child){--bwr:.86}
+.bpg.bmain .bimg figcaption{position:relative;left:calc(var(--pw)*(.5 - var(--bl)) - 50%)}
+/* 같은 사람이 이어 말할 때 이름(+플레이어)이 다음 줄 띠에 가려지지 않게 */
+.bpg.bmain .bln .sp{position:relative;z-index:1}
+.bpg.bmain .bln.one:has(+ .bln.same){align-items:start}.bpg.bmain .bln.one:has(+ .bln.same) .sp{padding-top:.55em}/* 한 줄이어도 같은 사람이 이어 말하면 여러 줄처럼 첫 줄에 맞춰요 */
