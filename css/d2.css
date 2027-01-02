@@ -131,3 +131,10 @@ body.dskin[data-theme=plain] .sc-sec:has(>h4[data-en=CAST]) .castrow .cc:has(.cm
   .sc-sec:has(>h4[data-en=CAST]) .castrow:has(.cm) .cc .cp{font-size:13px!important;justify-content:flex-start}
   .sc-sec:has(>h4[data-en=CAST]) .castrow:has(.cm) .cc .cm{grid-column:2}
 }
+
+/* 소개가 있는 등장인물: 동그라미는 위에 붙이고 이름·플레이어·소개를 바짝 붙여요 */
+body.dskin[data-theme=plain] .sc-sec:has(>h4[data-en=CAST]) .cc:has(.cm){align-items:start}
+body.dskin[data-theme=plain] .sc-sec:has(>h4[data-en=CAST]) .cc:has(.cm) .av{grid-row:1/4;align-self:start}
+@media (min-width:901px){body[data-theme=nf] .sc-sec:has(>h4[data-en=CAST]) .cc:has(.cm){align-items:start}body[data-theme=nf] .sc-sec:has(>h4[data-en=CAST]) .cc:has(.cm) .av{grid-row:1/4;align-self:start}}
+@media (max-width:900px){.sc-sec:has(>h4[data-en=CAST]) .castrow:has(.cm) .cc:has(.cm){align-items:start}.sc-sec:has(>h4[data-en=CAST]) .castrow:has(.cm) .cc:has(.cm) .av{grid-row:1/4;align-self:start}}
+.sc-sec:has(>h4[data-en=CAST]) .cc .cm{margin-top:3px}

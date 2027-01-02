@@ -1954,3 +1954,10 @@ body[data-theme=nf] .sc-sec.galsec .galup{font-size:14px!important}body[data-the
 .cast3 .cc3,.cast3 .cc3g{border:0!important;border-radius:0;padding:6px 0;background:none!important;box-shadow:none!important}
 .cast3 .cc3{grid-template-columns:44px 1fr}.cast3 .cc3 .av{width:44px;height:44px}.cast3 .cc3 .tx b{font-size:15px}
 .cast3 .cc3g{gap:6px}.cast3 .cc3g .gph{padding-left:0}
+
+/* 등장인물 제목 옆 '나' 바꾸기 버튼 */
+.sc-sec>h4:has(.mepk){display:flex!important;align-items:center}
+.sc-sec>h4 .mepk{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:auto;flex:none;border-radius:50%;border:0;background:#12a35a;color:#fff;vertical-align:middle;padding:0;cursor:pointer;transition:filter .15s}
+.sc-sec>h4 .mepk:hover{filter:brightness(1.12)}
+body.nfskin .sc-sec>h4 .mepk{background:#46d369;color:#141414}
+html.nf-light body.nfskin .sc-sec>h4 .mepk{background:#23943f;color:#fff}
