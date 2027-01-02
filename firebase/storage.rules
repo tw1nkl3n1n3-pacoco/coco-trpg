@@ -1,4 +1,4 @@
-// 코코 로그방 Storage(녹음 파일·사진·이모티콘) 보안 규칙 · 규칙 버전 7
+// 코코 로그방 Storage(녹음 파일·사진·이모티콘) 보안 규칙 · 규칙 버전 8
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
@@ -12,16 +12,17 @@ service firebase.storage {
         && firestore.get(/databases/(default)/documents/unlocks/$(id + '_' + request.auth.uid)).data.pw
            == firestore.get(/databases/(default)/documents/secrets/$(id)).data.pw;
     }
+    // 세션이 속한 캠페인 (없으면 '') · Storage 규칙에서는 data.get(…, 기본값)이 안 먹어서 'camp' in 으로 확인해요
     function campOf(scid) {
-      return firestore.exists(/databases/(default)/documents/scenarios/$(scid))
-        ? firestore.get(/databases/(default)/documents/scenarios/$(scid)).data.get('camp', '') : '';
+      let d = firestore.get(/databases/(default)/documents/scenarios/$(scid)).data;
+      return ('camp' in d && d.camp is string) ? d.camp : '';
     }
     function unlocked(scid) {
       return openedWith(scid) || (campOf(scid) != '' && openedWith(campOf(scid)));
     }
     // 규칙 버전 확인용 (숫자를 바꾸지 마세요)
     match /rulesv/{v} {
-      allow read: if v == "7";
+      allow read: if v == "8";
     }
     match /audio/{scid}/{file} {
       allow read: if isOwner() || unlocked(scid);
