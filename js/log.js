@@ -247,7 +247,9 @@ function hlq(h){
 }
 // **강조** → 굵게. 별표는 숨겨 두기만 해서(글자 위치 계산이 안 틀어지게) 원문은 그대로예요
 const emph=h=>h.replace(/\*\*([^*\n]+?)\*\*/g,'<strong class="em"><span class="mk">**</span>$1<span class="mk">**</span></strong>');
-function hl(text){return emph(hl0(text));}
+// 「 」 대사는 리플레이북처럼 바탕체로 (안쪽 꼬리표가 짝이 맞을 때만 감싸요)
+function qwrap(h){return h.replace(/「[^」]*」/g,m=>{const o=(m.match(/<(span|mark|strong)\b/g)||[]).length,c=(m.match(/<\/(span|mark|strong)>/g)||[]).length;return o===c?`<span class="lq">${m}</span>`:m;});}
+function hl(text){return qwrap(emph(hl0(text)));}
 // 둥근 큰따옴표 “ ” 는 보여줄 때 낫표 「 」 로 (저장된 글은 그대로) · 짝이 안 맞게 섞인 "도 같이
 function qfix(t){t=String(t??"");if(!/[“”]/.test(t))return t;
   return t.replace(/[“”"]([^“”"\n]*)[“”"]/g,(m,a)=>/[“”]/.test(m[0]+m[m.length-1])?"「"+a+"」":m).replace(/“/g,"「").replace(/”/g,"」");}

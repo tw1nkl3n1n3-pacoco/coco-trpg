@@ -1974,3 +1974,6 @@ html.nf-light body.nfskin .sc-sec>h4 .mepk{background:#23943f;color:#fff}
 .cep2 .th .pbar b{display:block;height:100%;background:#e50914}
 /* 리플레이북: 같은 사람이 이어 말하면 긴 이름(두 줄 + 플레이어)이 다음 줄 옆 빈칸으로 내려가게 · 대사 사이가 벌어지지 않아요 */
 .bln:has(+ .bln.same)>.sp{margin-bottom:-2.1em}
+
+/* 로그: 「 」 대사는 리플레이북처럼 바탕체 */
+.tx .lq{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:1.03em}
