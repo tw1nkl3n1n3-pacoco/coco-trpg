@@ -244,6 +244,18 @@ function bookFront(sc){
     ${gm?`<div class="bgm"><b>${gmw}</b>${esc(pcSplit(gm.name).name)}${gm.ch?` · ${esc(gm.ch)}`:""} — 이 이야기의 진행자</div>`:""}</div><div class="bfolio"><span>${esc(sc.name)}</span><span>2</span></div></div>`;
   return {cover,castP};
 }
+// 등장인물 쪽: 한 쪽에 다 안 들어가면 다음 쪽으로 이어요 (소개가 길면 잘리던 것) · 쪽들을 host에 붙여서 돌려줘요
+function bookCastSplit(html,host,no,title){
+  const t=document.createElement("div");t.innerHTML=html;const el=t.firstElementChild;if(!el)return [];
+  const fol=(p,n)=>{const f=p.querySelector(".bfolio");if(f){if(title!=null)f.firstElementChild.textContent=title;f.lastElementChild.textContent=n;}};
+  host.appendChild(el);fol(el,no);const body=el.querySelector(".bbody"),cast=body&&body.querySelector(".bcast");
+  const over=b=>b.scrollHeight>b.clientHeight+1;if(!cast||!over(body))return [el];
+  const items=[...cast.children],extras=[...body.children].filter(x=>x!==cast&&!x.matches(".ph,.pt"));cast.innerHTML="";extras.forEach(x=>x.remove());
+  const pgs=[el];let curB=body,curC=cast;
+  const np=()=>{const p=el.cloneNode(false);p.innerHTML=`<div class="bbody"><div class="bcast"></div></div>`+(el.querySelector(".bfolio")?el.querySelector(".bfolio").outerHTML:"");host.appendChild(p);fol(p,no+pgs.length);pgs.push(p);curB=p.querySelector(".bbody");curC=curB.firstElementChild;};
+  for(const it of [...items,...extras]){const into=()=>it.classList.contains("bpc")?curC:curB;into().appendChild(it);
+    if(over(curB)&&curB.querySelectorAll(".bpc,.bgm,.bnpc").length>1){it.remove();np();into().appendChild(it);}}
+  return pgs;}
 // 쪽 나누기는 무거워서, 내용·판형이 그대로면 지난 결과를 다시 써요
 function bookPages(sc){
   const B=S.book,base=[B.size,B.show?1:0,B.ed?1:0,B.zebra?1:0,B.noOoc?1:0].join("|"),spk=bookSpKey(sc),key=(B.ver||0)+"|"+base+"|"+spk;
@@ -295,12 +307,15 @@ function bookRender(){
     const host=$("#bkpages");const {cover,castP}=bookFront(sc);
     // 차례: 장·단락 제목과 쪽
     const toc=[];blocks.forEach(x=>{if(x.k==="chap")toc.push({t:x.title,ch:1,id:x.id});else if(x.k==="scene"&&x.lv===2&&x.text)toc.push({t:x.text,id:x.id});});
-    const revStart=4+pages.length;
+    // 등장인물이 여러 쪽이면 차례·본문 쪽 번호를 그만큼 뒤로 (본문 쪽 나누기는 4쪽부터라고 보고 나눠 두고 번호만 고쳐요)
+    m.innerHTML="";const castPgs=bookCastSplit(castP,m,2,null);castPgs.forEach(x=>x.remove());const nC=Math.max(1,castPgs.length),F=3+nC,off=F-4;
+    if(pc.F!==F){bookFolios(pages,F);pc.F=F;}
+    const revStart=F+pages.length;
     const tocP=`<div class="bpg"><div class="bbody"><h2 class="ph">CONTENTS</h2><h3 class="pt">차례</h3><ul class="btoc"><li class="ch">등장인물<span class="p">2</span></li>
-      ${toc.map(t=>`<li class="${t.ch?"ch":"sc"}">${esc(t.t)}<span class="p">${pageOf[t.id]||""}</span></li>`).join("")}
-      ${revs.length?`<li class="ch">플레이어 후기<span class="p">${revStart}</span></li>`:""}</ul></div><div class="bfolio"><span>${esc(sc.name)}</span><span>3</span></div></div>`;
+      ${toc.map(t=>`<li class="${t.ch?"ch":"sc"}">${esc(t.t)}<span class="p">${pageOf[t.id]?pageOf[t.id]+off:""}</span></li>`).join("")}
+      ${revs.length?`<li class="ch">플레이어 후기<span class="p">${revStart}</span></li>`:""}</ul></div><div class="bfolio"><span>${esc(sc.name)}</span><span>${2+nC}</span></div></div>`;
     // 고친 뒤 다시 그릴 때: 그대로인 쪽은 건드리지 않고, 바뀐 쪽만 빼고 넣어요 (수백 쪽을 매번 다시 붙이면 멈칫해요)
-    const fr=document.createElement("div");fr.innerHTML=cover+castP+tocP;const front=[...fr.children];
+    const fr=document.createElement("div");fr.innerHTML=cover+tocP;const front=[fr.children[0],...castPgs,fr.children[1]];
     const rv=[];if(revs.length){m.innerHTML="";
       const pgs=[];let page=null;const np=()=>{page=document.createElement("div");page.className="bpg";page.innerHTML=`<div class="bbody"></div><div class="bfolio"><span>${esc(sc.name)}</span><span>${revStart+pgs.length}</span></div>`;m.appendChild(page);pgs.push(page);return page.firstChild;};
       let body=np();body.innerHTML=`<h2 class="ph">AFTERWORD</h2><h3 class="pt">플레이어 후기</h3>`;

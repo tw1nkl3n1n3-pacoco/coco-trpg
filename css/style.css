@@ -844,16 +844,16 @@ body.booking #hdr{display:none}
 .bscene.l3{font-size:1.06em;font-weight:700;color:#1c1c1b;margin:1.7em 0 .8em}
 .bscene.l3::before{width:14px;height:2px;background:#1c1c1b}
 .bnar{font:inherit;margin:.7em 0;padding-left:.9em;border-left:2px solid #d9d4c8;color:#3b3934}
-.bln{display:grid;grid-template-columns:5.6em 1fr;gap:0 .9em;margin:.32em 0}
-.bln .sp{word-break:keep-all;text-align:right;font:600 .86em/1.9 "Pretendard",sans-serif;color:var(--c,#333)}
-.bln .sp small{display:block;font-weight:400;font-size:.82em;line-height:1.2;color:#999}
+.bln{display:grid;grid-template-columns:6.6em 1fr;gap:0 .9em;margin:.32em 0}/* 이름 칸: 띄어쓰기 포함 8글자(예: 후츠우노 세이토)까지 한 줄 */
+.bln .sp{word-break:keep-all;text-align:right;font:600 .86em/1.3 "Pretendard",sans-serif;padding-top:.4em;color:var(--c,#333)}/* 이름이 두 줄이 돼도 대사 사이가 벌어지지 않게 줄 간격은 좁게, 첫 줄은 대사 첫 줄에 맞춰요 */
+.bln .sp small{display:block;font-weight:400;font-size:.82em;line-height:1.2;margin-top:1px;color:#999}
 .bln.gm .sp{color:#555}
 .bln .bq{color:#1c1c1b}.bln .ba{color:#8a857b;font-size:.92em}
 .bln.same{margin-top:.08em}
 /* 잡담: 롤플 속 행동 묘사처럼 작은 회색 · 고딕 */
-.bln.ooc{display:block;color:#7a7a7a;font-family:"Pretendard","Noto Sans KR",sans-serif;font-size:1.2em;line-height:1.7;margin:.2em 0 .2em 5.42em}
-.bln.ooc .sp{display:inline;text-align:left;font-size:.95em;line-height:inherit;color:#7a7a7a;margin-right:.6em;font-weight:600}
-.bdice{display:flex;align-items:center;gap:.7em;margin:.6em 0 .6em 6.5em;padding:.35em .7em;border:1px solid #ddd;border-radius:3px;font:.86em/1.5 "Pretendard",sans-serif}
+.bln.ooc{display:block;color:#7a7a7a;font-family:"Pretendard","Noto Sans KR",sans-serif;font-size:1.2em;line-height:1.7;margin:.2em 0 .2em 6.25em}
+.bln.ooc .sp{display:inline;padding-top:0;text-align:left;font-size:.95em;line-height:inherit;color:#7a7a7a;margin-right:.6em;font-weight:600}
+.bdice{display:flex;align-items:center;gap:.7em;margin:.6em 0 .6em 7.6em;padding:.35em .7em;border:1px solid #ddd;border-radius:3px;font:.86em/1.5 "Pretendard",sans-serif}
 .bdice .t{color:var(--acc);font-size:.9em}.bdice .r{margin-left:auto;font-weight:700}
 .bhand{margin:.9em 0;padding:.8em 1em;background:#f4efe3;border-radius:3px}
 .bhand b{display:block;font:700 .78em/1.4 "Pretendard",sans-serif;letter-spacing:.12em;color:#8a6b2c;margin-bottom:.3em}
@@ -879,7 +879,7 @@ body.booking #hdr{display:none}
 .bnpc{margin-top:1.4em;padding-top:1em;border-top:1px solid #ddd;font:.86em/1.8 "Pretendard",sans-serif;color:#555;display:flex;flex-wrap:wrap;gap:.2em 1.1em;align-items:baseline}
 .bnpc b{color:#1c1c1b;letter-spacing:.08em;margin-right:.2em}.bnpc small{color:#999;margin-left:.4em}
 /* 타이만 본문: 캐릭터 이름을 대사 첫 줄과 같은 높이로 */
-.bln.tai{align-items:baseline}.bln.tai .sp{font-size:.9em;line-height:inherit}
+.bln.tai{align-items:baseline}.bln.tai .sp{font-size:.9em;line-height:inherit;padding-top:0}
 .bcover .bcpub{margin-top:1.4em;padding-top:.8em;border-top:1px solid rgba(255,255,255,.3);display:flex;justify-content:space-between;font:9px "Pretendard",sans-serif;opacity:.75}
 /* 등장인물 · 차례 · 후기 */
 .bcast{display:flex;flex-direction:column;gap:1.1em}
@@ -902,8 +902,8 @@ body.booking #hdr{display:none}
 .bkkeys{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#666;margin-bottom:12px}
 .bkkeys kbd{display:inline-block;min-width:16px;text-align:center;border:1px solid #bbb;border-bottom-width:2px;border-radius:4px;padding:0 4px;margin-right:4px;font:600 11px/1.5 monospace;background:#fff}
 .bksheet{background:#fffdf8;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.1);padding:24px 40px 40px;font-family:"Noto Serif CJK KR","Noto Serif KR",serif;font-size:14px;line-height:1.7;user-select:none}
-.bksheet .bln{grid-template-columns:7em 1fr}
-.bksheet .bdice{margin-left:7.9em}.bksheet .bln.ooc{font-size:.88em;margin-left:8.98em}
+.bksheet .bln{grid-template-columns:8em 1fr}
+.bksheet .bdice{margin-left:8.9em}.bksheet .bln.ooc{font-size:.88em;margin-left:10.11em}
 .bksheet [data-bid]{position:relative;cursor:pointer;border-radius:4px;padding-right:46px}
 .bksheet [data-bid]:hover{background:#f3efe6}
 .bksheet [data-bid].sel{background:#fbe7d8;outline:1px solid #e8b893}
@@ -1972,3 +1972,5 @@ html.nf-light body.nfskin .sc-sec>h4 .mepk{background:#23943f;color:#fff}
 .cep2 .th{position:relative;overflow:hidden}
 .cep2 .th .pbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.28)}
 .cep2 .th .pbar b{display:block;height:100%;background:#e50914}
+/* 리플레이북: 같은 사람이 이어 말하면 긴 이름(두 줄 + 플레이어)이 다음 줄 옆 빈칸으로 내려가게 · 대사 사이가 벌어지지 않아요 */
+.bln:has(+ .bln.same)>.sp{margin-bottom:-2.1em}

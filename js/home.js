@@ -1,15 +1,17 @@
 // 코코 로그방 · 녹음 파일 올리기·메인 화면·검색·백업·파일 읽기
 // (js/ 파일들은 한 덩어리처럼 이어서 읽어요 · 순서는 index.html)
 // ---------- 녹음 파일 (Firebase Storage) ----------
-// 캠페인 비밀번호로 연 사람: 녹음을 받으려면 편마다 '녹음 허락' 문서를 한 번 만들어요 (Firestore 규칙이 연 사람인지 확인)
+// 비밀번호로 연 사람(세션·캠페인·고정탁 어느 비밀번호든): 녹음·사진을 받으려면 '허락' 문서를 한 번 만들어요
+// (Firestore 규칙이 비밀번호로 연 사람인지 확인하고, Storage 규칙은 이 문서가 있는지만 봐요 · 한 번 생기면 계속 남아요)
 async function audioGrant(path){return grantFor(String(path||"").split("/")[1]);}
-// 녹음·사진 올리기 전에도 써요 (Storage 규칙이 이 문서로 캠페인 비밀번호로 연 사람을 알아봐요)
-async function grantFor(scid){
-  if(S.canAdmin||!S.db||!S.authUser)return;const sc=scenById(scid);
-  if(!sc||!sc.camp||!_unlockIds.includes(sc.camp))return;const uid=S.auth.currentUser&&S.auth.currentUser.uid;if(!uid)return;
-  const k="trpg-grant-"+scid+"_"+uid;try{if(localStorage.getItem(k))return;}catch(e){}
-  try{await S.db.doc("grants/"+scid+"_"+uid).set({scid,uid,at:Date.now()});try{localStorage.setItem(k,"1");}catch(e){}}catch(e){console.warn("녹음 허락을 못 만들었어요",e);}
+async function grantFor(id){
+  if(S.canAdmin||!S.db||!S.authUser||!id)return;const sc=scenById(id);
+  if(!(_unlockIds.includes(id)||sc&&sc.camp&&_unlockIds.includes(sc.camp)))return;const uid=S.auth.currentUser&&S.auth.currentUser.uid;if(!uid)return;
+  const k="trpg-grant-"+id+"_"+uid;try{if(localStorage.getItem(k))return;}catch(e){}
+  try{await S.db.doc("grants/"+id+"_"+uid).set({scid:id,uid,at:Date.now()});try{localStorage.setItem(k,"1");}catch(e){}}catch(e){console.warn("허락을 못 만들었어요",e);}
 }
+// 비밀번호를 넣는 순간 그 세션(캠페인이면 모든 편)의 허락을 미리 만들어 둬요
+async function grantAfterUnlock(id){try{if(String(id).startsWith("g"))await Promise.all(S.scens.filter(x=>x.camp===id).map(x=>grantFor(x.id)));else await grantFor(id);}catch(e){}}
 async function loadCloudAudio(){
   if(!S.storage||!S.meta||!S.meta.audioPath)return;
   const sid=S.sid;S.audioLoading=true;renderHeader();

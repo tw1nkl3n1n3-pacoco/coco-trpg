@@ -82,6 +82,7 @@ async function unlockScen(id,pw){
   await S.db.doc(`unlocks/${id}_${uid}`).set({scid:id,uid,pw:String(pw).trim(),at:Date.now()});
   if(!_unlockIds.includes(id)){_unlockIds.push(id);saveUnlocks();}
   if(id.startsWith("g"))S.scens.filter(x=>x.camp===id).forEach(x=>watchSess(x.id));else watchSess(id);
+  if(typeof grantAfterUnlock==="function")grantAfterUnlock(id);
 }
 // 사이트 주인: 녹음에 시나리오 id 달기, 시나리오마다 열람 비밀번호 만들기
 let _maintTimer=null;const _pwMade=new Set();

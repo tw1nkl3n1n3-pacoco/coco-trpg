@@ -1,26 +1,19 @@
-// 코코 로그방 Storage(녹음 파일·사진·이모티콘) 보안 규칙 · 규칙 버전 9
+// 코코 로그방 Storage(녹음 파일·사진·이모티콘) 보안 규칙 · 규칙 버전 10
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     function isOwner() {
       return request.auth != null && request.auth.token.email == "__OWNER_EMAIL__";
     }
-    // 세션 비밀번호, 또는 그 세션이 속한 캠페인 비밀번호로 연 사람인가 (Firestore 규칙과 같은 기준)
-    function openedWith(id) {
-      return request.auth != null
-        && firestore.exists(/databases/(default)/documents/unlocks/$(id + '_' + request.auth.uid))
-        && firestore.get(/databases/(default)/documents/unlocks/$(id + '_' + request.auth.uid)).data.pw
-           == firestore.get(/databases/(default)/documents/secrets/$(id)).data.pw;
-    }
-    // 그 세션을 연 사람인가: 세션 비밀번호로 직접, 또는 캠페인 비밀번호로 연 뒤 만든 녹음 허락(grants)
-    // (Storage 규칙은 Firestore 문서를 한 번에 두 개까지만 볼 수 있어요 · 캠페인을 직접 확인하면 네 개라 막혔어요)
+    // 비밀번호(세션·캠페인·고정탁)로 연 사람인가: 비밀번호를 넣으면 사이트가 허락(grants) 문서를 만들어요
+    // 허락은 Firestore 규칙이 비밀번호를 확인한 뒤에만 만들 수 있고, 한 번 생기면 비밀번호를 바꿔도 남아요
     function unlocked(scid) {
-      return openedWith(scid)
-        || (request.auth != null && firestore.exists(/databases/(default)/documents/grants/$(scid + '_' + request.auth.uid)));
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/grants/$(scid + '_' + request.auth.uid));
     }
     // 규칙 버전 확인용 (숫자를 바꾸지 마세요)
     match /rulesv/{v} {
-      allow read: if v == "9";
+      allow read: if v == "10";
     }
     match /audio/{scid}/{file} {
       allow read: if isOwner() || unlocked(scid);
