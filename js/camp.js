@@ -198,7 +198,7 @@ function campCastHTML(c,es){const M=new Map(),labs=es.map(e=>e.gaiden?"외전":e
   const ownerOf=o=>o.pcOnly&&!o.plOnly&&o.pl.size===1?[...o.pl][0]:"";
   const cnt=new Map();L.forEach(o=>{const w=ownerOf(o);if(w)cnt.set(w,(cnt.get(w)||0)+1);});
   const done=new Set();
-  return L.map(o=>{const w=ownerOf(o);if(!w||cnt.get(w)<2)return one(o);if(done.has(w))return "";done.add(w);
+  return L.map(o=>{const w=ownerOf(o);if(!w)return one(o);/* 캐릭터가 하나여도 같은 모양: 플레이어 이름 아래 캐릭터 */if(done.has(w))return "";done.add(w);
     const cs=L.filter(x=>ownerOf(x)===w);
     return `<div class="cc3g" style="--c:${cssC(cs[0].c)}"><div class="gph"><b>${esc(w)}</b></div>${cs.map(x=>`<div class="gpr" style="--c:${cssC(x.c)}">${avh(x,role)}<div class="tx"><b>${esc(x.big)}</b>${x.small?`<em>${esc(x.small)}</em>`:""}</div><div class="eps">${epc(x)}</div></div>`).join("")}</div>`;}).join("");}
 // 캠페인 후기: 캠페인 자체 후기 + 편(세션) 후기를 끌어와 같이 보기
