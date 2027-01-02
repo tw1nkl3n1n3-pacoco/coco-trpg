@@ -698,11 +698,12 @@ function allSecs(){
 // 예전처럼 '검은 방 - 뒷면' · '검은 방(뒷면)'으로 쓴 것도 (뒷면)으로 붙여요
 const hBackRe=/\s*[-–—·:]?\s*[(（]?\s*뒷면\s*[)）]?\s*$/;
 const hNorm=t=>String(t||"").replace(/\s+/g,"").toLowerCase();
-function hSub(h){const t=String(h.ti||"").trim();let m=t.match(/^\[([^\]]+)\]\s*(.+)$/);if(m)return {base:hNorm(m[1]),tag:m[2].trim()};
-  if(hBackRe.test(t)&&t.replace(hBackRe,"").trim())return {base:hNorm(t.replace(hBackRe,"")),tag:"뒷면"};return null;}
+function hSub(h){const t=String(h.ti||"").trim();let m=t.match(/^\[([^\]]+)\]\s*(.+)$/);if(m)return {base:hNorm(m[1]),raw:m[1].trim(),tag:m[2].trim()};
+  if(hBackRe.test(t)&&t.replace(hBackRe,"").trim())return {base:hNorm(t.replace(hBackRe,"")),raw:t.replace(hBackRe,"").trim(),tag:"뒷면"};return null;}
 function handPairs(hs){const out=[],byBase=new Map();
   hs.forEach(h=>{if(hSub(h))return;const o={f:h,bk:[]};out.push(o);const k=hNorm(h.ti);if(k&&!byBase.has(k))byBase.set(k,o);});
-  hs.forEach(h=>{const sb=hSub(h);if(!sb)return;const o=byBase.get(sb.base);if(o)o.bk.push({...h,tag:sb.tag});else out.push({f:h,bk:[]});});
+  // 앞면 없이 뒷면·비밀만 있으면: 이름(대괄호 안)만 칸에 쓰고, 그 칸 안에 (비밀) 버튼 · 같은 이름끼리는 한 칸에
+  hs.forEach(h=>{const sb=hSub(h);if(!sb)return;let o=byBase.get(sb.base);if(!o){o={f:{...h,ti:sb.raw},bk:[]};out.push(o);byBase.set(sb.base,o);}o.bk.push({...h,tag:sb.tag});});
   return out;}
 function allHands(){
   const me=S.meta?info(S.meta):{day:"",part:1};
