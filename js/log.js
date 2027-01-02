@@ -700,10 +700,14 @@ const hBackRe=/\s*[-–—·:]?\s*[(（]?\s*뒷면\s*[)）]?\s*$/;
 const hNorm=t=>String(t||"").replace(/\s+/g,"").toLowerCase();
 function hSub(h){const t=String(h.ti||"").trim();let m=t.match(/^\[([^\]]+)\]\s*(.+)$/);if(m)return {base:hNorm(m[1]),raw:m[1].trim(),tag:m[2].trim()};
   if(hBackRe.test(t)&&t.replace(hBackRe,"").trim())return {base:hNorm(t.replace(hBackRe,"")),raw:t.replace(hBackRe,"").trim(),tag:"뒷면"};return null;}
-function handPairs(hs){const out=[],byBase=new Map();
-  hs.forEach(h=>{if(hSub(h))return;const o={f:h,bk:[]};out.push(o);const k=hNorm(h.ti);if(k&&!byBase.has(k))byBase.set(k,o);});
-  // 앞면 없이 뒷면·비밀만 있으면: 이름(대괄호 안)만 칸에 쓰고, 그 칸 안에 (비밀) 버튼 · 같은 이름끼리는 한 칸에
-  hs.forEach(h=>{const sb=hSub(h);if(!sb)return;let o=byBase.get(sb.base);if(!o){o={f:{...h,ti:sb.raw},bk:[]};out.push(o);byBase.set(sb.base,o);}o.bk.push({...h,tag:sb.tag});});
+function handPairs(hs){
+  // 로그에 나온 순서대로: 같은 이름 묶음은 그중 가장 먼저 나온 자리에 · 앞면 없이 뒷면·비밀만 있으면 이름(대괄호 안)만 칸에
+  const fronts=new Map();hs.forEach(h=>{if(!hSub(h)){const k=hNorm(h.ti);if(k&&!fronts.has(k))fronts.set(k,h);}});
+  const out=[],G=new Map();
+  hs.forEach(h=>{const sb=hSub(h),k=sb?sb.base:(hNorm(h.ti)||"#"+h.id);
+    if(!sb&&fronts.get(k)!==h&&k[0]!=="#"){/* 같은 제목 앞면이 또 있으면 따로 칸 */const o={f:h,bk:[]};out.push(o);return;}
+    let o=G.get(k);if(!o){o={f:sb?(fronts.get(k)||{...h,ti:sb.raw}):h,bk:[]};G.set(k,o);out.push(o);}
+    if(sb)o.bk.push({...h,tag:sb.tag});});
   return out;}
 function allHands(){
   const me=S.meta?info(S.meta):{day:"",part:1};
