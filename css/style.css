@@ -1934,3 +1934,7 @@ body[data-theme=nf] .sc-sec.galsec .galup{font-size:14px!important}body[data-the
 .cc3g .tx em{font-style:normal;font-size:12px;font-weight:700;color:var(--c);filter:brightness(1.25)}
 .cc3g .eps{display:flex;gap:4px}.cc3g .eps:empty{display:none}
 .cc3g .eps i{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,currentColor 9%,transparent)}
+
+/* 캠페인 머리: 세션 페이지 머리와 같은 모양 · 룰 옆에 기간·편·세션·플레이어 */
+.cpfacts{font-size:13.5px;opacity:.85}
+.scmeta .cpfacts{margin-left:2px}

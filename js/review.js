@@ -10,7 +10,7 @@ function watchRevs(scid){
   S.db.collection("reviews").where("scid","==",scid).onSnapshot(snap=>{NAVC.rev.clear();/* 후기가 바뀌면 기억해 둔 후기 페이지는 비워요 */
     S.revs[scid]=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.created||0)-(b.created||0));
     // 후기를 쓰는 중이면 다시 그리지 않아요 (쓰던 글이 지워지지 않게)
-    if((S.cid===scid||S.gid===scid)&&!S.scEdit&&!S.campEdit&&!(S.revForm&&S.revForm.scid===scid))render();
+    /* 캠페인 페이지는 편 후기도 모아 보여줘서, 그 캠페인의 편 후기가 오면 다시 그려요 */if((S.cid===scid||S.gid===scid||S.gid&&scenById(scid)?.camp===S.gid)&&!S.scEdit&&!S.campEdit&&!(S.revForm&&S.revForm.scid===scid))render();
   },()=>{S.revs[scid]=[];});
 }
 const revUrl=rid=>location.href.split("#")[0].replace(/\?.*$/,"")+"#r-"+rid;

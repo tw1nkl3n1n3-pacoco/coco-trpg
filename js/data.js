@@ -98,6 +98,11 @@ async function _ownerMaintain(){
     const days=[...new Set([...S.sessions.filter(x=>info(x).scen===sc.name).map(x=>info(x).day),...(sc.plays||[])].filter(Boolean))].sort();
     const lastDay=days.length?days[days.length-1]:"";
     if((sc.lastDay||"")!==lastDay||(sc.nDays||0)!==days.length||(sc.pdays||[]).join()!==days.join()){try{await S.db.doc("scenarios/"+sc.id).update({lastDay,nDays:days.length,pdays:days});}catch(e){}}
+    // 날짜별 대사 수(dn)도 세션 기록에 맞춰요 (세션 날짜를 고친 뒤 예전 날짜가 남아 '1.1 · 1.2'처럼 보이던 것)
+    const ss=S.sessions.filter(x=>info(x).scen===sc.name);
+    if(ss.length){const dn={};ss.forEach(x=>{const d=info(x).day;if(d)dn[d]=(dn[d]||0)+(+x.n||0);});
+      const a=JSON.stringify(Object.entries(dn).sort()),b=JSON.stringify(Object.entries(sc.dn||{}).sort());
+      if(a!==b){try{await S.db.doc("scenarios/"+sc.id).update({dn});}catch(e){}}}
   }
   for(const sc of [...S.scens,...S.camps]){
     if(!S.secrets[sc.id]&&!_pwMade.has(sc.id)){_pwMade.add(sc.id);try{const ex=await S.db.doc("secrets/"+sc.id).get();if(!ex.exists)await S.db.doc("secrets/"+sc.id).set({pw:genPw()});}catch(e){_pwMade.delete(sc.id);}}

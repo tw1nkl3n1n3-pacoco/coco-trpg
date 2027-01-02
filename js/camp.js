@@ -112,14 +112,14 @@ function campViewHTML(c,es,rows,open){const W=campWord(c),dt=d=>(d||"").replace(
       <div class="c">${x.ch?esc(x.ch):`<span class="tip">${r.who==="GM"?"":"캐릭터 이름 없음"}</span>`}</div><div class="eps">${es.map((_,i)=>x.ix.includes(i)?`<i>${esc(labs[i])}</i>`:"").join("")}</div></div>`).join("");
   const srcs=es.map(e=>({id:e.id,kind:"sc",label:e.gaiden?"외전":epLabel(c,e)||e.name,list:galRaw(e),read:isOpen(e.id),up:false}));
   const free=S.canAdmin&&S.db?S.scens.filter(x=>!x.camp||!campById(x.camp)).sort((a,b)=>(b.lastDay||"").localeCompare(a.lastDay||"")):[];
-  return `<section class="cphero${cv?"":" noimg"}">${cv?`<img src="${esc(cv.u)}" alt="" style="object-position:50% ${+cv.y>=0?cv.y:30}%">`:""}
-      ${S.canAdmin?`<button id="g-edit" class="cped" title="${W} 수정">✎ 수정</button>`:""}
-      <div class="in"><div class="k"><span>${W}</span>${c.system?`<span class="o">${esc(sysLabel(c.system))}</span>`:""}<span class="o">${c.done?"완주":"진행 중"}</span>${c.fix?`<a class="fx" href="${fixHref(c.fix)}">${esc(c.fix)}</a>`:""}</div>
-      <h1>${esc(c.name)}</h1><div class="sub">${[c.orig,days.length?`${dt(days[0]).slice(0,7)} – ${c.done?dt(days.at(-1)).slice(0,7):"지금"}`:""].filter(Boolean).map(esc).join(" · ")}</div>
-      <div class="stat"><div><b>${main.length}</b><span>편</span></div><div><b>${days.length}</b><span>세션</span></div><div><b>${players}</b><span>플레이어</span></div>${posts?`<div><b>${posts}</b><span>게시물</span></div>`:""}</div>
-      <div class="prog"><i style="width:${es.length?Math.round(fin/es.length*100):0}%"></i></div></div></section>
+  // 세션 페이지와 같은 머리: 위 작은 줄(캠페인 · 룰 · 진행 중) + 표지 위 큰 제목 + 오른쪽 위 동그란 버튼(리플레이북 합본 · 수정)
+  const acts=(es.length||S.canAdmin)?`<div class="scacts">${es.length?`<button type="button" title="리플레이북 합본" aria-label="리플레이북 합본" onclick="location.hash='mb-g-${esc(c.id)}'"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.3 5.2 7.9 4.6 4 4.8v13.4c3.9-.2 6.3.4 8 1.7 1.7-1.3 4.1-1.9 8-1.7V4.8c-3.9-.2-6.3.4-8 1.7z"/><path d="M12 6.5v13.4"/></svg></button>`:""}${S.canAdmin?`<button id="g-edit" type="button" title="${W} 수정" aria-label="${W} 수정"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.5l4 4L8.5 19.5 4 20l.5-4.5z"/><path d="M13.5 6.5l4 4"/></svg></button>`:""}</div>`:"";
+  const line=`<div class="campline cpline">📚 ${W}${c.fix?` · <a href="${fixHref(c.fix)}">${esc(c.fix)}</a>`:""} · ${c.done?"완주":"진행 중"}</div>`;
+  const facts=[days.length?`${dt(days[0]).slice(0,7)} – ${c.done?dt(days.at(-1)).slice(0,7):"지금"}`:"",`${main.length}편`,days.length?`세션 ${days.length}번`:"",players?`플레이어 ${players}명`:"",posts?`게시물 ${posts}개`:""].filter(Boolean).map(esc).join(" · ");
+  const t=`<h2${[...c.name].length>16?' class="lt"':""}>${esc(c.name)}${c.orig?`<span class="orig">${esc(c.orig)}</span>`:""}</h2>`,m=`${c.system?`<span class="sys" data-th="${themeOf({system:c.system})||"pa"}">${esc(sysFull(c.system))}</span>`:""}<span class="cpfacts">${facts}</span>`;
+  return `${line}${cv?`<div class="schero"><img src="${esc(cv.u)}" alt="" style="object-position:50% ${+cv.y>=0?cv.y:30}%">${acts}<div class="schero-t">${t}<span class="scmeta">${m}</span></div></div>`:`<div class="sc-top">${t}<span class="scmeta">${m}</span>${acts}</div>`}
     ${c.intro?`<div class="sc-sec cpsec"><h4 data-en="STORY">소개</h4><div class="sc-text">${emoize(esc(c.intro)).replace(/\n/g,"<br>")}</div></div>`:""}
-    <div class="sc-sec cpsec"><h4 data-en="CHAPTERS">편 목록 <span class="tip" style="letter-spacing:0">· 오래된 편부터</span>${es.length?`<a class="cpbook" href="#mb-g-${esc(c.id)}">📖 리플레이북 합본</a>`:""}</h4>${chap||`<div class="sc-text empty">아직 편이 없어요.</div>`}</div>
+    <div class="sc-sec cpsec"><h4 data-en="CHAPTERS">편 목록 <span class="tip" style="letter-spacing:0">· 오래된 편부터</span></h4>${chap||`<div class="sc-text empty">아직 편이 없어요.</div>`}</div>
     ${(()=>{const h=campCastHTML(c,es);return h?`<div class="sc-sec cpsec"><h4 data-en="CAST">플레이어 · 캐릭터</h4><div class="cast3">${h}</div></div>`:"";})()}
     ${S.db?campRevHTML(c,es,open):""}
     ${S.db&&posts?galHTML(srcs,{newest:1,title:"모든 편의 게시물",en:"GALLERY"}):""}
@@ -136,6 +136,8 @@ function campPageHTML(){
   if(c&&isCamp(c))return campPgHTML(c);
   if(!c)return S.loaded?`<div class="sc-page"><div class="notice">캠페인·캠프를 찾을 수 없어요.</div><button class="ghost ownonly" onclick="location.hash=''">← 목록</button></div>`:`<div class="sc-page">${loaderHTML("page")}</div>`;
   const cm=isCamp(c),W=campWord(c),es=campEps(c),open=campOpen(c),ed=S.campEdit&&S.canAdmin;
+  // 캠페인도 캠프처럼 들어올 때부터 잠가요: 캠페인 비밀번호를 넣으면 페이지와 모든 편 로그가 열려요
+  if(!open)return campLockHTML(c);
   const rows=cm?[]:campRuns(c);
   // 페어·고정탁에 묶인 캠페인이면 누구에게나 그 페이지로 돌아가는 버튼 (목록으로는 주인만)
   const cpFix=c.fix||es.map(e=>fixOfScen(e)).find(Boolean)||"";
@@ -220,11 +222,19 @@ function campSc(c){const sp=[],by=new Map();
 function campScById(id){const c=campById(id);return c&&isCamp(c)?campSc(c):null;}
 function campSelfK(id){const c=campById(id);if(!c||!isCamp(c))return "";for(const e of campEps(c)){const p=meSp(e.id);if(p)return "n_"+pcSplit(p.name||"").name;}return "";}
 // 캠프는 들어올 때부터 잠겨 있어요: 이름을 고르고 캠프 비밀번호 → 모든 탁 로그가 열려요
-function campLockHTML(c){
+// 잠금 화면에서 고르는 사람: 모든 편의 플레이어를 이름으로 한 번씩 (캐릭터는 이름 아래 작게)
+function campPeople(c){const M=new Map();campEps(c).forEach(e=>{const gk=gmKey(e);(e.sp||[]).forEach(p=>{if(/&/.test(p.name||"")||isAnon(p)&&!p.ch&&p.k!==gk)return;const n=pcSplit(p.name||"").name.trim();if(!n)return;
+  const o=M.get(n)||{n,c:p.c,gm:false,chs:[]};if(p.k===gk)o.gm=true;if(p.ch&&!o.chs.includes(p.ch))o.chs.push(p.ch);M.set(n,o);});});
+  return [...M.values()].sort((a,b)=>b.gm-a.gm);}
+function campSetMe(c,who){campEps(c).forEach(e=>{if(who==="ext"){setMe(e.id,"ext");return;}const p=(e.sp||[]).find(x=>pcSplit(x.name||"").name.trim()===who);if(p)setMe(e.id,p.k);});}
+function campLockHTML(c){const ppl=campPeople(c),sel=S.gPick&&S.gPick.id===c.id?S.gPick.who:"";
+  const chips=ppl.length?`<div class="q">누구로 들어갈까요?</div><div class="lklist">${ppl.map(o=>`<button type="button" class="lkc${o.n===sel?" mine":""}" data-gpk="${esc(o.n)}" style="--c:${fixC(o.c)}">${o.gm?gmTag:"<i></i>"}<span class="nm">${esc(o.n)}</span><span class="pl">${esc(o.chs.join(" · "))}</span></button>`).join("")}</div>
+    <button type="button" class="lkout${sel==="ext"?" on":""}" data-gpk="ext">외부인으로 보기</button>`:"";
+  const form=`<div class="lkpw">${sel?`<div class="who">${sel==="ext"?`외부인은 로그를 <span class="me">읽기만</span> 할 수 있어요`:`<span class="me">${esc(sel)}</span>(으)로 들어가요`}</div>`:""}<form id="g-unlock"><input type="text" id="g-pw" placeholder="${campWord(c)} 비밀번호" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="pri">열기</button></form>
+      <div class="tip" id="g-msg" style="margin-top:8px">${isCamp(c)?"같이 간 사람에게 받은 캠프 비밀번호를 넣어 주세요":"캠페인 비밀번호를 넣으면 모든 편이 열려요"}</div></div>`;
   return `<div class="sc-page lockpage"><div class="lkwrap"><div class="lkbox">
-    <div class="lockicon">🔒</div><h2>${esc(c.name)}</h2><div class="tip">잠긴 캠프예요${campWhen(c)?` · ${esc(campWhen(c))}`:""}</div>
-    <div class="lkpw"><form id="g-unlock"><input type="text" id="g-pw" placeholder="캠프 비밀번호" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="pri">열기</button></form>
-      <div class="tip" id="g-msg" style="margin-top:8px">같이 간 사람에게 받은 캠프 비밀번호를 넣어 주세요</div></div>
+    <div class="lockicon">🔒</div><h2>${esc(c.name)}</h2><div class="tip">잠긴 ${campWord(c)}예요${isCamp(c)&&campWhen(c)?` · ${esc(campWhen(c))}`:!isCamp(c)?` · ${campCount(c)}`:""}</div>
+    ${chips}${!ppl.length||sel?form:`<div class="guest">같이 플레이한 친구에게 받은 비밀번호가 필요해요</div>`}
     <div class="homefoot"><button class="ghost ownonly" onclick="location.hash=''">← 목록</button><span style="flex:1"></span><span class="authbox"></span></div>
   </div></div></div>`;}
 function campPgHTML(c){
@@ -267,7 +277,8 @@ function campPgHTML(c){
 function campLink(c){return shareUrl(c.id);}
 function bindCamp(){
   const c=campById(S.gid);renderAuth&&renderAuth();if(!c)return;
-  if(isCamp(c)&&!campOpen(c)){const inp=$("#g-pw");if(inp)setTimeout(()=>inp.focus(),0);}
+  if(!campOpen(c)){const inp=$("#g-pw");if(inp)setTimeout(()=>inp.focus(),0);}
+  document.querySelectorAll(".lkwrap [data-gpk]").forEach(b=>b.onclick=()=>{S.gPick={id:c.id,who:b.dataset.gpk};render();});
   if(!S.campEdit&&campOpen(c))bindRevs(campSc(c));
   document.querySelectorAll("[data-eprv]").forEach(b=>b.onclick=()=>{const [sid,rid]=b.dataset.eprv.split("|");const e=scenById(sid);const r=(S.revs[sid]||[]).find(x=>x.id===rid);if(e&&r)revPopup(e,r);});
   if(!isCamp(c)&&!S.campEdit&&S.db&&document.querySelector('.campage .galsec'))bindGal(campEps(c).map(e=>({id:e.id,kind:"sc",label:e.gaiden?"외전":epLabel(c,e)||e.name,list:galRaw(e),read:isOpen(e.id),up:false})));
@@ -290,7 +301,7 @@ function bindCamp(){
   const ag=$("#g-addgo");if(ag)ag.onclick=async()=>{const id=$("#g-addsel").value;if(!id){toast("넣을 세션을 골라 주세요");return;}
     ag.disabled=true;try{await setEpCamp(id,c.id,"",!!$("#g-addgai")?.checked);toast(isCamp(c)?"캠프에 넣었어요":"캠페인에 넣었어요");}catch(err){ag.disabled=false;writeFail(err);}};
   const uf=$("#g-unlock");if(uf)uf.onsubmit=async ev=>{ev.preventDefault();const pw=$("#g-pw").value.trim();if(!pw)return;const m=$("#g-msg");m.textContent="확인하는 중…";
-    try{await unlockScen(c.id,pw);const who=fixWord(f)==="페어"&&fixOther(f)||S.fxPick;if(who)fixSetMe(f,who);S.fxPick=null;
+    try{await unlockScen(c.id,pw);if(S.gPick&&S.gPick.id===c.id){campSetMe(c,S.gPick.who);S.gPick=null;}const f=fixOfScen(campEps(c)[0])||c.fix||"";const who=f&&(fixWord(f)==="페어"&&fixOther(f)||S.fxPick);if(who)fixSetMe(f,who);S.fxPick=null;
       m.textContent="열렸어요!";refreshCanWrite();render();}catch(err){m.textContent=err&&err.code==="permission-denied"?"비밀번호가 틀렸어요.":"열지 못했어요: "+(err.code||err.message);}};
 }
 // 세션을 캠페인에 넣기·빼기·순서 (주인)
