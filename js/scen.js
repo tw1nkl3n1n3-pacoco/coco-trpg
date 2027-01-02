@@ -226,7 +226,7 @@ function bindScen(){
       const i=+btn.dataset.av,L=prevAvs(sc,d);if(!L.length){upload(i);return;}
       const r=await avPick(L,d.sp[i]);if(r==="up")upload(i);else if(r){pull();d.sp[i].img=r;delete d.sp[i].noimg;render();toast("저장을 눌러야 적용돼요");}});
 
-    if(fi)fi.onchange=async ev=>{const f=ev.target.files[0];if(!f||at<0)return;try{pull();d.sp[at].img=await shrinkImage(f,160,"image/jpeg");delete d.sp[at].noimg;render();toast("저장을 눌러야 적용돼요");}catch(e){toast("이미지를 읽지 못했어요");}};}
+    if(fi)fi.onchange=async ev=>{const f=ev.target.files[0];if(!f||at<0)return;try{const cr=await cropImage(f);if(!cr)return;pull();d.sp[at].img=cr;delete d.sp[at].noimg;render();toast("저장을 눌러야 적용돼요");}catch(e){toast("이미지를 읽지 못했어요");}};}
   document.querySelectorAll("[data-emv]").forEach(btn=>btn.onclick=()=>{pull();const i=+btn.dataset.emv,j=i+(+btn.dataset.d);if(j<0||j>=d.sp.length)return;[d.sp[i],d.sp[j]]=[d.sp[j],d.sp[i]];render();});
   document.querySelectorAll("[data-edel]").forEach(btn=>btn.onclick=()=>{pull();const p=d.sp[+btn.dataset.edel];if(!p)return;d.sp=d.sp.filter(x=>x!==p);if(d.gm===p.k)delete d.gm;render();});
   const ez=$("#ezero");if(ez)ez.onclick=()=>{pull();const c=SCC[sc.id]||{};d.sp=d.sp.filter(p=>p.k===d.gm||c[p.k]>0);render();};

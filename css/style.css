@@ -1977,3 +1977,11 @@ html.nf-light body.nfskin .sc-sec>h4 .mepk{background:#23943f;color:#fff}
 
 /* 로그: 「 」 대사는 리플레이북처럼 바탕체 */
 .tx .lq{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:1.03em}
+
+/* 인장 자르기 창 */
+.cropm .box{max-width:340px}
+.cropv{position:relative;overflow:hidden;margin:4px auto 12px;border-radius:10px;background:#222;cursor:grab;touch-action:none;user-select:none}
+.cropv:active{cursor:grabbing}
+.cropv img{position:absolute;max-width:none;pointer-events:none}
+.cropv .cropo{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.45);outline:2px solid rgba(255,255,255,.85);outline-offset:-2px;pointer-events:none}
+.cropz{width:100%;margin:0 0 14px}

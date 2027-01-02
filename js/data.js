@@ -8,6 +8,33 @@ async function upOg(id,file,max=1600,q=.88){const img=await new Promise((ok,no)=
   await grantFor(id);const ref=S.storage.ref(`gal/${id}/${uid}/og_${Date.now().toString(36)}.jpg`);await ref.put(blob,{contentType:"image/jpeg",cacheControl:"public,max-age=31536000"});return await ref.getDownloadURL();}
 // 저장소에 올린 대표 그림을 지워요 (바꾸거나 저장 안 하고 다시 올렸을 때 남는 파일 정리) · 우리 저장소 주소만
 function delOg(u,keep){if(!u||u===keep||!/firebasestorage\.googleapis\.com\/.+\/o\/gal%2F/.test(u)||!S.storage)return;try{S.storage.refFromURL(u).delete().catch(()=>{});}catch(e){}}
+// 인장 자르기: 정사각형 틀 안에서 그림을 끌어서 옮기고 크기를 바꿔 얼굴이 보이게 · 취소하면 null
+function cropImage(file,out=160,q=.88){
+  return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);
+    img.onerror=()=>{URL.revokeObjectURL(u);res(null);toast("이미지를 읽지 못했어요");};
+    img.onload=()=>{const V=280,base=Math.max(V/img.width,V/img.height);let z=1,x=0,y=0;/* x,y: 그림 가운데가 틀 가운데에서 얼마나 벗어났는지(px) */
+      // 세로로 긴 그림(전신)은 처음에 위쪽(얼굴 쪽)을 보여 줘요
+      if(img.height>img.width*1.15)y=(img.height*base-V)/2;
+      const m=document.createElement("div");m.className="modal uimodal cropm";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
+      m.innerHTML=`<div class="box"><h2>인장 자르기</h2><div class="uimsg">끌어서 옮기고, 아래 막대나 마우스 휠로 크기를 바꿔요</div>
+        <div class="cropv" style="width:${V}px;height:${V}px"><img src="${u}" alt="" draggable="false"><i class="cropo"></i></div>
+        <input type="range" class="cropz" min="1" max="5" step="0.01" value="1" aria-label="크기">
+        <div class="btns"><button class="ghost" data-u="0">취소</button><button class="pri" data-u="1">적용</button></div></div>`;
+      document.body.appendChild(m);const v=m.querySelector(".cropv"),im=v.querySelector("img"),zr=m.querySelector(".cropz");
+      const clamp=()=>{const s=base*z,hw=Math.max(0,(img.width*s-V)/2),hh=Math.max(0,(img.height*s-V)/2);x=Math.max(-hw,Math.min(hw,x));y=Math.max(-hh,Math.min(hh,y));};
+      const draw=()=>{clamp();const s=base*z;im.style.width=img.width*s+"px";im.style.height=img.height*s+"px";im.style.left=(V-img.width*s)/2+x+"px";im.style.top=(V-img.height*s)/2+y+"px";};
+      draw();let drag=null;
+      v.onpointerdown=e=>{drag={px:e.clientX,py:e.clientY,x,y};v.setPointerCapture(e.pointerId);};
+      v.onpointermove=e=>{if(!drag)return;x=drag.x+(e.clientX-drag.px);y=drag.y+(e.clientY-drag.py);draw();};
+      v.onpointerup=v.onpointercancel=()=>{drag=null;};
+      const zoom=nz=>{const k=nz/z;x*=k;y*=k;z=nz;zr.value=z;draw();};
+      zr.oninput=()=>zoom(+zr.value);v.onwheel=e=>{e.preventDefault();zoom(Math.max(1,Math.min(5,z*(e.deltaY<0?1.1:1/1.1))));};
+      const close=r=>{document.removeEventListener("keydown",key,true);m.remove();URL.revokeObjectURL(u);res(r);};
+      const key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close(null);}};document.addEventListener("keydown",key,true);
+      m.querySelector('[data-u="0"]').onclick=()=>close(null);m.onclick=e=>{if(e.target===m)close(null);};
+      m.querySelector('[data-u="1"]').onclick=()=>{const c=document.createElement("canvas");c.width=c.height=out;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,out,out);
+        const s=base*z,k=out/V;g.drawImage(img,((V-img.width*s)/2+x)*k,((V-img.height*s)/2+y)*k,img.width*s*k,img.height*s*k);close(c.toDataURL("image/jpeg",q));};
+    };img.src=u;});}
 function shrinkImage(file,size,type="image/jpeg",w=size,h=size,q=.85){
   return new Promise((ok,no)=>{const img=new Image();const u=URL.createObjectURL(file);
     img.onload=()=>{const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");
