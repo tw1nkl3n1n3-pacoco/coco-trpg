@@ -76,7 +76,7 @@ function bookBlocks(sc,edit){
       if(bk===2&&!edit&&!show)return;if(bk===1&&!edit&&B.noOoc)return;const base={id:b.id,ci:e.ci,sid:e.sid,bk,day};
       if(sceneEndTx(b)&&!b.st&&bk!==1&&(b.s===NOTE||(bookSp(sc,b.s)||{}).k===gk)){out.push({...base,k:"scend"});return;}
       if(b.s===SEC){if(secLv(b)<=1)out.push({...base,k:"chap",label:"CHAPTER "+(++n),title:b.x||"단락"});else out.push({...base,k:"scene",text:b.x||"",lv:secLv(b)});return;}
-      if(b.s===NOTE&&b.img){out.push({...base,k:"img",u:b.img.u,w:b.img.w||4,h:b.img.h||3,big:Math.max(b.img.w||0,b.img.h||0)>=1000,fp:!!b.img.fp&&Math.max(b.img.w||0,b.img.h||0)>=1000,text:b.x||""});return;}
+      if(b.s===NOTE&&b.img){out.push({...base,k:"img",u:b.img.u,w:b.img.w||4,h:b.img.h||3,big:Math.max(b.img.w||0,b.img.h||0)>=1000,fp:!!b.img.fp&&Math.max(b.img.w||0,b.img.h||0)>=1000,fw:!b.img.fp&&!!b.img.fw&&Math.max(b.img.w||0,b.img.h||0)>=1000,text:b.x||""});return;}
       if(b.s===NOTE&&b.st){if(!b.x)return;out.push({...base,k:"stat",text:b.x});return;}
       if(b.s===NOTE){if(!b.x)return;out.push({...base,k:"nar",text:qfix(b.x)});out.push(...(edit?[]:noteFor(b.x)));return;}
       if(b.s===HAND){out.push({...base,k:"hand",title:b.ti||"핸드아웃",text:b.x||""});return;}
@@ -132,7 +132,7 @@ function blockHTML(x,edit,ed){
       const lg=!x.sec&&x.res&&x.res.length>18,rm=lg&&x.res.match(/^([\s\S]*?)\s*(?:→|＞|>)\s*([^→＞>]+)$/);
       const rr=x.sec?'<span class="r">Secret Dice</span>':!x.res?"":lg?`<span class="r">${rm?`<small>${esc(rm[1])}</small> → <b>${esc(rm[2])}</b>`:`<small>${esc(x.res)}</small>`}</span>`:`<span class="r">${esc(x.res)}</span>`;
       return `<div class="bdice${lg?" blong":""}${sel}${cut}"${dat}>${x.res||x.sec?'<b class="t">판정</b>':""}${bw}<span class="q">${esc(x.text||"")}</span>${rr}${tag}</div>`;}
-    case "img":return `<figure class="bimg${x.fp?" fp":""}${sel}${cut}"${dat}><img src="${esc(x.u)}" style="aspect-ratio:${x.w}/${x.h};width:min(100%,calc(var(--ph)*${x.fp?(x.text?.72:.78):.42}*${x.w}/${x.h}))">${x.text?`<figcaption>${esc(x.text)}</figcaption>`:""}${tag}</figure>`;
+    case "img":return `<figure class="bimg${x.fp?" fp":""}${x.fw?" fw":""}${sel}${cut}"${dat}><img src="${esc(x.u)}" style="aspect-ratio:${x.w}/${x.h};${x.fw?/* 끝까지 채우기: 종이 양옆 3mm만 남기고 가로 꽉 (너무 길면 쪽 높이에 맞춰 가운데) */`--iw:min(calc(var(--pw) - 6mm),calc(var(--ph)*.8*${x.w}/${x.h}));width:var(--iw);max-width:none;margin-left:calc((var(--pw)*.8 - var(--iw))/2)`:`width:min(100%,calc(var(--ph)*${x.fp?(x.text?.72:.78):.42}*${x.w}/${x.h}))`}">${x.text?`<figcaption>${esc(x.text)}</figcaption>`:""}${tag}</figure>`;
     case "stat":{const m=x.text.match(/^\[\s*(.+?)\s*\]\s*([\s\S]+)$/);return `<div class="bstat${sel}${cut}"${dat}>${m?`<b>${esc(m[1])}</b><span>${esc(m[2])}</span>`:`<span>${esc(x.text)}</span>`}${tag}</div>`;}
     case "scend":return `<div class="bscend${sel}${cut}"${dat}><span>${edit?"장면 종료":"◇"}</span>${tag}</div>`;
     case "note":return `<div class="bmemo"><b>${esc(x.n)}</b>${esc(x.d)}</div>`;
@@ -373,7 +373,7 @@ function bookSelPop(){
   const xs=B.flat.filter(x=>B.sel.has(x.id)),speech=xs.every(x=>x.k==="line"),cur=xs.every(x=>x.bk===xs[0].bk)?xs[0].bk:-1;
   const pop=document.createElement("div");pop.className="bselpop";
   const one=xs.length===1?xs[0]:null,canEd=one&&["line","nar","hand"].includes(one.k)&&R.id==="bkpages";
-  pop.innerHTML=`${xs.length>1?`<em>${xs.length}줄</em>`:""}${canEd?`<button data-bedit="1">✎ 고치기</button>`:""}${one&&one.k==="img"&&one.big&&R.id==="bkpages"?`<button data-bfp="1" class="${one.fp?"on":""}">${one.fp?"한 쪽 채우기 풀기":"▣ 한 쪽 채우기"}</button>`:""}<button data-bk="0" class="${cur===0?"on":""}">본문</button>${speech||xs.some(x=>x.k==="line")?`<button data-bk="1" class="${cur===1?"on":""}"><kbd>C</kbd> 잡담</button>`:""}<button data-bk="2" class="${cur===2?"on":""}"><kbd>X</kbd> 빼기</button>${R.id==="bkpages"&&bookGmDir(xs)?`<button data-bgn="1"><kbd>G</kbd> ${bookGmDir(xs)==="note"?"상황 묘사로":"GM 대사로"}</button>`:""}${one&&R.id==="bkpages"&&bookPrevOf(one)?`<button data-bmg="1"><kbd>M</kbd> 위 대사와 합치기</button>`:""}${one&&R.id==="bkpages"&&bookSwapNb(one,-1)?`<button data-bsw="-1" title="Alt+↑">↑ 올리기</button>`:""}${one&&R.id==="bkpages"&&bookSwapNb(one,1)?`<button data-bsw="1" title="Alt+↓">↓ 내리기</button>`:""}`;
+  pop.innerHTML=`${xs.length>1?`<em>${xs.length}줄</em>`:""}${canEd?`<button data-bedit="1">✎ 고치기</button>`:""}${one&&one.k==="img"&&one.big&&R.id==="bkpages"?`<button data-bfp="1" class="${one.fp?"on":""}">${one.fp?"한 쪽 채우기 풀기":"▣ 한 쪽 채우기"}</button><button data-bfw="1" class="${one.fw?"on":""}">${one.fw?"끝까지 채우기 풀기":"↔ 끝까지 채우기"}</button>`:""}<button data-bk="0" class="${cur===0?"on":""}">본문</button>${speech||xs.some(x=>x.k==="line")?`<button data-bk="1" class="${cur===1?"on":""}"><kbd>C</kbd> 잡담</button>`:""}<button data-bk="2" class="${cur===2?"on":""}"><kbd>X</kbd> 빼기</button>${R.id==="bkpages"&&bookGmDir(xs)?`<button data-bgn="1"><kbd>G</kbd> ${bookGmDir(xs)==="note"?"상황 묘사로":"GM 대사로"}</button>`:""}${one&&R.id==="bkpages"&&bookPrevOf(one)?`<button data-bmg="1"><kbd>M</kbd> 위 대사와 합치기</button>`:""}${one&&R.id==="bkpages"&&bookSwapNb(one,-1)?`<button data-bsw="-1" title="Alt+↑">↑ 올리기</button>`:""}${one&&R.id==="bkpages"&&bookSwapNb(one,1)?`<button data-bsw="1" title="Alt+↓">↓ 내리기</button>`:""}`;
   // 고른 줄 안에 넣으면 빼기 줄의 흐림이 같이 먹어서, 시트 위에 따로 띄워요
   const first=els[els.length-1],sh=R,rr=first.getBoundingClientRect(),rs=sh.getBoundingClientRect();pop.style.top=(rr.bottom-rs.top+4)+"px";if(R.id==="bkpages")pop.style.left=Math.max(0,rr.left-rs.left)+"px";sh.appendChild(pop);
   pop.onmousedown=e=>{const st=e.target.closest("[data-bst]");if(st){e.preventDefault();e.stopPropagation();bookSetStart(xs[0]);return;}
@@ -382,11 +382,14 @@ function bookSelPop(){
     if(e.target.closest("[data-bmg]")){e.preventDefault();e.stopPropagation();bookMergeUp(xs[0]);return;}
     if(e.target.closest("[data-ben]")){e.preventDefault();e.stopPropagation();bookSetEnd(xs[0]);return;}
     if(e.target.closest("[data-bfp]")){e.preventDefault();e.stopPropagation();bookFullPage(xs[0]);return;}
+    if(e.target.closest("[data-bfw]")){e.preventDefault();e.stopPropagation();bookFullPage(xs[0],"fw");return;}
     if(e.target.closest("[data-bedit]")){e.preventDefault();e.stopPropagation();bookEditAt(xs[0].id);return;}
     const b=e.target.closest("[data-bk]");if(!b)return;e.preventDefault();e.stopPropagation();bookSetBk(+b.dataset.bk);};
 }
-function bookFullPage(x){const B=S.book,P=B.parts.find(p=>p.sid===x.sid);if(!P)return;const b=P.chunks[x.ci]&&P.chunks[x.ci].find(y=>y.id===x.id);if(!b||!b.img)return;
-  const on=!b.img.fp,img={...b.img};if(on)img.fp=1;else delete img.fp;B.sel=new Set();bookSet([{sid:x.sid,ci:x.ci,id:x.id,f:{img}}]);toast(on?"이 이미지는 다음 쪽을 통째로 써요":"한 쪽 채우기를 풀었어요");}
+// k: fp 한 쪽 채우기 · fw 끝까지(가로 꽉) 채우기 · 둘 중 하나만
+function bookFullPage(x,k="fp"){const B=S.book,P=B.parts.find(p=>p.sid===x.sid);if(!P)return;const b=P.chunks[x.ci]&&P.chunks[x.ci].find(y=>y.id===x.id);if(!b||!b.img)return;
+  const on=!b.img[k],img={...b.img};delete img.fp;delete img.fw;if(on)img[k]=1;B.sel=new Set();bookSet([{sid:x.sid,ci:x.ci,id:x.id,f:{img}}]);
+  toast(on?(k==="fp"?"이 이미지는 다음 쪽을 통째로 써요":"이 이미지는 종이 가로를 꽉 채워요"):(k==="fp"?"한 쪽 채우기를 풀었어요":"끝까지 채우기를 풀었어요"));}
 function bookSetStart(x){
   const B=S.book,P=B.parts.find(p=>p.sid===x.sid);if(!P)return;
   const ch=bookItems(P).filter(e=>e.b.bstart&&e.b.id!==x.id).map(e=>({sid:e.sid,ci:e.ci,id:e.b.id,f:{bstart:undefined}}));
@@ -661,7 +664,7 @@ function bookGmToggle(xs){const d=bookGmDir(xs);if(!d)return;const gk=gmKey(scen
 // ---------- 쪽 나누기 저장 (이 브라우저 IndexedDB) ----------
 // 큰 책은 처음 쪽 나누기가 수십 초 걸려서, 나눈 결과(쪽 HTML)를 저장해 두고 다음에 열 때 다시 써요
 // 판형·보기 설정·테마·사이트 버전이 같을 때만 쓰고, 로그가 바뀌었으면 바뀐 쪽만 다시 나눠요
-function bookSig(x){return x.k+"\u0001"+(x.id||"")+"\u0001"+(x.text||x.title||"")+"\u0001"+(x.bk||0)+"\u0001"+(x.who||"")+(x.wsub||"")+(x.res||"")+(x.char||"")+(x.sub||"")+(x.player||"")+(x.c||"")+(x.n||"")+(x.d||"")+(x.lv||"")+(x.u||"")+(x.fp?"\u0002fp":"");}
+function bookSig(x){return x.k+"\u0001"+(x.id||"")+"\u0001"+(x.text||x.title||"")+"\u0001"+(x.bk||0)+"\u0001"+(x.who||"")+(x.wsub||"")+(x.res||"")+(x.char||"")+(x.sub||"")+(x.player||"")+(x.c||"")+(x.n||"")+(x.d||"")+(x.lv||"")+(x.u||"")+(x.fp?"\u0002fp":"")+(x.fw?"\u0002fw":"");}
 const BOOK_APPV=(()=>{try{const m=(document.querySelector('script[src*="js/book.js"]')||{}).src.match(/v=(\d+)/);return m?m[1]:"0";}catch(e){return "0";}})();
 function bookCacheKey(sc,base){return [sc.id,base,themeOf(sc)||"plain",BOOK_APPV].join("|");}
 function bookIDB(){if(bookIDB.p)return bookIDB.p;bookIDB.p=new Promise((ok,no)=>{try{const r=indexedDB.open("cocolog-book",1);r.onupgradeneeded=()=>r.result.createObjectStore("pc");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}catch(e){no(e);}});return bookIDB.p;}
