@@ -187,9 +187,18 @@ function campCastHTML(c,es){const M=new Map(),labs=es.map(e=>e.gaiden?"외전":e
   const role=gmAb({system:c.system});
   // 편 표시: 모두가 모든 편에 나왔으면 안 붙여요 (같은 인선으로 이어가는 캠페인) · 빠진 편이 있는 사람만 나온 편을 붙여요
   const played=new Set();L.forEach(o=>o.ix.forEach(i=>played.add(i)));const full=o=>[...played].every(i=>o.ix.has(i));
-  return L.map(o=>`<div class="cc3${o.pcOnly?"":" gmo"}" style="--c:${cssC(o.c)}"><span class="av">${o.img?`<img src="${esc(safeU(o.img))}" alt="">`:`<i>${esc([...(o.pcOnly?o.big:role)][0]||"?")}</i>`}</span>
+  const epc=o=>es.length>1&&!full(o)?es.map((_,i)=>o.ix.has(i)?`<i>${esc(labs[i])}</i>`:"").join(""):"";
+  const avh=(o,r)=>`<span class="av">${o.img?`<img src="${esc(safeU(o.img))}" alt="">`:`<i>${esc([...(o.pcOnly?o.big:r)][0]||"?")}</i>`}</span>`;
+  const one=o=>`<div class="cc3${o.pcOnly?"":" gmo"}" style="--c:${cssC(o.c)}">${avh(o,role)}
     <div class="tx">${o.pcOnly?`<b>${esc(o.big)}</b>${o.small?`<em>${esc(o.small)}</em>`:""}`:`<b>${esc(role)}</b>`}<small>${o.gm&&o.pcOnly?`<span class="kp">${esc(role)}</span>`:""}${o.plOnly?"플레이어":esc([...o.pl].join(" · "))}</small></div>
-    <div class="eps">${es.length>1&&!full(o)?es.map((_,i)=>o.ix.has(i)?`<i>${esc(labs[i])}</i>`:"").join(""):""}</div></div>`).join("");}
+    <div class="eps">${epc(o)}</div></div>`;
+  // 한 플레이어가 캐릭터를 여럿 굴렸으면 그 플레이어 카드 하나로 묶어요
+  const ownerOf=o=>o.pcOnly&&!o.plOnly&&o.pl.size===1?[...o.pl][0]:"";
+  const cnt=new Map();L.forEach(o=>{const w=ownerOf(o);if(w)cnt.set(w,(cnt.get(w)||0)+1);});
+  const done=new Set();
+  return L.map(o=>{const w=ownerOf(o);if(!w||cnt.get(w)<2)return one(o);if(done.has(w))return "";done.add(w);
+    const cs=L.filter(x=>ownerOf(x)===w);
+    return `<div class="cc3g" style="--c:${cssC(cs[0].c)}"><div class="gph"><b>${esc(w)}</b><small>캐릭터 ${cs.length}명</small></div>${cs.map(x=>`<div class="gpr" style="--c:${cssC(x.c)}">${avh(x,role)}<div class="tx"><b>${esc(x.big)}</b>${x.small?`<em>${esc(x.small)}</em>`:""}</div><div class="eps">${epc(x)}</div></div>`).join("")}</div>`;}).join("");}
 // 캠페인 후기: 캠페인 자체 후기 + 편(세션) 후기를 끌어와 같이 보기
 function campRevHTML(c,es,open){if(!open)return "";const sc=campSc(c);
   const own=revSectionHTML(sc);const E=[];es.forEach(e=>{watchRevs(e.id);(S.revs[e.id]||[]).forEach(r=>E.push({e,r}));});
