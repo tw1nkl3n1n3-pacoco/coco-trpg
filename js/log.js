@@ -323,7 +323,10 @@ const rulePH=()=>RULE_PH[themeOf(curScen())]||RULE_PH[""];
 const HSEC=/^(\s*[【\[]?(정보|비밀|사명|쇼크|트리거|효과)[】\]]?\s*[:：]?\s*)/;
 // 핸드아웃 모양은 적은 걸 보고 정해요: 제목이 '[검은 방] 뒷면' · '[검은 방] 비밀'처럼 대괄호 + 뒷면·비밀이면 뒷면(색 반전) · 내용에 [트리거]가 있으면 광기
 const hkAuto=b=>{const sb=hSub(b);if(sb&&/뒷면|비밀/.test(sb.tag))return "back";return "";};
-function hlabHTML(b){return b.ti?`<b class="hti">${esc(b.ti)}</b>`:"핸드아웃";}
+// '[검은 방] 비밀' → 왼쪽엔 '검은 방', 머리 오른쪽 끝에 '비밀'
+function hlabHTML(b){const t=String(b.ti||"").trim();if(!t)return "핸드아웃";
+  let m=t.match(/^\[([^\]]+)\]\s*(.+)$/);if(!m&&hBackRe.test(t)&&t.replace(hBackRe,"").trim())m=[t,t.replace(hBackRe,"").trim(),"뒷면"];
+  return m?`<b class="hti">${esc(m[1].trim())}</b><span class="htag">${esc(m[2].trim())}</span>`:`<b class="hti">${esc(t)}</b>`;}
 function handBody(x){return `<span>${String(x||"").split("\n").map(l=>`<span class="ln">${handLine(l)}</span>`).join("<br>")}</span>`;}
 // 핸드아웃 줄이 '광기: 니가 미친다' · '트리거: …'처럼 짧은 이름 + 쌍점이면 이름은 네모, 뒤 내용은 고딕체로
 const HKV=/^(\s*)([^:：\n\[\]【】]{1,10}?)\s*[:：]\s*(.*)$/;

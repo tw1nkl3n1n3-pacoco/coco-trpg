@@ -2032,3 +2032,6 @@ html.nf-light body[data-theme=nf] .hbox .hbk{border-color:#999!important}
 /* 핸드아웃 '광기: …' · '트리거: …' 줄: 이름은 네모, 뒤 내용은 고딕체 */
 .row.hand .tx .hkey{display:inline-block;font:700 12px/1.55 "Noto Sans KR",sans-serif;letter-spacing:.04em;padding:0 8px;border:1.5px solid currentColor;border-radius:3px;margin-right:8px;vertical-align:1px}
 .row.hand .tx .hval{font-family:"Noto Sans KR",system-ui,sans-serif!important;font-size:.94em}
+/* 핸드아웃 머리: '[검은 방] 비밀'의 '비밀'은 오른쪽 끝에 */
+.row.hand:not(.editing) .hlab:has(.htag){display:flex;align-items:center;gap:8px}
+.row.hand .hlab .htag{margin-left:auto;font-weight:700;letter-spacing:.04em}
