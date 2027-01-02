@@ -211,9 +211,10 @@ document.addEventListener("input",ev=>{
 });
 
 // ---------- 로그 댓글 ----------
-// comments/{cid}: {scid, sid, bid(대사 id), k(누구), name, uid, text, created, updated}
+// comments/{cid}: {scid, sid, bid(대사 id), k(누구), name, uid, text, created, updated, q(드래그해서 고른 구절 · 리플북에서 굵게)}
+// 리플북에서는 모든 댓글이 그 줄 옆 책날개 여백에 실려요
 // 한 대사에 달린 댓글은 한 줄기(첫 댓글 + 답글)로 보여요. 컴퓨터(넓은 화면)는 로그 오른쪽에 늘 보이고, 좁은 화면은 💬 숫자 → 아래 시트.
-S.cms=[];S.cmSid=null;S.cmOpen=null;S.cmEdit=null;S.cmDraft={};
+S.cms=[];S.cmSid=null;S.cmOpen=null;S.cmEdit=null;S.cmDraft={};S.cmQuote=null;
 function cmScid(){return (S.meta&&S.meta.scid)||curScen()?.id||null;}
 function watchCms(){
   const sid=S.sid,scid=cmScid();
@@ -233,12 +234,12 @@ function cmMine(c){return S.canAdmin||(!!c.uid&&c.uid===myUid());}
 function cmOneHTML(c,full){const w=cmWho(c),gm=w.gm;
   return `<div class="cmh"><span class="av${gm?" gm":""}" style="--c:${fixC(w.p?.c||"#888")}">${w.p?avHTML(w.p,gm):`<span class="ini">${esc(w.name.slice(0,1))}</span>`}</span><span class="n">${esc(w.name)}</span><span class="tm">${cmTime(c.created)}${c.updated&&c.updated-c.created>60000?" · 수정됨":""}</span>
     ${full&&cmMine(c)&&S.cmEdit!==c.id?`<span class="cmx"><button data-cmed="${esc(c.id)}" title="고치기">✎</button><button data-cmdel="${esc(c.id)}" title="지우기">🗑</button></span>`:""}</div>
-    ${full&&S.cmEdit===c.id?`<textarea class="cmta" data-cmedta="${esc(c.id)}">${esc(c.text)}</textarea><div class="cmbtn"><button class="ghost" data-cmedx>취소</button><button class="pri" data-cmeds="${esc(c.id)}">저장</button></div>`:`<div class="cmt">${emoize(esc(c.text).replace(/\n/g,"<br>"))}</div>`}`;}
+    ${full&&S.cmEdit===c.id?`<textarea class="cmta" data-cmedta="${esc(c.id)}">${esc(c.text)}</textarea><div class="cmbtn"><button class="ghost" data-cmedx>취소</button><button class="pri" data-cmeds="${esc(c.id)}">저장</button></div>`:`${c.q?`<div class="cmq">${esc(c.q)}</div>`:""}<div class="cmt">${emoize(esc(c.text).replace(/\n/g,"<br>"))}</div>`}`;}
 function cmThreadHTML(bid,open){
   const list=cmOf(bid),scid=cmScid(),me=meSp(scid),talk=canTalk(scid)&&!!me;
   if(!open)return list.length?`${cmOneHTML(list[0],false)}${list.length>1?`<div class="cmmore">답글 ${list.length-1}개</div>`:""}`:"";
   return list.map((c,i)=>`<div class="cmone${i?" rp":""}">${cmOneHTML(c,true)}</div>`).join("")+
-    (talk?`<textarea class="cmta" id="cmnew" placeholder="${list.length?"답글 달기":"댓글 달기"}${me?` (나: ${esc(pcSplit(me.name).name)})`:""}">${esc(S.cmDraft[bid]||"")}</textarea><div class="cmbtn"><button class="ghost" data-cmclose>${list.length?"닫기":"취소"}</button><button class="pri" data-cmsend="${esc(bid)}">등록</button></div>`
+    (talk?`${S.cmQuote&&S.cmQuote.bid===bid?`<div class="cmqn"><span>${esc(S.cmQuote.q)}</span><button data-cmqx title="구절 빼기">✕</button></div>`:""}<textarea class="cmta" id="cmnew" placeholder="${list.length?"답글 달기":"댓글 달기"}${me?` (나: ${esc(pcSplit(me.name).name)})`:""}">${esc(S.cmDraft[bid]||"")}</textarea><div class="cmbtn"><button class="ghost" data-cmclose>${list.length?"닫기":"취소"}</button><button class="pri" data-cmsend="${esc(bid)}">등록</button></div>`
       :`<div class="cmro">${isOpen(scid)&&!isExt(scid)?`<button class="lnk" data-cmme>내가 누구인지 고르면</button> 댓글을 달 수 있어요`:"외부인은 읽기만 할 수 있어요"}</div><div class="cmbtn"><button class="ghost" data-cmclose>닫기</button></div>`);}
 // 넓은 화면: 로그 오른쪽 칸에 대사 높이에 맞춰 카드 놓기
 function cmLayout(){
@@ -296,14 +297,17 @@ function cmBind(root){
   root.querySelectorAll("[data-cmclose]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();cmClose();});
   root.querySelectorAll("[data-cmme]").forEach(b=>b.onclick=()=>{const sc=scenById(cmScid());sc&&mePicker(sc);});
   const ta=root.querySelector("#cmnew");if(ta)ta.oninput=()=>{S.cmDraft[S.cmOpen]=ta.value;};
+  root.querySelectorAll("[data-cmqx]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();S.cmQuote=null;b.parentElement.remove();});
   root.querySelectorAll("[data-cmsend]").forEach(b=>b.onclick=async()=>{const bid=b.dataset.cmsend,t=root.querySelector("#cmnew"),text=(t?.value||"").trim();if(!text)return;
     const scid=cmScid(),me=meSp(scid);
     if(!me){toast("먼저 내가 누구인지 골라 주세요");const sc=scenById(scid);sc&&mePicker(sc);return;}
-    b.disabled=true;
+    b.disabled=true;const qt=S.cmQuote&&S.cmQuote.bid===bid?S.cmQuote.q.slice(0,80):"";
+    // 보내기 전에 입력칸·구절을 비워요 (저장되자마자 다시 그려지면서 예전 글이 남아 있던 것)
+    delete S.cmDraft[bid];S.cmQuote=null;
     try{if(!S.authUser)await S.auth.signInAnonymously();
-      await S.db.collection("comments").add({scid,sid:S.sid,bid,k:me.k,name:pcSplit(me.name||"").name,uid:myUid(),text:text.slice(0,2000),created:Date.now(),updated:Date.now()});
-      delete S.cmDraft[bid];t.value="";t.blur();}
-    catch(e){b.disabled=false;toast("댓글을 달지 못했어요"+(e.code==="permission-denied"?" (권한이 없어요)":""));}});
+      await S.db.collection("comments").add({scid,sid:S.sid,bid,k:me.k,name:pcSplit(me.name||"").name,uid:myUid(),text:text.slice(0,2000),created:Date.now(),updated:Date.now(),...(qt?{q:qt}:{})});
+      const nt=root.querySelector("#cmnew")||t;nt.value="";nt.blur();cmRefreshForce&&cmRefreshForce();}
+    catch(e){S.cmDraft[bid]=text;if(qt)S.cmQuote={bid,q:qt};b.disabled=false;toast("댓글을 달지 못했어요"+(e.code==="permission-denied"?" (권한이 없어요)":""));}});
   root.querySelectorAll("[data-cmed]").forEach(b=>b.onclick=()=>{S.cmEdit=b.dataset.cmed;cmRefreshForce();});
   root.querySelectorAll("[data-cmedx]").forEach(b=>b.onclick=()=>{S.cmEdit=null;cmRefreshForce();});
   root.querySelectorAll("[data-cmeds]").forEach(b=>b.onclick=async()=>{const id=b.dataset.cmeds,t=root.querySelector(`[data-cmedta="${CSS.escape(id)}"]`),text=(t?.value||"").trim();if(!text)return;
@@ -487,3 +491,18 @@ function bindWed(root,scid){
 function pf2Fit(im){if(!im||!im.naturalWidth)return;const f=im.closest("figure.pf.two");if(!f)return;im.style.flex=`${(im.naturalWidth/im.naturalHeight).toFixed(4)} 1 0`;}
 document.addEventListener("load",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.classList.contains("pic"))pf2Fit(t);},true);
 new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;(n.matches&&n.matches("figure.pf.two img.pic")?[n]:[...n.querySelectorAll?n.querySelectorAll("figure.pf.two img.pic"):[]]).forEach(im=>{if(im.complete)pf2Fit(im);});}));}).observe(document.documentElement,{childList:true,subtree:true});
+
+// 로그에서 한 줄 안의 글자를 드래그하면 '💬 댓글' → 그 구절을 달고 댓글 (리플북에서는 그 구절이 굵게, 댓글은 책날개에)
+document.addEventListener("mouseup",()=>setTimeout(cmQuotePop,10));
+document.addEventListener("selectionchange",()=>{const g=getSelection();if(g&&g.isCollapsed)document.querySelectorAll(".cmqpop").forEach(p=>p.remove());});
+// 로그를 고칠 수 있는 사람은 원래 있던 글자 드래그 메뉴(떼어내기·고유명사)에 '댓글'이 같이 있어요 · 고칠 수 없는 사람만 이 작은 버튼
+function cmQuoteOk(){const scid=cmScid();return !!(scid&&isOpen(scid)&&!isExt(scid)&&S.db&&!S.local&&S.sid);}
+function cmQuotePop(){document.querySelectorAll(".cmqpop").forEach(p=>p.remove());const box=document.getElementById("log");if(!box||!S.sid||S.canWrite)return;
+  if(!cmQuoteOk())return;
+  const g=getSelection();if(!g||g.isCollapsed||!box.contains(g.anchorNode))return;
+  const row=n=>(n&&(n.nodeType===1?n:n.parentElement)||{closest:()=>null}).closest(".row[data-id]");const r=row(g.anchorNode);if(!r||r!==row(g.focusNode)||r.querySelector("textarea,[contenteditable=true]"))return;
+  const q=g.toString().replace(/\s+/g," ").trim();if(q.length<1||q.length>80)return;
+  const rc=g.getRangeAt(0).getBoundingClientRect();const pop=document.createElement("div");pop.className="cmqpop";pop.innerHTML=`<button>💬 댓글</button>`;
+  pop.style.cssText=`position:fixed;left:${Math.max(8,rc.left)}px;top:${rc.bottom+6}px;z-index:60`;document.body.appendChild(pop);
+  pop.onmousedown=e=>{e.preventDefault();e.stopPropagation();};
+  pop.onclick=e=>{e.stopPropagation();const bid=r.dataset.id;S.cmQuote={bid,q};pop.remove();g.removeAllRanges();cmOpenAt(bid);};}

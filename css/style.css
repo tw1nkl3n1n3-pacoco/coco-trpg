@@ -2117,3 +2117,13 @@ html.nf-light body[data-theme=nf] .hbox .hbk{border-color:#999!important}
 /* 같은 사람이 이어 말할 때 이름(+플레이어)이 다음 줄 띠에 가려지지 않게 */
 .bpg.bmain .bln .sp{position:relative;z-index:1}
 .bpg.bmain .bln.one:has(+ .bln.same){align-items:start}.bpg.bmain .bln.one:has(+ .bln.same) .sp{padding-top:.55em}/* 한 줄이어도 같은 사람이 이어 말하면 여러 줄처럼 첫 줄에 맞춰요 */
+/* 책날개: 댓글 쓴 사람 */
+.bpg .bmemo .bcw{display:block;margin-top:1px;color:#999;font-size:.9em}
+/* 로그 댓글: 드래그해서 고른 구절 */
+.cmq{margin:2px 0 3px;padding-left:8px;border-left:2px solid #d9d9d9;color:#777;font-size:.92em}
+.cmqn{display:flex;align-items:center;gap:6px;margin:6px 0 4px;padding:4px 8px;background:#f4f4f4;border-radius:6px;font-size:12px;color:#555}
+.cmqn span{flex:1;min-width:0}.cmqn button{border:0;background:none;color:#999;cursor:pointer;padding:0 2px}
+.cmqpop button{font:600 12px "Pretendard",sans-serif;padding:6px 10px;border-radius:8px;border:1px solid #ddd;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.14);cursor:pointer}
+/* 글자 드래그 도구 막대 */
+.pop .tbar{display:flex;gap:2px;padding:2px}
+.pop .tbar button{white-space:nowrap;padding:6px 10px;font-size:13px}

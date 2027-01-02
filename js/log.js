@@ -815,25 +815,30 @@ function replaceAt(si,to){
   updateRow(si.id);toast(`'${si.word}' → '${to}'`);
 }
 // 글자 드래그 메뉴: 떼어내기(대사·상황 묘사) + 고유명사로 바꾸기·등록 — 고치는 중이든 아니든 같은 메뉴
+// 글자 드래그 메뉴: 먼저 한 줄짜리 도구 막대(댓글 · 떼기 · 고유명사)만, 고르면 그 안의 선택지를 펼쳐요
 function nounMenu(si){
-  const gs=nounGroups(),known=nouns().includes(si.word),e0=S.byId.get(si.id),canSplit=e0&&e0.b.s!==SEC&&e0.b.s!==HAND;
-  popAt({getBoundingClientRect:()=>si.rect},`<div class="tip" style="padding:2px 8px 4px"><b>'${esc(si.word.length>24?si.word.slice(0,24)+"…":si.word)}'</b></div>
-    ${canSplit?`<div class="tsplit"><button data-tsplit>✂ 떼어서 다른 대사로</button><button data-tnote>▤ 상황 묘사로 떼기</button></div><hr>`:""}
-    <div class="tip" style="padding:2px 8px 4px">고유명사로 바꾸기</div>
+  const e0=S.byId.get(si.id),canSplit=e0&&e0.b.s!==SEC&&e0.b.s!==HAND,cmOk=typeof cmQuoteOk==="function"&&cmQuoteOk();
+  const at={getBoundingClientRect:()=>si.rect},done=()=>{closePop();getSelection().removeAllRanges();};
+  const abs=()=>{const e=S.byId.get(si.id);const ls=e.b.x.split("\n");let a=0;for(let i=0;i<si.li;i++)a+=ls[i].length+1;return [a+si.st,a+si.en];};
+  popAt(at,`<div class="tbar">${cmOk?`<button data-tcm title="이 구절에 댓글 · 리플북 책날개에 실려요">💬 댓글</button>`:""}${canSplit?`<button data-tsp>✂ 떼기</button>`:""}<button data-tno>🏷 고유명사</button></div>`,p=>{
+    const tc=p.querySelector("[data-tcm]");if(tc)tc.onclick=()=>{done();S.cmQuote={bid:si.id,q:si.word.replace(/\s+/g," ").slice(0,80)};cmOpenAt(si.id);};
+    const tp=p.querySelector("[data-tsp]");if(tp)tp.onclick=()=>splitMenu();
+    p.querySelector("[data-tno]").onclick=()=>nounPick();});
+  // ✂ 떼기: 상황 묘사로 · 또는 다른 사람 대사로
+  function splitMenu(){const e=S.byId.get(si.id),shown=shownSp(),list=[...shown,...spList().filter(x=>!shown.includes(x))];
+    popAt(at,`<div class="tip" style="padding:2px 8px 4px">떼어낸 부분을…</div><button data-tnote>▤ 상황 묘사로</button><hr><div class="tip" style="padding:2px 8px 4px">누구 대사로?</div>${list.map((sp,i)=>`<button data-k="${sp.k}" style="--c:${fixC(sp.c)}"><span class="dot"></span>${i<9&&shown.includes(sp)?`<kbd>${i+1}</kbd> `:""}${esc(sp.name)}${sp.ch?` <small style="color:var(--faint)">${esc(sp.ch)}</small>`:""}${sp.k===e.b.s?" (지금 화자)":""}</button>`).join("")}`,pp=>{
+      pp.querySelector("[data-tnote]").onclick=()=>{const [a,z]=abs();done();splitAbs(si.id,a,z,NOTE);};
+      pp.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const [a,z]=abs();done();splitAbs(si.id,a,z,b.dataset.k);});});}
+  // 🏷 고유명사: 바꾸기 · 새 풀네임 · 등록
+  function nounPick(){const gs=nounGroups(),known=nouns().includes(si.word);
+    popAt(at,`<div class="tip" style="padding:2px 8px 4px"><b>'${esc(si.word.length>24?si.word.slice(0,24)+"…":si.word)}'</b> 고유명사로 바꾸기</div>
     ${gs.length?gs.map(g=>`<div class="ngrp">${[g.n,...g.a].map((w,i)=>`<button data-n="${esc(w)}" class="${i?"alt":"full"}">${esc(w)}</button>`).join("")}${g.pc?'<span class="pct">PC</span>':""}</div>`).join(""):'<div class="tip" style="padding:2px 8px">아직 등록된 고유명사가 없어요</div>'}
     <hr><input type="text" id="nnew" placeholder="새 풀네임 입력 후 Enter (목록에도 추가)">
     ${known?"":`<div class="nreg"><span>'${esc(si.word)}' 등록:</span><select id="nto"><option value="">새 고유명사(풀네임)로</option>${gs.map(g=>`<option value="${esc(g.n)}">${esc(g.n)}의 유의어로</option>`).join("")}</select><button data-reg>등록</button></div>`}`,p=>{
-    p.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{closePop();getSelection().removeAllRanges();replaceAt(si,b.dataset.n);});
-    const abs=()=>{const e=S.byId.get(si.id);const ls=e.b.x.split("\n");let a=0;for(let i=0;i<si.li;i++)a+=ls[i].length+1;return [a+si.st,a+si.en];};
-    const ts=p.querySelector("[data-tsplit]"),tn=p.querySelector("[data-tnote]");
-    if(tn)tn.onclick=()=>{const [a,z]=abs();closePop();getSelection().removeAllRanges();splitAbs(si.id,a,z,NOTE);};
-    if(ts)ts.onclick=()=>{const [a,z]=abs(),e=S.byId.get(si.id),shown=shownSp(),list=[...shown,...spList().filter(x=>!shown.includes(x))];
-      popAt({getBoundingClientRect:()=>si.rect},`<div class="tip" style="padding:2px 8px 4px">떼어낸 부분은 누구 대사?</div>${list.map((sp,i)=>`<button data-k="${sp.k}" style="--c:${fixC(sp.c)}"><span class="dot"></span>${i<9&&shown.includes(sp)?`<kbd>${i+1}</kbd> `:""}${esc(sp.name)}${sp.ch?` <small style="color:var(--faint)">${esc(sp.ch)}</small>`:""}${sp.k===e.b.s?" (지금 화자)":""}</button>`).join("")}`,pp=>{
-        pp.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closePop();getSelection().removeAllRanges();splitAbs(si.id,a,z,b.dataset.k);});});};
-    const inp=$("#nnew",p);inp.onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Enter"){const v=inp.value.trim();if(!v)return;closePop();if(!nounGroups().some(x=>x.n===v))saveNoun(null,{n:v,a:[]});replaceAt(si,v);}if(ev.key==="Escape")closePop();};
-    const rg=p.querySelector("[data-reg]");if(rg)rg.onclick=()=>{const to=$("#nto",p).value;closePop();if(to)addAlias(to,si.word);else saveNoun(null,{n:si.word,a:[]});toast("등록했어요");};
-    const sl=$("#nto",p);if(sl)sl.onkeydown=ev=>ev.stopPropagation();
-  });
+      p.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{done();replaceAt(si,b.dataset.n);});
+      const inp=$("#nnew",p);inp.onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Enter"){const v=inp.value.trim();if(!v)return;closePop();if(!nounGroups().some(x=>x.n===v))saveNoun(null,{n:v,a:[]});replaceAt(si,v);}if(ev.key==="Escape")closePop();};
+      const rg=p.querySelector("[data-reg]");if(rg)rg.onclick=()=>{const to=$("#nto",p).value;closePop();if(to)addAlias(to,si.word);else saveNoun(null,{n:si.word,a:[]});toast("등록했어요");};
+      const sl=$("#nto",p);if(sl)sl.onkeydown=ev=>ev.stopPropagation();});}
 }
 // 드래그: 여러 줄에 걸치면 그 줄들을 고르고, 한 줄 안 글자면 글자 메뉴
 document.addEventListener("mouseup",ev=>{
