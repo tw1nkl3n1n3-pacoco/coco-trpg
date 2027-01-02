@@ -104,7 +104,7 @@ function campViewHTML(c,es,rows,open){const W=campWord(c),dt=d=>(d||"").replace(
   const chap=es.map(e=>{const g=G(e),ds=(g?.days||[]).map(x=>x.day).filter(Boolean),done=e.done||c.done,lab=epLabel(c,e),th=coverOf(e);
     return `<a class="cep2${e.gaiden?" gai":""}" href="#c-${esc(e.id)}"><div class="n">${e.gaiden?"외전":esc(lab.replace("편","").padStart(2,"0"))}${e.gaiden?"":`<small>${esc(lab)}</small>`}</div>
       <div class="th"${th?` style="background-image:url('${esc(th.u)}');background-position:50% ${+th.y>=0?th.y:50}%"`:""}></div>
-      <div class="t"><b>${esc(e.name)}</b>${e.summary?`<p>${esc(e.summary)}</p>`:""}<div class="m">${ds.length?esc(dt(ds[0]))+(ds.length>1?` – ${esc(dt(ds.at(-1)).slice(5))}`:""):e.lastDay?esc(dt(e.lastDay)):"아직 플레이 전"}${ds.length?` · ${ds.length}세션`:""}${effSys(e)&&sysLabel(effSys(e))!==sysLabel(c.system||"")?` · ${esc(sysLabel(effSys(e)))}`:""}</div></div>
+      <div class="t"><b>${esc(e.name)}${(()=>{const gp=(e.sp||[]).find(x=>x.k===gmKey(e)),gn=gp?pcSplit(gp.name||"").name:"";return gn?`<span class="cgm"><span class="gmk">${esc(gmAb(e))}</span>${esc(gn)}</span>`:"";})()}</b>${e.summary?`<p>${esc(e.summary)}</p>`:""}<div class="m">${ds.length?esc(dt(ds[0]))+(ds.length>1?` – ${esc(dt(ds.at(-1)).slice(5))}`:""):e.lastDay?esc(dt(e.lastDay)):"아직 플레이 전"}${ds.length?` · ${ds.length}세션`:""}${effSys(e)&&sysLabel(effSys(e))!==sysLabel(c.system||"")?` · ${esc(sysLabel(effSys(e)))}`:""}</div></div>
       ${done?`<span class="st">완주</span>`:e===lastEp||e.gaiden?`<span class="st now">진행 중</span>`:"<span></span>"}</a>`;}).join("");
   const labs=es.map(e=>e.gaiden?"외전":epLabel(c,e));
   const pcn=v=>pcOrd(String(v.x.pc||"").replace(/^PC\s*/i,"").split("·")[0]);
@@ -178,7 +178,7 @@ function campDays(c){const es=campEps(c);if(!c.start)return [{lab:"",eps:es.slic
   if(rest.length)out.push({lab:"그 밖의 탁",eps:rest});return out.filter(x=>x.eps.length||out.length<=4);}
 // 캠페인 플레이어·캐릭터: 편마다 따로가 아니라 캐릭터 한 명당 카드 하나 (페어·고정탁은 프로필의 코드네임·이름으로 묶어요)
 function campCastHTML(c,es){const M=new Map(),labs=es.map(e=>e.gaiden?"외전":epLabel(c,e));
-  es.forEach((e,i)=>{const gk=gmKey(e);(e.sp||[]).forEach(p=>{if(/&/.test(p.name||""))return;if(isAnon(p)&&!p.ch&&p.k!==gk)return;if(p.chr&&!p.ch&&p.k!==gk)return;
+  es.forEach((e,i)=>{const gk=gmKey(e);(e.sp||[]).forEach(p=>{if(/&/.test(p.name||""))return;/* GM은 편 목록에 적어서 여기선 빼요 */if(p.k===gk)return;if(isAnon(p)&&!p.ch)return;if(p.chr&&!p.ch)return;
     const pl=pcSplit(p.name||"").name;if(!pl)return;const gm=p.k===gk;let key,big,small;
     if(p.ch){const id=typeof charIdent==="function"?charIdent(e,p):{key:"ch:"+p.ch,code:"",rn:""};key=id.key;big=id.code||p.ch;small=id.code?(id.rn||(p.ch!==id.code?p.ch:"")):"";}
     // 캐릭터 이름이 없는 사람: GM이면 GM 카드, 아니면 플레이어 이름 카드 (예전엔 모두 GM으로 보였어요)
@@ -200,7 +200,7 @@ function campCastHTML(c,es){const M=new Map(),labs=es.map(e=>e.gaiden?"외전":e
   const done=new Set();
   return L.map(o=>{const w=ownerOf(o);if(!w||cnt.get(w)<2)return one(o);if(done.has(w))return "";done.add(w);
     const cs=L.filter(x=>ownerOf(x)===w);
-    return `<div class="cc3g" style="--c:${cssC(cs[0].c)}"><div class="gph"><b>${esc(w)}</b><small>캐릭터 ${cs.length}명</small></div>${cs.map(x=>`<div class="gpr" style="--c:${cssC(x.c)}">${avh(x,role)}<div class="tx"><b>${esc(x.big)}</b>${x.small?`<em>${esc(x.small)}</em>`:""}</div><div class="eps">${epc(x)}</div></div>`).join("")}</div>`;}).join("");}
+    return `<div class="cc3g" style="--c:${cssC(cs[0].c)}"><div class="gph"><b>${esc(w)}</b></div>${cs.map(x=>`<div class="gpr" style="--c:${cssC(x.c)}">${avh(x,role)}<div class="tx"><b>${esc(x.big)}</b>${x.small?`<em>${esc(x.small)}</em>`:""}</div><div class="eps">${epc(x)}</div></div>`).join("")}</div>`;}).join("");}
 // 캠페인 후기: 캠페인 자체 후기 + 편(세션) 후기를 끌어와 같이 보기
 function campRevHTML(c,es,open){if(!open)return "";const sc=campSc(c);
   const own=revSectionHTML(sc);const E=[];es.forEach(e=>{watchRevs(e.id);(S.revs[e.id]||[]).forEach(r=>E.push({e,r}));});

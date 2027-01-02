@@ -1947,3 +1947,10 @@ body[data-theme=nf] .sc-sec.galsec .galup{font-size:14px!important}body[data-the
 .cc .cm .cmchips i{font-style:normal;font-size:11px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);white-space:nowrap}
 .cc .cm .cmt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .castrow .cc:has(.cm){max-width:200px}
+
+/* 캠페인: 편 목록 제목 옆 GM · 플레이어·캐릭터는 테두리 없는 목록 */
+.cep2 .t .cgm{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:12px;font-weight:500;color:var(--dim);vertical-align:2px}
+.cep2 .t .cgm .gmk{font-size:10px;font-weight:800;padding:0 5px;border-radius:3px;background:#d33;color:#fff;line-height:1.5}
+.cast3 .cc3,.cast3 .cc3g{border:0!important;border-radius:0;padding:6px 0;background:none!important;box-shadow:none!important}
+.cast3 .cc3{grid-template-columns:44px 1fr}.cast3 .cc3 .av{width:44px;height:44px}.cast3 .cc3 .tx b{font-size:15px}
+.cast3 .cc3g{gap:6px}.cast3 .cc3g .gph{padding-left:0}
