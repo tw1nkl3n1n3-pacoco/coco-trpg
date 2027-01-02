@@ -2003,3 +2003,32 @@ body[data-theme=nf] #ltoc:hover .tcl,body[data-theme=nf] #ltoc:focus-within .tcl
 html.nf-light body[data-theme=nf] #ltoc:hover .tcl{background:#fff;color:#222}
 @media (max-width:1100px){#ltoc{display:none}}
 #ltoc .tcl::-webkit-scrollbar{display:none}
+
+/* 핸드아웃 모양 (적은 걸 보고 정해요) · 뒷면: 기본 종이의 색을 뒤집은 것 · 광기: 내용에 [트리거] */
+.row.hand.hk-back .body{background:#3a2e22!important;border-color:#5b4a33!important;box-shadow:inset 0 0 24px rgba(0,0,0,.25)!important}
+.row.hand.hk-back .hlab{color:#d9c39a!important}
+.row.hand.hk-back .tx,.row.hand.hk-back .tx .ln{color:#fbf5e6!important}
+body[data-theme=nf] .row.hand.hk-back .body{background:#141414!important;border-color:#333!important}
+body[data-theme=nf] .row.hand.hk-back .hlab{background:#f4f4f4!important;color:#141414!important}
+body[data-theme=nf] .row.hand.hk-back .tx,body[data-theme=nf] .row.hand.hk-back .tx .ln{color:#f1f1f1!important}
+.row.hand:is(.hk-back,.hk-mad) .tx :is(span,b,strong,mark){color:inherit!important}
+.row.hand:is(.hk-back,.hk-mad) .tx textarea{background:rgba(255,255,255,.08);color:#f3f3f3}
+.row.hand:is(.hk-back,.hk-mad) .ph{color:#999}
+.row.hand:is(.hk-back,.hk-mad).editing .htin{color:#f3f3f3}
+/* 왼쪽 핸드아웃 목록: 이어지는 핸드아웃 (2) (뒷면) (비밀)은 같은 칸 안에 */
+.hbox{display:flex;align-items:center;flex-wrap:wrap;gap:4px;border-radius:7px}
+.hbox>.secb{flex:1 1 auto;width:auto;min-width:0}
+.hbox .hbks{display:inline-flex;flex-wrap:wrap;gap:4px;padding:0 8px 0 0}
+.hbox .hbk{flex:none;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;opacity:.7;cursor:pointer}
+.hbox .hbk:hover{opacity:1}
+.hbox.other{opacity:.7}
+body[data-theme=nf] .hbox{background:#2a2a2a;border-radius:4px}
+body[data-theme=nf] .hbox:hover{background:#333}
+body[data-theme=nf] .hbox>.secb,body[data-theme=nf] .hbox .hbk{background:transparent!important}
+body[data-theme=nf] .hbox .hbk{border:1px solid #777!important;border-radius:999px!important}
+html.nf-light body[data-theme=nf] .hbox{background:#eeece6}
+html.nf-light body[data-theme=nf] .hbox>.secb,html.nf-light body[data-theme=nf] .hbox .hbk{background:transparent!important}
+html.nf-light body[data-theme=nf] .hbox .hbk{border-color:#999!important}
+/* 핸드아웃 '광기: …' · '트리거: …' 줄: 이름은 네모, 뒤 내용은 고딕체 */
+.row.hand .tx .hkey{display:inline-block;font:700 12px/1.55 "Noto Sans KR",sans-serif;letter-spacing:.04em;padding:0 8px;border:1.5px solid currentColor;border-radius:3px;margin-right:8px;vertical-align:1px}
+.row.hand .tx .hval{font-family:"Noto Sans KR",system-ui,sans-serif!important;font-size:.94em}

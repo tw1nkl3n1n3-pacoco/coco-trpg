@@ -237,7 +237,7 @@ function renderSide(){
     </div>`:""}
     ${(()=>{const hs=allHands();const days=[...new Set(S.sessions.map(info).filter(i=>S.meta&&i.scen===info(S.meta).scen&&!i.label).map(i=>i.day))].sort();const multi=new Set(hs.map(x=>x.day)).size>1;
       return `<button class="foldh${S.openHand?" open":""}" data-fold="openHand" title="세션 전체 핸드아웃이에요. 누르면 그곳으로 가요"><span class="car">▸</span>핸드아웃 <span class="fc">${hs.length}</span></button>
-    <div class="fold${S.openHand?" open":""}"><div class="secs">${hs.map(h=>`<button class="secb${h.sid===S.sid?"":" other"}" data-sec="${h.sid}|${h.id}" title="${esc((h.x||"").slice(0,80))}">${multi||pieceTag(h.day,h.part)?`<span class="sp">${multi?(days.indexOf(h.day)+1)+"회 ":""}${pieceTag(h.day,h.part)}</span>`:""}📜 ${esc(h.ti||(h.x||"").split("\n")[0].slice(0,24)||"(제목 없음)")}</button>`).join("")||'<div class="tip" style="padding:2px 4px 6px">아직 핸드아웃이 없어요. 대사를 고르고 <kbd>H</kbd>를 눌러 넣어요.</div>'}</div></div>`;})()}
+    <div class="fold${S.openHand?" open":""}"><div class="secs">${handPairs(hs).map(({f:h,bk})=>`<div class="hbox${h.sid===S.sid?"":" other"}"><button class="secb" data-sec="${h.sid}|${h.id}" title="${esc((h.x||"").slice(0,80))}">${multi||pieceTag(h.day,h.part)?`<span class="sp">${multi?(days.indexOf(h.day)+1)+"회 ":""}${pieceTag(h.day,h.part)}</span>`:""}${esc(h.ti||(h.x||"").split("\n")[0].slice(0,24)||"(제목 없음)")}</button>${bk.length?`<span class="hbks">${bk.map(b=>`<button class="hbk" data-sec="${b.sid}|${b.id}" title="${esc((b.ti||"")+" · "+(b.x||"").slice(0,60))}">${esc(b.tag)}</button>`).join("")}</span>`:""}</div>`).join("")||'<div class="tip" style="padding:2px 4px 6px">아직 핸드아웃이 없어요. 대사를 고르고 <kbd>H</kbd>를 눌러 넣어요.</div>'}</div></div>`;})()}
 
     <div class="homefoot sidefoot"><button class="ghost ownonly" id="back" title="세션 목록">← 목록</button>${S.canAdmin&&S.meta&&S.meta.raw?`<button class="ghost" id="rawreset" title="처음 올린 원본 HTML로 이 회차를 다시 만들어요 (고친 것은 사라져요)">↺ 원본으로</button>`:""}<span style="flex:1"></span><span class="authbox"></span></div>`;
   bindSide();
@@ -320,9 +320,14 @@ const RULE_PH={
   "":{sec:["예: 메인 페이즈","예: 1사이클","예: 씬 1","예: 조사 결과"],judge:"판정 (선택) 예: 지각",res:"결과 예: 1d20+3 → 17"}};
 const rulePH=()=>RULE_PH[themeOf(curScen())]||RULE_PH[""];
 // 핸드아웃의 '[정보]', '[비밀]'로 시작하는 줄은 라벨로 (원문 글자는 그대로 둬요)
-const HSEC=/^(\s*[【\[]?(정보|비밀)[】\]]?\s*[:：]?\s*)/;
-function handLine(l){const m=l.match(HSEC);if(!m)return hl(l);const sec=m[2]==="비밀";
-  return `<span class="hsecw${sec?" secret":""}" data-l="${sec?"비밀":"정보"}"><span class="mk">${esc(m[1])}</span></span>${hl(l.slice(m[1].length))}`;}
+const HSEC=/^(\s*[【\[]?(정보|비밀|사명|쇼크|트리거|효과)[】\]]?\s*[:：]?\s*)/;
+// 핸드아웃 모양은 적은 걸 보고 정해요: 제목이 '[검은 방] 뒷면' · '[검은 방] 비밀'처럼 대괄호 + 뒷면·비밀이면 뒷면(색 반전) · 내용에 [트리거]가 있으면 광기
+const hkAuto=b=>{const sb=hSub(b);if(sb&&/뒷면|비밀/.test(sb.tag))return "back";return "";};
+function hlabHTML(b){return b.ti?`<b class="hti">${esc(b.ti)}</b>`:"핸드아웃";}
+function handBody(x){return `<span>${String(x||"").split("\n").map(l=>`<span class="ln">${handLine(l)}</span>`).join("<br>")}</span>`;}
+// 핸드아웃 줄이 '광기: 니가 미친다' · '트리거: …'처럼 짧은 이름 + 쌍점이면 이름은 네모, 뒤 내용은 고딕체로
+const HKV=/^(\s*)([^:：\n\[\]【】]{1,10}?)\s*[:：]\s*(.*)$/;
+function handLine(l){const m=String(l).match(HKV);if(m&&!/^https?$/i.test(m[2].trim()))return `${m[1]}<span class="hkey">${esc(m[2].trim())}</span>${m[3]?`<span class="hval">${hl(m[3])}</span>`:""}`;return hl(l);}
 function diceInner(b,noWho,noCard){
   const p=b.w?spBy(b.w):null;
   if(!p&&!b.r&&!b.o&&!b.x&&!b.sec)return '<span class="ph">🎲 주사위 — ✎를 눌러 입력</span>';
@@ -374,9 +379,9 @@ function rowHTML(e,prev){
     <div class="body"><div class="tx"><span class="ln">${b.x?hl(b.x):'<span class="ph">단락 이름</span>'}</span></div></div>
     <div class="act"><button class="w more" data-act="more" title="고치기·화자·넣기·지우기… (단축키는 ?)">⋯</button></div></div>`;}
   if(e.b.s===HAND){const b=e.b;
-    return `<div class="row${bkOf(b)===2?" bk-cut":""} hand${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}">
+    return `<div class="row${bkOf(b)===2?" bk-cut":""} hand${hkAuto(b)?" hk-"+hkAuto(b):""}${isSel(b.id)?" sel":""}${S.playingId===b.id?" playing":""}" data-id="${b.id}">
     <button class="ts" data-act="seek" title="여기서 재생">${fmtLog(b.t)}</button>
-    <div class="body"><div class="hlab">📜 ${b.ti?`<b class="hti">${esc(b.ti)}</b>`:"핸드아웃"}</div><div class="tx">${b.x?`<span>${b.x.split("\n").map(l=>`<span class="ln">${handLine(l)}</span>`).join("<br>")}</span>`:'<span class="ph">핸드아웃 내용 · [정보] / [비밀]로 시작하는 줄은 라벨이 붙어요</span>'}</div></div>
+    <div class="body"><div class="hlab">${hlabHTML(b)}</div><div class="tx">${b.x?handBody(b.x):'<span class="ph">핸드아웃 내용 · [정보] / [비밀]로 시작하는 줄은 라벨이 붙어요</span>'}</div></div>
     <div class="act">${cmBtn()}<button class="w more" data-act="more" title="고치기·화자·넣기·지우기… (단축키는 ?)">⋯</button></div></div>`;}
   if(e.b.s===DICE){const b=e.b,p=b.w?spBy(b.w):(b.a&&curScen()?.gm?spBy(curScen().gm):null);/* GM 캐릭터 굴림은 w 없이 가명만 → GM으로 */
     // 스킬 카드는 굴린 사람을 일반 대사처럼 상자 위에
@@ -603,7 +608,7 @@ function editRow(id){
     if(S.byId.has(id)){updateRow(id);select(id,false);}};
   // 어디서든 Enter 저장 · Shift+Enter 줄바꿈 · Esc 취소
   ta.onkeydown=ev=>{if(ev.key==="Escape"){ev.preventDefault();finish(false);}if(ev.key==="Enter"&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();finish(true);}ev.stopPropagation();};
-  const inEd=()=>document.activeElement===ta||(hti&&document.activeElement===hti);
+  const inEd=()=>document.activeElement===ta||(hti&&document.activeElement===hti)||(hlab&&hlab.contains(document.activeElement));
   // 수정 중에 글자를 드래그하면: 그 부분만 따로 떼어 다른 사람 대사로 만들기
   if(!isNote&&!isHand){
     const pick=ev=>{const a=ta.selectionStart,z=ta.selectionEnd;if(z-a<1||!ta.value.slice(a,z).trim()){closePop();return;}
@@ -677,7 +682,7 @@ async function loadSecs(force){
   if(!force&&S.secKey===key)return;S.secKey=key;
   const out=[],hands=[];
   for(const x of sib){try{const snap=await S.db.collection(`sessions/${x.id}/chunks`).get();
-    snap.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i).forEach(c=>(c.b||[]).forEach(b=>{if(b.s===SEC&&secLv(b)<4)out.push({sid:x.id,day:x.day,part:x.part,id:b.id,x:b.x,lv:secLv(b)});else if(b.s===HAND)hands.push({sid:x.id,day:x.day,part:x.part,id:b.id,ti:b.ti||"",x:b.x});}));}catch(e){}}
+    snap.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i).forEach(c=>(c.b||[]).forEach(b=>{if(b.s===SEC&&secLv(b)<4)out.push({sid:x.id,day:x.day,part:x.part,id:b.id,x:b.x,lv:secLv(b)});else if(b.s===HAND)hands.push({sid:x.id,day:x.day,part:x.part,id:b.id,ti:b.ti||"",x:b.x,hk:b.hk||"",hof:b.hof||""});}));}catch(e){}}
   if(S.secKey===key){S.secOther=out;S.handOther=hands;renderSide();}
 }
 function allSecs(){
@@ -686,9 +691,19 @@ function allSecs(){
   // 안정 정렬: 같은 녹음 안에서는 로그 순서 그대로
   return [...(S.secOther||[]),...here].map((x,i)=>({...x,i})).sort((a,b)=>String(a.day).localeCompare(String(b.day))||a.part-b.part||a.i-b.i);
 }
+// 이어지는 핸드아웃: 제목을 '[검은 방] 2' · '[검은 방] 뒷면' · '[검은 방] 비밀'처럼 쓰면 '검은 방' 옆에 (2) (뒷면) (비밀) 버튼으로 붙어요
+// 예전처럼 '검은 방 - 뒷면' · '검은 방(뒷면)'으로 쓴 것도 (뒷면)으로 붙여요
+const hBackRe=/\s*[-–—·:]?\s*[(（]?\s*뒷면\s*[)）]?\s*$/;
+const hNorm=t=>String(t||"").replace(/\s+/g,"").toLowerCase();
+function hSub(h){const t=String(h.ti||"").trim();let m=t.match(/^\[([^\]]+)\]\s*(.+)$/);if(m)return {base:hNorm(m[1]),tag:m[2].trim()};
+  if(hBackRe.test(t)&&t.replace(hBackRe,"").trim())return {base:hNorm(t.replace(hBackRe,"")),tag:"뒷면"};return null;}
+function handPairs(hs){const out=[],byBase=new Map();
+  hs.forEach(h=>{if(hSub(h))return;const o={f:h,bk:[]};out.push(o);const k=hNorm(h.ti);if(k&&!byBase.has(k))byBase.set(k,o);});
+  hs.forEach(h=>{const sb=hSub(h);if(!sb)return;const o=byBase.get(sb.base);if(o)o.bk.push({...h,tag:sb.tag});else out.push({f:h,bk:[]});});
+  return out;}
 function allHands(){
   const me=S.meta?info(S.meta):{day:"",part:1};
-  const here=S.flat.filter(e=>e.b.s===HAND).map(e=>({sid:S.sid,day:me.day,part:me.part,id:e.b.id,ti:e.b.ti||"",x:e.b.x}));
+  const here=S.flat.filter(e=>e.b.s===HAND).map(e=>({sid:S.sid,day:me.day,part:me.part,id:e.b.id,ti:e.b.ti||"",x:e.b.x,hk:e.b.hk||"",hof:e.b.hof||""}));
   return [...(S.handOther||[]),...here].map((x,i)=>({...x,i})).sort((a,b)=>String(a.day).localeCompare(String(b.day))||a.part-b.part||a.i-b.i);
 }
 function gotoSec(sec){
