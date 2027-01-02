@@ -183,7 +183,7 @@ function bookPaginate(blocks,host,startNo,opt){
   let st={m:null,o:null,pg:-1};const spk=x=>x.k==="dice"?x.who+"|"+(x.wsub||""):x.ooc?x.player:x.char+"|"+(x.sub||"");
   const ZB=!!opt.zebra;let zb=0,zpg=-1;
   // 줄무늬: 이름이 새로 나올 때마다(말하는 사람이 바뀔 때마다) 회색 띠를 번갈아 · 쪽마다 처음은 회색부터
-  const band=y=>{if(!ZB)return y;if(zpg!==pages.length){zpg=pages.length;zb=1;}/* 쪽마다 첫 줄은 흰 칸, 두 번째부터 회색 */if(y.k==="line"&&!y.cont&&!y.same)zb^=1;else if(y.k==="dice"&&y.who&&!y.same)zb^=1;else if(y.k!=="line"&&y.k!=="dice"&&y.k!=="note"&&y.k!=="stat")zb=0;return (y.k==="line"||y.k==="dice")&&zb?{...y,zb:1}:y;};
+  const band=y=>{if(!ZB)return y;if(zpg!==pages.length){zpg=pages.length;zb=1;}/* 쪽마다 첫 줄은 흰 칸, 두 번째부터 회색 */if(y.k==="line"&&!y.cont&&!y.same)zb^=1;else if(y.k==="dice"&&y.who&&!y.same)zb^=1;else if(y.k!=="line"&&y.k!=="dice"&&y.k!=="note"&&y.k!=="stat")zb=1;/* 단락 제목·묘사·핸드아웃 뒤 첫 줄도 흰 칸 */return (y.k==="line"||y.k==="dice")&&zb?{...y,zb:1}:y;};
   const withSame=x=>{if(st.pg!==pages.length)st={m:null,o:null,pg:pages.length};if(x.k==="dice"&&x.who)return band({...x,same:spk(x)===st.m});if(x.k!=="line")return band(x);if(x.cont)return band(x);return band({...x,same:spk(x)===(x.ooc?st.o:st.m)});};
   const commit=x=>{if(x.k==="dice"&&x.who){st.m=spk(x);st.o=null;}else if(x.k==="line"){if(x.ooc){st.o=spk(x);st.m=null;}else{st.m=spk(x);st.o=null;}}else if(x.k!=="note"){st.m=null;st.o=null;}};
   newPage();
