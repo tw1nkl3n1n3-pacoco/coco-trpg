@@ -103,7 +103,7 @@ function campViewHTML(c,es,rows,open){const W=campWord(c),dt=d=>(d||"").replace(
   const lastEp=main.at(-1);
   const chap=es.map(e=>{const g=G(e),ds=(g?.days||[]).map(x=>x.day).filter(Boolean),done=e.done||c.done,lab=epLabel(c,e),th=coverOf(e);
     return `<a class="cep2${e.gaiden?" gai":""}" href="#c-${esc(e.id)}"><div class="n">${e.gaiden?"외전":esc(lab.replace("편","").padStart(2,"0"))}${e.gaiden?"":`<small>${esc(lab)}</small>`}</div>
-      <div class="th"${th?` style="background-image:url('${esc(th.u)}');background-position:50% ${+th.y>=0?th.y:50}%"`:""}></div>
+      <div class="th"${th?` style="background-image:url('${esc(th.u)}');background-position:50% ${+th.y>=0?th.y:50}%"`:""}>${/* 넷플릭스처럼: 완주는 빨간 띠가 꽉, 진행 중은 반 */done?'<i class="pbar"><b style="width:100%"></b></i>':ds.length?'<i class="pbar"><b style="width:50%"></b></i>':""}</div>
       <div class="t"><b>${esc(e.name)}${(()=>{const gp=(e.sp||[]).find(x=>x.k===gmKey(e)),gn=gp?pcSplit(gp.name||"").name:"";return gn?`<span class="cgm"><span class="gmk">${esc(gmAb(e))}</span>${esc(gn)}</span>`:"";})()}</b>${e.summary?`<p>${esc(e.summary)}</p>`:""}<div class="m">${ds.length?esc(dt(ds[0]))+(ds.length>1?` – ${esc(dt(ds.at(-1)).slice(5))}`:""):e.lastDay?esc(dt(e.lastDay)):"아직 플레이 전"}${ds.length?` · ${ds.length}세션`:""}${effSys(e)&&sysLabel(effSys(e))!==sysLabel(c.system||"")?` · ${esc(sysLabel(effSys(e)))}`:""}</div></div>
       ${done?`<span class="st">완주</span>`:e===lastEp||e.gaiden?`<span class="st now">진행 중</span>`:"<span></span>"}</a>`;}).join("");
   const labs=es.map(e=>e.gaiden?"외전":epLabel(c,e));
@@ -119,7 +119,7 @@ function campViewHTML(c,es,rows,open){const W=campWord(c),dt=d=>(d||"").replace(
   const t=`<h2${[...c.name].length>16?' class="lt"':""}>${esc(c.name)}${c.orig?`<span class="orig">${esc(c.orig)}</span>`:""}</h2>`,m=`${c.system?`<span class="sys" data-th="${themeOf({system:c.system})||"pa"}">${esc(sysFull(c.system))}</span>`:""}<span class="cpfacts">${facts}</span>`;
   return `${line}${cv?`<div class="schero"><img src="${esc(cv.u)}" alt="" style="object-position:50% ${+cv.y>=0?cv.y:30}%">${acts}<div class="schero-t">${t}<span class="scmeta">${m}</span></div></div>`:`<div class="sc-top">${t}<span class="scmeta">${m}</span>${acts}</div>`}
     ${c.intro?`<div class="sc-sec cpsec"><h4 data-en="STORY">소개</h4><div class="sc-text">${emoize(esc(c.intro)).replace(/\n/g,"<br>")}</div></div>`:""}
-    <div class="sc-sec cpsec"><h4 data-en="CHAPTERS">편 목록 <span class="tip" style="letter-spacing:0">· 오래된 편부터</span></h4>${chap||`<div class="sc-text empty">아직 편이 없어요.</div>`}</div>
+    <div class="sc-sec cpsec"><h4 data-en="CHAPTERS">편 목록</h4>${chap||`<div class="sc-text empty">아직 편이 없어요.</div>`}</div>
     ${(()=>{const h=campCastHTML(c,es);return h?`<div class="sc-sec cpsec"><h4 data-en="CAST">플레이어 · 캐릭터</h4><div class="cast3">${h}</div></div>`:"";})()}
     ${S.db?campRevHTML(c,es,open):""}
     ${S.db&&posts?galHTML(srcs,{newest:1,title:"모든 편의 게시물",en:"GALLERY"}):""}

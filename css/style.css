@@ -1967,3 +1967,8 @@ html.nf-light body.nfskin .sc-sec>h4 .mepk{background:#23943f;color:#fff}
 .ini.bust svg{width:78%;height:78%;display:block;opacity:.85}
 .cast3 .av .ini.bust{width:44px;height:44px;flex:none}
 .cast3 .av .ini.bust svg{width:36px!important;height:36px!important;opacity:.85}
+
+/* 캠페인 편 목록 그림 아래 진행 띠 */
+.cep2 .th{position:relative;overflow:hidden}
+.cep2 .th .pbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.28)}
+.cep2 .th .pbar b{display:block;height:100%;background:#e50914}

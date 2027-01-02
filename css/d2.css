@@ -138,3 +138,8 @@ body.dskin[data-theme=plain] .sc-sec:has(>h4[data-en=CAST]) .cc:has(.cm) .av{gri
 @media (min-width:901px){body[data-theme=nf] .sc-sec:has(>h4[data-en=CAST]) .cc:has(.cm){align-items:start}body[data-theme=nf] .sc-sec:has(>h4[data-en=CAST]) .cc:has(.cm) .av{grid-row:1/4;align-self:start}}
 @media (max-width:900px){.sc-sec:has(>h4[data-en=CAST]) .castrow:has(.cm) .cc:has(.cm){align-items:start}.sc-sec:has(>h4[data-en=CAST]) .castrow:has(.cm) .cc:has(.cm) .av{grid-row:1/4;align-self:start}}
 .sc-sec:has(>h4[data-en=CAST]) .cc .cm{margin-top:3px}
+/* 소개: 동그라미가 커도 이름·플레이어·소개 사이가 벌어지지 않게 (남는 높이는 마지막 줄로), 글은 잘리지 않고 다 보여요 */
+.sc-sec:has(>h4[data-en=CAST]) .cc:has(.cm){grid-template-rows:auto auto 1fr!important;align-content:start}
+.sc-sec:has(>h4[data-en=CAST]) .cc .cm .cmt{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+.cc .cm .cmt{margin:0!important}
+.sc-sec:has(>h4[data-en=CAST]) .cc .cm{margin-top:1px!important}
