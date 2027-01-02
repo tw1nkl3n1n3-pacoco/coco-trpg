@@ -1938,3 +1938,12 @@ body[data-theme=nf] .sc-sec.galsec .galup{font-size:14px!important}body[data-the
 /* 캠페인 머리: 세션 페이지 머리와 같은 모양 · 룰 옆에 기간·편·세션·플레이어 */
 .cpfacts{font-size:13.5px;opacity:.85}
 .scmeta .cpfacts{margin-left:2px}
+
+/* 등장인물 소개 (세션 수정에서 입력 · 리플레이북과 같은 글) */
+.roster.ed .memoin{grid-column:3/-1;margin:-2px 0 10px;font-size:13px;padding:6px 10px;min-width:0;width:100%;opacity:.9}
+@media (max-width:640px){.roster.ed .memoin{grid-column:1/-1;margin:0 0 14px}.roster.ed .gmr,.roster.ed .cnum,.roster.ed .mgb{margin-bottom:4px}}
+.cc .cm{font-size:12px;line-height:1.5;opacity:.8;margin-top:4px;text-align:left}
+.cc .cm .cmchips{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:2px}
+.cc .cm .cmchips i{font-style:normal;font-size:11px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);white-space:nowrap}
+.cc .cm .cmt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.castrow .cc:has(.cm){max-width:200px}
