@@ -2052,4 +2052,4 @@ html.nf-light body[data-theme=nf] .hbox .hbk{border-color:#999!important}
 .bhand .bhk{border:0!important;background:#4a4a4a;color:#efefef;padding:.05em .6em}
 .bhand.back .bhk{background:#f2f2f2;color:#222}
 /* 끝까지 채우기 이미지가 쪽 첫머리면 종이 위 끝까지 */
-.bbody>.bimg.fw:first-child{margin-top:calc(var(--ph)*-.075)}
+.bbody:has(>.bimg.ft:first-child){top:0}.bbody>.bimg.ft:first-child{margin-top:0}
